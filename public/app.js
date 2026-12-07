@@ -79,9 +79,14 @@ async function carregarMenu() {
           el('option', { value: '' }, `${p.opcoes.nome}…`),
           ...p.opcoes.valores.map((v) => el('option', { value: v }, v)));
       }
+      const foto = p.imagem ? el('img', { class: 'foto', src: p.imagem, alt: p.nome, loading: 'lazy', width: '600', height: '600' }) : null;
+      if (seletor && foto && p.imagensOpcoes) {
+        seletor.addEventListener('change', () => { if (p.imagensOpcoes[seletor.value]) foto.src = p.imagensOpcoes[seletor.value]; });
+      }
       const etiquetas = (p.etiquetas || []).map((t) => el('span', { class: `etiqueta ${t}` }, ROTULOS[t] || t));
-      lista.append(el('article', { class: 'prato' },
-        el('div', {},
+      lista.append(el('article', { class: 'prato' + (foto ? ' com-foto' : '') },
+        foto,
+        el('div', { class: 'texto' },
           el('h4', {}, p.nome, ...etiquetas),
           p.descricao ? el('p', { class: 'descricao' }, p.descricao) : null,
           el('p', { class: 'preco' }, euro.format(p.preco))),
