@@ -1,0 +1,27 @@
+{
+  "_nota": "Morada, telefone, email e horário são MARCADORES a confirmar. Substituir pelos dados reais antes de publicar.",
+  "nome": "Prime Sushi",
+  "subtitulo": "Sushi & Cocktail Bar",
+  "instagram": "primesushi_cocktailbar",
+  "localidade": "Albufeira",
+  "morada": "[MORADA A CONFIRMAR], Albufeira",
+  "telefone": "[TELEFONE A CONFIRMAR]",
+  "email": "[EMAIL A CONFIRMAR]",
+  "fusoHorario": "Europe/Lisbon",
+  "diasAntecedenciaMaxima": 6,
+  "minutosPreparacaoMinima": 30,
+  "intervaloMinutos": 15,
+  "encomendasPorIntervalo": 4,
+  "taxaEmbalagemPorEncomenda": 0,
+  "horario": {
+    "_nota": "0 = domingo, 1 = segunda, ... 6 = sábado. Lista vazia = fechado. Horário de EXEMPLO.",
+    "0": [["12:00", "15:00"], ["19:00", "22:30"]],
+    "1": [],
+    "2": [["12:00", "15:00"], ["19:00", "22:30"]],
+    "3": [["12:00", "15:00"], ["19:00", "22:30"]],
+    "4": [["12:00", "15:00"], ["19:00", "22:30"]],
+    "5": [["12:00", "15:00"], ["19:00", "23:00"]],
+    "6": [["12:00", "15:00"], ["19:00", "23:00"]]
+  },
+  "diasFechados": []
+}

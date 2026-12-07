@@ -1,0 +1,236 @@
+'use strict';
+
+const euro = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+const NOMES_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const CHAVE_CARRINHO = 'primesushi-carrinho-v2';
+const SEP = '||';
+const ROTULOS = { vegan: 'Vegan', vegetariano: 'Vegetariano', picante: 'Picante' };
+
+const estado = {
+  pratos: new Map(),
+  carrinho: carregarCarrinho(),
+  dias: [],
+  taxaEmbalagem: 0,
+};
+
+function carregarCarrinho() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_CARRINHO)) || {}; } catch { return {}; }
+}
+function guardarCarrinho() {
+  localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(estado.carrinho));
+}
+
+function el(tag, props = {}, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const f of filhos) if (f != null) n.append(f);
+  return n;
+}
+
+function formatarDia(dataIso) {
+  const d = new Date(dataIso + 'T12:00:00Z');
+  const hoje = new Date();
+  const [dd, mm] = [String(d.getUTCDate()).padStart(2, '0'), String(d.getUTCMonth() + 1).padStart(2, '0')];
+  const hojeIso = new Date(hoje.getTime() - hoje.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const amanha = new Date(Date.parse(hojeIso + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+  const prefixo = dataIso === hojeIso ? 'Hoje' : dataIso === amanha ? 'Amanhã' : NOMES_DIAS[d.getUTCDay()];
+  return `${prefixo}, ${dd}/${mm}`;
+}
+
+// ---------- Informação do restaurante ----------
+
+async function carregarInfo() {
+  const info = await (await fetch('/api/info')).json();
+  estado.taxaEmbalagem = Number(info.taxaEmbalagemPorEncomenda) || 0;
+  if (info.instagram) {
+    const a = document.getElementById('instagram');
+    a.href = `https://www.instagram.com/${info.instagram}/`;
+    a.textContent = `@${info.instagram}`;
+    a.parentElement.hidden = false;
+  }
+  document.querySelectorAll('[data-info]').forEach((n) => { n.textContent = info[n.dataset.info] || ''; });
+  const caixa = document.getElementById('horario-texto');
+  const linhas = [1, 2, 3, 4, 5, 6, 0].map((d) => {
+    const p = info.horario[String(d)] || [];
+    return el('li', {}, `${NOMES_DIAS[d]}: ${p.length ? p.map(([a, b]) => `${a}–${b}`).join(' e ') : 'encerrado'}`);
+  });
+  caixa.append(el('p', {}, el('strong', {}, 'Horário de take away')), el('ul', { class: 'horario' }, ...linhas));
+}
+
+// ---------- Menu ----------
+
+async function carregarMenu() {
+  const menu = await (await fetch('/api/menu')).json();
+  const contentor = document.getElementById('menu');
+  const nav = document.getElementById('categorias');
+  contentor.replaceChildren();
+  for (const cat of menu.categorias) {
+    nav.append(el('a', { href: `#cat-${cat.id}` }, cat.nome));
+    const lista = el('div', { class: 'pratos' });
+    for (const p of cat.pratos) {
+      estado.pratos.set(p.id, p);
+      let seletor = null;
+      if (p.opcoes) {
+        seletor = el('select', { class: 'opcao', 'aria-label': `${p.opcoes.nome} para ${p.nome}` },
+          el('option', { value: '' }, `${p.opcoes.nome}…`),
+          ...p.opcoes.valores.map((v) => el('option', { value: v }, v)));
+      }
+      const etiquetas = (p.etiquetas || []).map((t) => el('span', { class: `etiqueta ${t}` }, ROTULOS[t] || t));
+      lista.append(el('article', { class: 'prato' },
+        el('div', {},
+          el('h4', {}, p.nome, ...etiquetas),
+          p.descricao ? el('p', { class: 'descricao' }, p.descricao) : null,
+          el('p', { class: 'preco' }, euro.format(p.preco))),
+        el('div', { class: 'acoes' },
+          seletor,
+          el('button', {
+            type: 'button', class: 'adicionar', 'aria-label': `Adicionar ${p.nome}`,
+            onclick: () => {
+              if (seletor && !seletor.value) { seletor.focus(); seletor.classList.add('falta'); return; }
+              if (seletor) seletor.classList.remove('falta');
+              alterar(seletor ? p.id + SEP + seletor.value : p.id, 1);
+            },
+          }, '+ Adicionar'))));
+    }
+    contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, cat.nome), lista));
+  }
+  // Remove do carrinho pratos que já não existam no menu
+  for (const chave of Object.keys(estado.carrinho)) if (!estado.pratos.has(chave.split(SEP)[0])) delete estado.carrinho[chave];
+  desenharCarrinho();
+}
+
+// ---------- Carrinho ----------
+
+function alterar(id, delta) {
+  const qtd = (estado.carrinho[id] || 0) + delta;
+  if (qtd <= 0) delete estado.carrinho[id];
+  else estado.carrinho[id] = Math.min(qtd, 50);
+  guardarCarrinho();
+  desenharCarrinho();
+}
+
+function desenharCarrinho() {
+  const ul = document.getElementById('linhas');
+  ul.replaceChildren();
+  let total = 0;
+  let contagem = 0;
+  for (const [id, qtd] of Object.entries(estado.carrinho)) {
+    const [pid, opcao] = id.split(SEP);
+    const p = estado.pratos.get(pid);
+    if (!p) continue;
+    total += p.preco * qtd;
+    contagem += qtd;
+    ul.append(el('li', {},
+      el('span', { class: 'linha-nome' }, p.nome, opcao ? el('small', {}, opcao) : null),
+      el('span', { class: 'quantidade' },
+        el('button', { type: 'button', 'aria-label': `Retirar um ${p.nome}`, onclick: () => alterar(id, -1) }, '−'),
+        el('span', {}, String(qtd)),
+        el('button', { type: 'button', 'aria-label': `Adicionar mais um ${p.nome}`, onclick: () => alterar(id, 1) }, '+')),
+      el('span', { class: 'linha-preco' }, euro.format(p.preco * qtd))));
+  }
+  document.getElementById('vazio').hidden = contagem > 0;
+  const linhaTaxa = document.getElementById('linha-taxa');
+  linhaTaxa.hidden = !(estado.taxaEmbalagem > 0 && contagem > 0);
+  document.getElementById('taxa').textContent = euro.format(estado.taxaEmbalagem);
+  if (contagem > 0) total += estado.taxaEmbalagem;
+  document.getElementById('total').textContent = euro.format(total);
+  document.getElementById('contador').textContent = String(contagem);
+}
+
+// ---------- Horários ----------
+
+async function carregarHorarios() {
+  const { dias } = await (await fetch('/api/horarios')).json();
+  estado.dias = dias;
+  const selDia = document.getElementById('dia');
+  const anterior = selDia.value;
+  selDia.replaceChildren(...dias.map((d) => el('option', { value: d.data }, formatarDia(d.data))));
+  if (dias.some((d) => d.data === anterior)) selDia.value = anterior;
+  document.getElementById('sem-horarios').hidden = dias.length > 0;
+  document.getElementById('enviar').disabled = dias.length === 0;
+  desenharHoras();
+}
+
+function desenharHoras() {
+  const selHora = document.getElementById('hora');
+  const anterior = selHora.value;
+  const dia = estado.dias.find((d) => d.data === document.getElementById('dia').value);
+  selHora.replaceChildren(...(dia ? dia.horas : []).map((h) => el('option', { value: h }, h)));
+  if (dia && dia.horas.includes(anterior)) selHora.value = anterior;
+}
+
+// ---------- Envio ----------
+
+function mostrarErros(lista) {
+  const caixa = document.getElementById('erros');
+  caixa.replaceChildren(...lista.map((t) => el('p', {}, t)));
+  caixa.hidden = lista.length === 0;
+}
+
+async function enviar(evento) {
+  evento.preventDefault();
+  const form = evento.target;
+  const dados = Object.fromEntries(new FormData(form));
+  const itens = Object.entries(estado.carrinho).map(([chave, quantidade]) => {
+    const [id, opcao] = chave.split(SEP);
+    return opcao ? { id, opcao, quantidade } : { id, quantidade };
+  });
+
+  const erros = [];
+  if (!itens.length) erros.push('Adicione pelo menos um prato à encomenda.');
+  if (!dados.nome.trim()) erros.push('Indique o seu nome.');
+  if (!/^\+?[0-9 ]{9,20}$/.test(dados.telefone.trim())) erros.push('Indique um número de telefone válido.');
+  if (!dados.dataLevantamento || !dados.horaLevantamento) erros.push('Escolha o dia e a hora de levantamento.');
+  mostrarErros(erros);
+  if (erros.length) return;
+
+  const botao = document.getElementById('enviar');
+  botao.disabled = true;
+  botao.textContent = 'A enviar…';
+  try {
+    const resp = await fetch('/api/encomendas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...dados, itens }),
+    });
+    const corpo = await resp.json();
+    if (!resp.ok) {
+      mostrarErros(corpo.erros || ['Não foi possível enviar a encomenda. Tente novamente.']);
+      if (resp.status === 409) carregarHorarios();
+      return;
+    }
+    mostrarConfirmacao(corpo);
+    estado.carrinho = {};
+    guardarCarrinho();
+    desenharCarrinho();
+    form.reset();
+    carregarHorarios();
+  } catch {
+    mostrarErros(['Sem ligação ao servidor. Verifique a internet e tente novamente.']);
+  } finally {
+    botao.disabled = estado.dias.length === 0;
+    botao.textContent = 'Confirmar encomenda';
+  }
+}
+
+function mostrarConfirmacao(enc) {
+  document.getElementById('conf-numero').textContent = enc.numero;
+  document.getElementById('conf-quando').textContent = `${formatarDia(enc.dataLevantamento)} às ${enc.horaLevantamento}`;
+  document.getElementById('conf-total').textContent = euro.format(enc.total);
+  document.getElementById('conf-itens').replaceChildren(
+    ...enc.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`)));
+  document.getElementById('confirmacao').showModal();
+}
+
+document.getElementById('dia').addEventListener('change', desenharHoras);
+document.getElementById('formulario').addEventListener('submit', enviar);
+document.getElementById('fechar-confirmacao').addEventListener('click', () => document.getElementById('confirmacao').close());
+
+carregarInfo().then(desenharCarrinho);
+carregarMenu();
+carregarHorarios();
+setInterval(carregarHorarios, 60000);

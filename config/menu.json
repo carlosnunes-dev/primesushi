@@ -1,0 +1,906 @@
+{
+  "_nota": "Menu transcrito das fotos do menu do Prime Sushi enviadas pelo Carlos (publicado a 18/07/2025). Preços com IVA incluído.",
+  "categorias": [
+    {
+      "id": "entradas-quentes",
+      "nome": "Entradas quentes",
+      "pratos": [
+        {
+          "id": "eq-sopa-miso",
+          "nome": "Sopa miso",
+          "descricao": "",
+          "preco": 5,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "eq-edamame-trufado",
+          "nome": "Edamame trufado",
+          "descricao": "",
+          "preco": 5,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "eq-harumaki-4-uni",
+          "nome": "Harumaki (4 uni.)",
+          "descricao": "Crepes de legumes.",
+          "preco": 6,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "eq-gyoza-vegetais-4-uni",
+          "nome": "Gyoza vegetais (4 uni.)",
+          "descricao": "",
+          "preco": 7,
+          "opcoes": {
+            "nome": "Preparação",
+            "valores": [
+              "A vapor",
+              "Frita"
+            ]
+          }
+        },
+        {
+          "id": "eq-gyoza-frango-4-uni",
+          "nome": "Gyoza frango (4 uni.)",
+          "descricao": "",
+          "preco": 8,
+          "opcoes": {
+            "nome": "Preparação",
+            "valores": [
+              "A vapor",
+              "Frita"
+            ]
+          }
+        },
+        {
+          "id": "eq-gyoza-wagyu-4-uni",
+          "nome": "Gyoza wagyu (4 uni.)",
+          "descricao": "",
+          "preco": 10,
+          "opcoes": {
+            "nome": "Preparação",
+            "valores": [
+              "A vapor",
+              "Frita"
+            ]
+          }
+        },
+        {
+          "id": "eq-hot-roll-6-uni",
+          "nome": "Hot roll (6 uni.)",
+          "descricao": "Rolo frito de salmão e philadelphia.",
+          "preco": 9
+        },
+        {
+          "id": "eq-ebi-hot-6-uni",
+          "nome": "Ebi hot (6 uni.)",
+          "descricao": "Rolo frito de camarão e philadelphia.",
+          "preco": 10
+        },
+        {
+          "id": "eq-sake-hara-6-uni",
+          "nome": "Sake hara (6 uni.)",
+          "descricao": "Salmão braseado, tempura de camarão, philadelphia e molho de ostra.",
+          "preco": 11
+        },
+        {
+          "id": "eq-hikarimono-4-uni",
+          "nome": "Hikarimono (4 uni.)",
+          "descricao": "Camarão salteado, salmão grelhado, mostarda temperada japonesa e teriyaki.",
+          "preco": 12
+        },
+        {
+          "id": "eq-tempura-camarao-6-uni",
+          "nome": "Tempura camarão (6 uni.)",
+          "descricao": "",
+          "preco": 16
+        }
+      ]
+    },
+    {
+      "id": "entradas-frias",
+      "nome": "Entradas frias",
+      "pratos": [
+        {
+          "id": "ef-alga-wakame",
+          "nome": "Alga wakame",
+          "descricao": "",
+          "preco": 4,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "ef-sunomono",
+          "nome": "Sunomono",
+          "descricao": "Salada de pepino.",
+          "preco": 4,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "ef-taco-ceviche-2-uni",
+          "nome": "Taco ceviche (2 uni.)",
+          "descricao": "Salmão, peixe branco, guacamole e ovas.",
+          "preco": 14
+        },
+        {
+          "id": "ef-taco-ebi-furai-2-uni",
+          "nome": "Taco ebi furai (2 uni.)",
+          "descricao": "Tempura de camarão, acelga, maionese picante e cebolinho.",
+          "preco": 16
+        },
+        {
+          "id": "ef-carpaccio-salmao",
+          "nome": "Carpaccio salmão",
+          "descricao": "Salmão, salada, ikura e molho.",
+          "preco": 14
+        },
+        {
+          "id": "ef-carpaccio-hotate",
+          "nome": "Carpaccio hotate",
+          "descricao": "Vieira, salada, ovas, molho e raspa de lima.",
+          "preco": 16
+        },
+        {
+          "id": "ef-carpaccio-sacho",
+          "nome": "Carpaccio sacho",
+          "descricao": "Salmão, atum, peixe branco, salada, ovas e molho.",
+          "preco": 16
+        },
+        {
+          "id": "ef-ceviche",
+          "nome": "Ceviche",
+          "descricao": "Salmão, peixe branco e leite de tigre.",
+          "preco": 16
+        },
+        {
+          "id": "ef-salmao-tataki",
+          "nome": "Salmão tataki",
+          "descricao": "Salmão salteado com sésamo, salada, molho prime e ovas.",
+          "preco": 16
+        },
+        {
+          "id": "ef-spicy-tataki",
+          "nome": "Spicy tataki",
+          "descricao": "Atum braseado com molho picante, sésamo e alga wakame.",
+          "preco": 18
+        },
+        {
+          "id": "ef-tartar-kimchee",
+          "nome": "Tartar kimchee",
+          "descricao": "Salmão, molho kimchee, alho francês, sésamo e cebolinho.",
+          "preco": 20
+        },
+        {
+          "id": "ef-tartar-atum",
+          "nome": "Tartar atum",
+          "descricao": "Atum, abacate, molho picante, alga wakame, ovo codorniz e sésamo.",
+          "preco": 22
+        },
+        {
+          "id": "ef-tartar-toro-90-g",
+          "nome": "Tartar toro 90 g",
+          "descricao": "Barriga de atum, kizami wasabi, molho, cebolinho, ovo codorniz e caviar.",
+          "preco": 30
+        }
+      ]
+    },
+    {
+      "id": "sashimi",
+      "nome": "Sashimi",
+      "pratos": [
+        {
+          "id": "sashimi-sashimi-salmao-6-fatias",
+          "nome": "Sashimi salmão (6 fatias)",
+          "descricao": "",
+          "preco": 12
+        },
+        {
+          "id": "sashimi-sashimi-atum-6-fatias",
+          "nome": "Sashimi atum (6 fatias)",
+          "descricao": "",
+          "preco": 14
+        },
+        {
+          "id": "sashimi-sashimi-shiromi-6-fatias",
+          "nome": "Sashimi shiromi (6 fatias)",
+          "descricao": "Peixe branco.",
+          "preco": 12
+        },
+        {
+          "id": "sashimi-sashimi-toro-caviar-6-fatias",
+          "nome": "Sashimi toro | caviar (6 fatias)",
+          "descricao": "Barriga de atum.",
+          "preco": 20
+        },
+        {
+          "id": "sashimi-sashimi-moriwase-24-fatias",
+          "nome": "Sashimi moriwase (24 fatias)",
+          "descricao": "",
+          "preco": 40
+        }
+      ]
+    },
+    {
+      "id": "niguiri",
+      "nome": "Niguiri",
+      "pratos": [
+        {
+          "id": "niguiri-niguiri-salmao-4-uni",
+          "nome": "Niguiri salmão (4 uni.)",
+          "descricao": "",
+          "preco": 10
+        },
+        {
+          "id": "niguiri-niguiri-atum-4-uni",
+          "nome": "Niguiri atum (4 uni.)",
+          "descricao": "",
+          "preco": 12
+        },
+        {
+          "id": "niguiri-niguiri-shiromi-4-uni",
+          "nome": "Niguiri shiromi (4 uni.)",
+          "descricao": "Peixe branco.",
+          "preco": 10
+        },
+        {
+          "id": "niguiri-niguiri-toro-caviar-4-uni",
+          "nome": "Niguiri toro | caviar (4 uni.)",
+          "descricao": "Barriga de atum.",
+          "preco": 18
+        },
+        {
+          "id": "niguiri-niguiri-hotate-4-uni",
+          "nome": "Niguiri hotate (4 uni.)",
+          "descricao": "Vieira.",
+          "preco": 12
+        },
+        {
+          "id": "niguiri-niguiri-trufado-4-uni",
+          "nome": "Niguiri trufado (4 uni.)",
+          "descricao": "Salmão braseado.",
+          "preco": 13
+        },
+        {
+          "id": "niguiri-niguiri-wagyu-4-uni",
+          "nome": "Niguiri wagyu (4 uni.)",
+          "descricao": "",
+          "preco": 20
+        },
+        {
+          "id": "niguiri-niguiri-moriwase-10-uni",
+          "nome": "Niguiri moriwase (10 uni.)",
+          "descricao": "",
+          "preco": 28
+        }
+      ]
+    },
+    {
+      "id": "uramaki",
+      "nome": "Uramaki",
+      "pratos": [
+        {
+          "id": "uramaki-prime-roll-8-uni",
+          "nome": "Prime roll (8 uni.)",
+          "descricao": "Toro, tempura de camarão, abacate, maionese, raspa de laranja, sésamo e kizami wasabi.",
+          "preco": 20
+        },
+        {
+          "id": "uramaki-karakani-8-uni",
+          "nome": "Karakani (8 uni.)",
+          "descricao": "Caranguejo casca mole, abacate, maionese picante e sésamo.",
+          "preco": 16
+        },
+        {
+          "id": "uramaki-california-8-uni",
+          "nome": "California (8 uni.)",
+          "descricao": "Salmão, camarão, pepino, manga, sésamo e ovas.",
+          "preco": 10
+        },
+        {
+          "id": "uramaki-shika-8-uni",
+          "nome": "Shika (8 uni.)",
+          "descricao": "Tempura de salmão, manga, pepino, queijo creme, cebola frita, sésamo e teriyaki.",
+          "preco": 13
+        },
+        {
+          "id": "uramaki-yuki-8-uni",
+          "nome": "Yuki (8 uni.)",
+          "descricao": "Tempura de peixe branco, abacate, yuzu koshō, maionese de limão, peixe branco e sésamo.",
+          "preco": 13
+        },
+        {
+          "id": "uramaki-ebi-fry-8-uni",
+          "nome": "Ebi fry (8 uni.)",
+          "descricao": "Tempura de camarão, salmão, queijo creme, alho francês, molho de ostra e sésamo.",
+          "preco": 14
+        },
+        {
+          "id": "uramaki-dragon-8-uni",
+          "nome": "Dragon (8 uni.)",
+          "descricao": "Tempura de camarão, salmão, manga, queijo creme, abacate, ovas, sésamo e teriyaki.",
+          "preco": 14
+        },
+        {
+          "id": "uramaki-terizake-8-uni",
+          "nome": "Terizake (8 uni.)",
+          "descricao": "Salmão braseado, manga, queijo creme, sésamo, cebolinho e teriyaki.",
+          "preco": 12
+        },
+        {
+          "id": "uramaki-spicy-tuna-8-uni",
+          "nome": "Spicy tuna (8 uni.)",
+          "descricao": "Tempura de camarão, abacate, atum picante, cebolete e sésamo.",
+          "preco": 14
+        },
+        {
+          "id": "uramaki-rainbow-8-uni",
+          "nome": "Rainbow (8 uni.)",
+          "descricao": "Salmão, atum, peixe branco, tempura de camarão, abacate, ovas e sésamo.",
+          "preco": 14
+        },
+        {
+          "id": "uramaki-vegan-ou-vegetariano-8-uni",
+          "nome": "Vegan ou vegetariano (8 uni.)",
+          "descricao": "",
+          "preco": 9,
+          "opcoes": {
+            "nome": "Versão",
+            "valores": [
+              "Vegan",
+              "Vegetariano"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hosomaki",
+      "nome": "Hosomaki",
+      "pratos": [
+        {
+          "id": "hosomaki-kappa-maki-8-uni",
+          "nome": "Kappa maki (8 uni.)",
+          "descricao": "Pepino.",
+          "preco": 8,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "hosomaki-abokado-8-uni",
+          "nome": "Abokado (8 uni.)",
+          "descricao": "Abacate.",
+          "preco": 8,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "hosomaki-sake-maki-8-uni",
+          "nome": "Sake maki (8 uni.)",
+          "descricao": "Salmão.",
+          "preco": 10
+        },
+        {
+          "id": "hosomaki-ebi-maki-8-uni",
+          "nome": "Ebi maki (8 uni.)",
+          "descricao": "Camarão.",
+          "preco": 11
+        },
+        {
+          "id": "hosomaki-teka-maki-8-uni",
+          "nome": "Teka maki (8 uni.)",
+          "descricao": "Atum.",
+          "preco": 11
+        },
+        {
+          "id": "hosomaki-toro-maki-8-uni",
+          "nome": "Toro maki (8 uni.)",
+          "descricao": "Barriga de atum.",
+          "preco": 15
+        }
+      ]
+    },
+    {
+      "id": "combinados",
+      "nome": "Combinados",
+      "pratos": [
+        {
+          "id": "comb-selecao-vegan-ou-vegetariana-22-uni",
+          "nome": "Seleção vegan ou vegetariana (22 uni.)",
+          "descricao": "",
+          "preco": 28,
+          "opcoes": {
+            "nome": "Versão",
+            "valores": [
+              "Vegan",
+              "Vegetariana"
+            ]
+          }
+        },
+        {
+          "id": "comb-selecao-salmao-22-uni",
+          "nome": "Seleção salmão (22 uni.)",
+          "descricao": "",
+          "preco": 35
+        },
+        {
+          "id": "comb-selecao-salmao-46-uni",
+          "nome": "Seleção salmão (46 uni.)",
+          "descricao": "",
+          "preco": 60
+        },
+        {
+          "id": "comb-selecao-do-chef-22-uni",
+          "nome": "Seleção do chef (22 uni.)",
+          "descricao": "",
+          "preco": 30
+        },
+        {
+          "id": "comb-selecao-do-chef-46-uni",
+          "nome": "Seleção do chef (46 uni.)",
+          "descricao": "",
+          "preco": 56
+        },
+        {
+          "id": "comb-selecao-do-chef-70-uni",
+          "nome": "Seleção do chef (70 uni.)",
+          "descricao": "",
+          "preco": 85
+        }
+      ]
+    },
+    {
+      "id": "katsu-sando",
+      "nome": "Katsu sando",
+      "pratos": [
+        {
+          "id": "katsu-katsu-sando-frango",
+          "nome": "Katsu sando frango",
+          "descricao": "Pão tostado, peito de frango panado, salada de couve com maionese japonesa.",
+          "preco": 13
+        },
+        {
+          "id": "katsu-katsu-sando-porco",
+          "nome": "Katsu sando porco",
+          "descricao": "Pão tostado, lombo de porco panado, salada de couve com maionese japonesa.",
+          "preco": 14
+        },
+        {
+          "id": "katsu-katsu-sando-carne-de-vaca",
+          "nome": "Katsu sando carne de vaca",
+          "descricao": "Pão tostado, bife de alcatra panado, salada de couve com maionese japonesa.",
+          "preco": 15
+        }
+      ]
+    },
+    {
+      "id": "yakisoba",
+      "nome": "Yakisoba",
+      "pratos": [
+        {
+          "id": "yakisoba-yakisoba-carne-de-vaca",
+          "nome": "Yakisoba carne de vaca",
+          "descricao": "",
+          "preco": 19
+        },
+        {
+          "id": "yakisoba-yakisoba-frango",
+          "nome": "Yakisoba frango",
+          "descricao": "",
+          "preco": 16
+        },
+        {
+          "id": "yakisoba-yakisoba-tofu",
+          "nome": "Yakisoba tofu",
+          "descricao": "",
+          "preco": 15,
+          "etiquetas": [
+            "vegetariano"
+          ]
+        },
+        {
+          "id": "yakisoba-yakisoba-camarao",
+          "nome": "Yakisoba camarão",
+          "descricao": "",
+          "preco": 18
+        },
+        {
+          "id": "yakisoba-yakisoba-salmao",
+          "nome": "Yakisoba salmão",
+          "descricao": "",
+          "preco": 17
+        },
+        {
+          "id": "yakisoba-yakisoba-misto-mar",
+          "nome": "Yakisoba misto mar",
+          "descricao": "Salmão e camarão.",
+          "preco": 22
+        },
+        {
+          "id": "yakisoba-yakisoba-misto-terra",
+          "nome": "Yakisoba misto terra",
+          "descricao": "Vaca e frango.",
+          "preco": 22
+        }
+      ]
+    },
+    {
+      "id": "ramen",
+      "nome": "Ramen",
+      "pratos": [
+        {
+          "id": "ramen-ramen-tofu",
+          "nome": "Ramen tofu",
+          "descricao": "",
+          "preco": 15,
+          "etiquetas": [
+            "vegetariano"
+          ]
+        },
+        {
+          "id": "ramen-ramen-frango",
+          "nome": "Ramen frango",
+          "descricao": "",
+          "preco": 16
+        },
+        {
+          "id": "ramen-ramen-barriga-de-porco",
+          "nome": "Ramen barriga de porco",
+          "descricao": "",
+          "preco": 18
+        },
+        {
+          "id": "ramen-ramen-carne-de-vaca",
+          "nome": "Ramen carne de vaca",
+          "descricao": "",
+          "preco": 19
+        }
+      ]
+    },
+    {
+      "id": "padthai",
+      "nome": "Padthai",
+      "pratos": [
+        {
+          "id": "padthai-padthai-frango",
+          "nome": "Padthai frango",
+          "descricao": "Massa de arroz, frango, molho, ovo, brotos, sésamo, togarashi, cebola frita e amendoim.",
+          "preco": 16,
+          "etiquetas": [
+            "picante"
+          ]
+        },
+        {
+          "id": "padthai-padthai-camarao",
+          "nome": "Padthai camarão",
+          "descricao": "Massa de arroz, camarão, molho, ovo, brotos, sésamo, togarashi, cebola frita e amendoim.",
+          "preco": 18,
+          "etiquetas": [
+            "picante"
+          ]
+        },
+        {
+          "id": "padthai-padthai-tofu",
+          "nome": "Padthai tofu",
+          "descricao": "Massa de arroz, tofu, molho, ovo, brotos, sésamo, togarashi, cebola frita e amendoim.",
+          "preco": 15,
+          "etiquetas": [
+            "picante"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poke",
+      "nome": "Poke",
+      "pratos": [
+        {
+          "id": "poke-poke-de-salmao",
+          "nome": "Poke de salmão",
+          "descricao": "Arroz, salmão, abacate, manga, alga wakame, sésamo e ikura.",
+          "preco": 15
+        },
+        {
+          "id": "poke-poke-de-sacho",
+          "nome": "Poke de sacho",
+          "descricao": "Arroz, salmão, atum, peixe branco, vieira, abacate, manga, sésamo e alga wakame.",
+          "preco": 18
+        },
+        {
+          "id": "poke-poke-vegan",
+          "nome": "Poke vegan",
+          "descricao": "Freestyle.",
+          "preco": 12,
+          "etiquetas": [
+            "vegan"
+          ]
+        },
+        {
+          "id": "poke-poke-de-salmao-grelhado",
+          "nome": "Poke de salmão grelhado",
+          "descricao": "Arroz, salmão grelhado, abacate, manga, alga wakame e sésamo.",
+          "preco": 16
+        }
+      ]
+    },
+    {
+      "id": "bao",
+      "nome": "Bao",
+      "pratos": [
+        {
+          "id": "bao-bao-tempura-de-camarao",
+          "nome": "Bao tempura de camarão",
+          "descricao": "Pão bao, tempura de camarão, rúcula, maionese picante, sésamo e cebola frita.",
+          "preco": 9
+        },
+        {
+          "id": "bao-bao-california",
+          "nome": "Bao California",
+          "descricao": "Pão bao, salmão, camarão, pepino, manga, sésamo e molho prime.",
+          "preco": 9
+        },
+        {
+          "id": "bao-bao-porco",
+          "nome": "Bao porco",
+          "descricao": "Pão bao, barriga de porco, rúcula, teriyaki, batata doce frita e sésamo.",
+          "preco": 9
+        },
+        {
+          "id": "bao-bao-vaca",
+          "nome": "Bao vaca",
+          "descricao": "Pão bao, carne de vaca, rúcula, maionese picante, cebolinho e sésamo.",
+          "preco": 10
+        },
+        {
+          "id": "bao-bao-tofu",
+          "nome": "Bao tofu",
+          "descricao": "Pão bao, tofu, legumes salteados, sésamo, amendoim e molho prime.",
+          "preco": 8,
+          "etiquetas": [
+            "vegetariano"
+          ]
+        },
+        {
+          "id": "bao-bao-frango",
+          "nome": "Bao frango",
+          "descricao": "Pão bao, peito de frango grelhado, sésamo, salada de couve com maionese picante.",
+          "preco": 9
+        }
+      ]
+    },
+    {
+      "id": "bento-criancas",
+      "nome": "Bentō (crianças)",
+      "pratos": [
+        {
+          "id": "bento-bento-karaage",
+          "nome": "Bentō karaage",
+          "descricao": "Frango frito.",
+          "preco": 12,
+          "opcoes": {
+            "nome": "Acompanhamento",
+            "valores": [
+              "Batata frita",
+              "Arroz",
+              "Noodles",
+              "Legumes salteados"
+            ]
+          }
+        },
+        {
+          "id": "bento-bento-carne-de-vaca",
+          "nome": "Bentō carne de vaca",
+          "descricao": "Carne de vaca grelhada.",
+          "preco": 14,
+          "opcoes": {
+            "nome": "Acompanhamento",
+            "valores": [
+              "Batata frita",
+              "Arroz",
+              "Noodles",
+              "Legumes salteados"
+            ]
+          }
+        },
+        {
+          "id": "bento-bento-tepam",
+          "nome": "Bentō tepam",
+          "descricao": "Salmão grelhado.",
+          "preco": 13,
+          "opcoes": {
+            "nome": "Acompanhamento",
+            "valores": [
+              "Batata frita",
+              "Arroz",
+              "Noodles",
+              "Legumes salteados"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "nome": "Extras",
+      "pratos": [
+        {
+          "id": "extra-wasabi",
+          "nome": "Wasabi",
+          "descricao": "",
+          "preco": 1
+        },
+        {
+          "id": "extra-gengibre",
+          "nome": "Gengibre",
+          "descricao": "",
+          "preco": 1
+        },
+        {
+          "id": "extra-molho-kimchee",
+          "nome": "Molho kimchee",
+          "descricao": "",
+          "preco": 1
+        },
+        {
+          "id": "extra-molho-teriyaki",
+          "nome": "Molho teriyaki",
+          "descricao": "",
+          "preco": 1
+        },
+        {
+          "id": "extra-maionese-kimchee",
+          "nome": "Maionese kimchee",
+          "descricao": "",
+          "preco": 1
+        },
+        {
+          "id": "extra-molho-sriracha",
+          "nome": "Molho sriracha",
+          "descricao": "",
+          "preco": 1
+        },
+        {
+          "id": "extra-molho-agridoce",
+          "nome": "Molho agridoce",
+          "descricao": "",
+          "preco": 1
+        },
+        {
+          "id": "extra-molho-prime",
+          "nome": "Molho prime",
+          "descricao": "",
+          "preco": 1
+        }
+      ]
+    },
+    {
+      "id": "sobremesas",
+      "nome": "Sobremesas",
+      "pratos": [
+        {
+          "id": "sob-bola-de-gelado",
+          "nome": "Bola de gelado",
+          "descricao": "",
+          "preco": 2.5,
+          "opcoes": {
+            "nome": "Sabor",
+            "valores": [
+              "Baunilha",
+              "Nata",
+              "Limão",
+              "Morango",
+              "Chocolate",
+              "Matcha",
+              "Sésamo"
+            ]
+          }
+        },
+        {
+          "id": "sob-fruta-da-epoca",
+          "nome": "Fruta da época",
+          "descricao": "",
+          "preco": 4
+        },
+        {
+          "id": "sob-mousse-de-chocolate",
+          "nome": "Mousse de chocolate",
+          "descricao": "",
+          "preco": 5
+        },
+        {
+          "id": "sob-cheesecake-maracuja",
+          "nome": "Cheesecake maracujá",
+          "descricao": "",
+          "preco": 6
+        },
+        {
+          "id": "sob-cheesecake-frutos-silvestres",
+          "nome": "Cheesecake frutos silvestres",
+          "descricao": "",
+          "preco": 6
+        },
+        {
+          "id": "sob-cheesecake-caramelo-salgado",
+          "nome": "Cheesecake caramelo salgado",
+          "descricao": "",
+          "preco": 6
+        },
+        {
+          "id": "sob-mochi",
+          "nome": "Mochi",
+          "descricao": "",
+          "preco": 6,
+          "opcoes": {
+            "nome": "Sabor",
+            "valores": [
+              "Morango",
+              "Framboesa-rosa",
+              "Sakura",
+              "Manga-maracujá",
+              "Limão yuzu",
+              "Cheesecake de framboesa-mirtilo",
+              "Matcha",
+              "Baunilha",
+              "Tiramisu",
+              "Oreo",
+              "Chocolate",
+              "Chocolate branco"
+            ]
+          }
+        },
+        {
+          "id": "sob-brownie-matcha",
+          "nome": "Brownie matcha",
+          "descricao": "Com gelado de matcha.",
+          "preco": 8
+        },
+        {
+          "id": "sob-petit-gateau-chocolate",
+          "nome": "Petit gâteau chocolate",
+          "descricao": "Com gelado de baunilha.",
+          "preco": 8
+        },
+        {
+          "id": "sob-panna-cotta",
+          "nome": "Panna cotta",
+          "descricao": "Com calda de frutos silvestres.",
+          "preco": 6
+        },
+        {
+          "id": "sob-panna-cotta-de-matcha",
+          "nome": "Panna cotta de matcha",
+          "descricao": "Com calda de frutos silvestres.",
+          "preco": 6
+        },
+        {
+          "id": "sob-pudim-de-miso-com-caramelo-de-soja",
+          "nome": "Pudim de miso com caramelo de soja",
+          "descricao": "Com gelado de sésamo.",
+          "preco": 8
+        },
+        {
+          "id": "sob-mochi-prime",
+          "nome": "Mochi Prime",
+          "descricao": "4 sabores à escolha do chefe.",
+          "preco": 20
+        },
+        {
+          "id": "sob-prime-sweet",
+          "nome": "Prime Sweet",
+          "descricao": "4 sobremesas à escolha do chefe.",
+          "preco": 25
+        }
+      ]
+    }
+  ]
+}

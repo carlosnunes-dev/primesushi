@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Prime Sushi · Encomendas (restaurante)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="contentor topo-conteudo">
+      <div>
+        <h1>Prime Sushi</h1>
+        <p class="subtitulo">Encomendas take away · área do restaurante</p>
+      </div>
+      <button type="button" id="sair" class="botao-carrinho" hidden>Sair</button>
+    </div>
+  </header>
+
+  <main class="contentor">
+    <form id="entrar" class="caixa-entrar">
+      <h2>Entrar</h2>
+      <label>Palavra-passe
+        <input type="password" id="palavra-passe" autocomplete="current-password" required>
+      </label>
+      <div class="erros" id="erro-entrar" hidden></div>
+      <button class="botao-principal" type="submit">Entrar</button>
+    </form>
+
+    <section id="painel" hidden>
+      <div class="barra">
+        <label>Dia de levantamento
+          <input type="date" id="filtro-data">
+        </label>
+        <button type="button" id="ver-proximas" class="botao-secundario">Hoje e próximos dias</button>
+        <label class="caixa-marcar"><input type="checkbox" id="mostrar-fechadas"> Mostrar levantadas e canceladas</label>
+        <span id="atualizado" class="nota"></span>
+      </div>
+      <div id="resumo" class="resumo"></div>
+      <div id="lista" class="lista-encomendas"></div>
+    </section>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

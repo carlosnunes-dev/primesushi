@@ -1,0 +1,24 @@
+.caixa-entrar { max-width: 360px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 10px; border: 1px solid #ece4cf; }
+.barra { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 20px 0 10px; }
+.barra label { margin: 0; }
+.caixa-marcar { display: flex; gap: 6px; align-items: center; }
+.caixa-marcar input { width: auto; margin: 0; }
+.resumo { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.resumo span { background: #fff; border: 1px solid #ece4cf; border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+.lista-encomendas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; padding-bottom: 40px; }
+.encomenda { background: #fff; border: 1px solid #ece4cf; border-left: 6px solid var(--dourado); border-radius: 10px; padding: 12px 14px; }
+.encomenda.nova { border-left-color: var(--vermelho); }
+.encomenda.em_preparacao { border-left-color: #d98e04; }
+.encomenda.pronta { border-left-color: var(--verde); }
+.encomenda.levantada, .encomenda.cancelada { opacity: .6; }
+.encomenda header { display: flex; justify-content: space-between; align-items: baseline; }
+.encomenda .hora { font-size: 1.5rem; font-weight: 800; }
+.encomenda ul { padding-left: 18px; margin: 8px 0; }
+.encomenda .obs { background: #fff8e1; padding: 6px 8px; border-radius: 6px; font-size: .9rem; }
+.estado { font-size: .8rem; font-weight: 700; text-transform: uppercase; }
+.botoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.botoes button { padding: 6px 10px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: inherit; font-size: .85rem; }
+.botoes button.principal { background: var(--escuro); color: #fff; border-color: var(--escuro); }
+.vazio-lista { color: var(--suave); }
+.encomenda .dia { font-size: .9rem; font-weight: 600; color: var(--suave); }
+.botao-secundario { padding: 9px 12px; border-radius: 6px; border: 1px solid var(--dourado); background: #fff; cursor: pointer; font: inherit; }
