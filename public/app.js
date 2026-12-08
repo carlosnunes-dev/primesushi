@@ -116,7 +116,7 @@ async function carregarMenu() {
         seletor.addEventListener('change', () => { if (p.imagensOpcoes[seletor.value]) foto.src = p.imagensOpcoes[seletor.value]; });
       }
       const botao = el('button', {
-            type: 'button', class: 'adicionar', 'aria-label': `Adicionar ${p.nome}`,
+            type: 'button', class: 'adicionar', 'data-prato': p.id, 'aria-label': `Adicionar ${p.nome}`,
             onclick: () => {
               if (seletor && !seletor.value) {
                 // Sem opção escolhida: abre a lista e adiciona assim que o cliente escolher
@@ -173,7 +173,20 @@ function animarAdicao(botao) {
     clearTimeout(botao._t);
     botao.textContent = '✓ Adicionado';
     botao.classList.add('adicionado');
-    botao._t = setTimeout(() => { botao.textContent = '+ Adicionar'; botao.classList.remove('adicionado'); }, 1100);
+    botao._flashAte = Date.now() + 1100;
+    botao._t = setTimeout(() => marcarBotoes(), 1150);
+  }
+}
+
+// Botões "Adicionar" ficam verdes enquanto o prato estiver no pedido (com a quantidade)
+function marcarBotoes() {
+  const qtd = {};
+  for (const [chave, n] of Object.entries(estado.carrinho)) { const id = chave.split(SEP)[0]; qtd[id] = (qtd[id] || 0) + n; }
+  for (const b of document.querySelectorAll('.adicionar[data-prato]')) {
+    const n = qtd[b.dataset.prato] || 0;
+    b.classList.toggle('adicionado', n > 0);
+    if (n > 0 && b._flashAte > Date.now()) continue; // ainda a mostrar "✓ Adicionado"
+    b.textContent = n > 0 ? `✓ ${n} · Adicionar` : '+ Adicionar';
   }
 }
 
@@ -203,6 +216,7 @@ function desenharCarrinho() {
   if (contagem > 0) total += estado.taxaEmbalagem;
   document.getElementById('total').textContent = euro.format(total);
   document.getElementById('contador').textContent = String(contagem);
+  marcarBotoes();
 }
 
 // ---------- Horários ----------

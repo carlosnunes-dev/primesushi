@@ -132,6 +132,7 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
 /* Animação ao adicionar um prato */
 .adicionar.animar { animation: carimbo .45s ease; }
 .adicionar.adicionado { background: #2e7d4f; border-color: #2e7d4f; color: #fff; }
+.adicionar.adicionado:hover { background: #256a42; }
 .botao-carrinho.animar { animation: salto .6s ease; }
 .botao-carrinho.animar .contador { animation: brilho .6s ease; }
 @keyframes carimbo { 0% { transform: scale(1); } 35% { transform: scale(.9); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }
