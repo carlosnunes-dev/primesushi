@@ -19,7 +19,7 @@
   --raio: 10px;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--altura-topo, 96px) + 64px); }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--creme); line-height: 1.45; }
 .contentor { max-width: 1150px; margin: 0 auto; padding: 0 16px; }
 .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -39,7 +39,8 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 .grelha { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 28px; padding-top: 20px; padding-bottom: 40px; align-items: start; }
 @media (max-width: 900px) { .grelha { grid-template-columns: minmax(0, 1fr); } }
 
-.categorias { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 12px; position: sticky; top: 62px; background: var(--creme); z-index: 5; }
+.categorias { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 12px; position: sticky; top: var(--altura-topo, 96px); background: var(--creme); z-index: 5; scrollbar-width: thin; box-shadow: 0 6px 8px -8px rgba(0,0,0,.25); }
+.categorias a.ativa { background: var(--escuro); color: #fff; border-color: var(--escuro); }
 .categorias a { flex: none; padding: 6px 12px; border: 1px solid var(--dourado); border-radius: 999px; text-decoration: none; color: var(--texto); font-size: .9rem; background: #fff; }
 .categorias a:hover { background: var(--dourado-claro); }
 
@@ -63,7 +64,7 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 .etiqueta.vegan, .etiqueta.vegetariano { background: #e5eedc; color: var(--verde); }
 .etiqueta.picante { background: #f6dcd9; color: var(--vermelho); }
 
-.painel { background: #fff; border: 1px solid #ece4cf; border-radius: var(--raio); padding: 16px; position: sticky; top: 78px; max-height: calc(100vh - 92px); overflow-y: auto; }
+.painel { background: #fff; border: 1px solid #ece4cf; border-radius: var(--raio); padding: 16px; position: sticky; top: calc(var(--altura-topo, 96px) + 12px); max-height: calc(100vh - var(--altura-topo, 96px) - 24px); overflow-y: auto; }
 @media (max-width: 900px) { .painel { position: static; max-height: none; } }
 .painel h2 { margin-top: 0; font-size: 1.2rem; }
 .linhas { list-style: none; margin: 0; padding: 0; }
@@ -130,6 +131,7 @@ label.escolha-contacto { flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
 label.escolha-contacto input { margin-top: 3px; flex: none; }
 .logo img { height: 60px; }
 @media (max-width: 600px) { .logo img { height: 44px; } }
+.aviso-ferias { display: inline-block; background: var(--dourado); color: var(--escuro) !important; font-weight: 600; border-radius: 8px; padding: 6px 12px; margin: 10px 0 4px !important; }
 
 .caixa-entrar { max-width: 360px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 10px; border: 1px solid #ece4cf; }
 .barra { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 20px 0 10px; }
@@ -199,6 +201,28 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
 .amostra.bloqueada { background: repeating-linear-gradient(135deg, #f6dcd9, #f6dcd9 3px, #fbeceb 3px, #fbeceb 6px); border-color: #e6b1ab; }
 .amostra.cheia { background: #fbe9c6; border-color: #e8c983; }
 
+.caixa-admin { background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 16px; margin: 18px 0; }
+.caixa-admin h2, .titulo-grelha { margin: 0 0 4px; font-size: 1.1rem; }
+.titulo-grelha { margin-top: 24px; }
+.linha-ferias { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 10px 0; border-bottom: 1px dashed #e5dcc4; }
+.linha-ferias label { margin: 0; font-size: .85rem; }
+.linha-ferias label.largo { flex: 1; min-width: 200px; }
+.linha-ferias input { padding: 7px; }
+.linha-ferias.nova { border-bottom: 0; }
+.linha-ferias.atual { background: #fff3cd; border-radius: 8px; padding: 10px; }
+.linha-ferias button, .tabela-horario button { padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: inherit; font-size: .85rem; }
+.linha-ferias button.principal, #form-horario button.principal { background: var(--escuro); color: #fff; border-color: var(--escuro); }
+.etiqueta-agora { font-size: .75rem; font-weight: 700; color: #7a4f00; align-self: center; }
+.tabela-horario { display: grid; gap: 6px; margin: 10px 0; }
+.dia-horario { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0ead9; }
+.dia-horario strong { font-size: .95rem; }
+.periodos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.periodo-edit { display: inline-flex; align-items: center; gap: 4px; background: #f5f1e6; border-radius: 8px; padding: 4px 6px; }
+.periodo-edit input { width: auto; padding: 5px; margin: 0; font-size: .9rem; }
+.periodo-edit button { border: 0; background: none; padding: 2px 6px; font-size: 1rem; color: var(--vermelho); }
+.fechado { color: var(--suave); font-size: .9rem; }
+@media (max-width: 600px) { .dia-horario { grid-template-columns: minmax(0, 1fr); } }
+
 .pagina-pedido { max-width: 640px; padding-top: 20px; padding-bottom: 40px; }
 .pagina-pedido h2 { margin-top: 0; }
 .caixa { background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 16px; margin: 14px 0; }
@@ -246,6 +270,7 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
     <div class="contentor">
       <h2>Encomende online e levante no restaurante</h2>
       <p>Escolha os pratos e a hora de levantamento. O restaurante confirma a hora por WhatsApp, SMS ou email e indica como pagar. Acompanhe tudo pelo link que recebe, sem criar conta.</p>
+      <p class="aviso-ferias" id="aviso-ferias" hidden></p>
       <p class="info-contacto">
         <span data-info="morada"></span> · <a data-tel="telefone"></a>
       </p>
@@ -415,6 +440,33 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
       <div id="lista" class="lista-encomendas"></div>
       </div>
       <div id="sep-horarios" hidden>
+        <section class="caixa-admin">
+          <h2>Férias e dias fechados</h2>
+          <p class="nota">Durante estes períodos não se aceitam pedidos. Cada período desaparece sozinho quando a data de fim passar.</p>
+          <div id="lista-ferias"></div>
+          <form id="form-ferias" class="linha-ferias nova">
+            <label>De <input type="date" name="inicio" required></label>
+            <label>Até <input type="date" name="fim" required></label>
+            <label class="largo">Motivo (opcional) <input type="text" name="motivo" maxlength="120" placeholder="Ex.: Férias de inverno"></label>
+            <button type="submit" class="principal">Adicionar período</button>
+          </form>
+          <div id="ferias-erro" class="erros" hidden></div>
+        </section>
+
+        <section class="caixa-admin">
+          <h2>Horário de funcionamento (levantamentos)</h2>
+          <p class="nota">Horas em que os clientes podem escolher levantar a encomenda. Pode ter até três períodos por dia, por exemplo almoço e jantar.</p>
+          <form id="form-horario">
+            <div id="tabela-horario" class="tabela-horario"></div>
+            <div class="botoes">
+              <button type="submit" class="principal">Guardar horário</button>
+              <span id="horario-ok" class="nota" hidden>Horário guardado.</span>
+            </div>
+          </form>
+          <div id="horario-erro" class="erros" hidden></div>
+        </section>
+
+        <h2 class="titulo-grelha">Bloquear horas de um dia</h2>
         <p class="nota">Toque numa hora para a bloquear ou desbloquear. As horas bloqueadas deixam de aparecer aos clientes. Cada bloco tem 15 minutos.</p>
         <div class="barra">
           <label>Dia
@@ -491,7 +543,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
 
   function memoriaBloqueios() { let b = {}; return { ler: () => b, gravar: (x) => { b = x; } }; }
 
-  function criar({ restaurante, menu, armazem, bloqueios = memoriaBloqueios(), agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token, enviarSms = null, enviarWhatsapp = null, enviarEmail = null }) {
+  function criar({ restaurante, menu, armazem, bloqueios = memoriaBloqueios(), definicoes = memoriaBloqueios(), agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token, enviarSms = null, enviarWhatsapp = null, enviarEmail = null }) {
     const CANAIS = { sms: enviarSms, whatsapp: enviarWhatsapp, email: enviarEmail };
     const pratos = new Map();
     for (const c of menu.categorias) for (const p of c.pratos) pratos.set(p.id, p);
@@ -511,10 +563,78 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
     const paraHora = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
     // Horas em que o restaurante faz take away num dia (ignora lotação)
+    // ---------- Horário e férias (editáveis no backoffice; por omissão, config/restaurante.json) ----------
+    const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+    const DATA = /^\d{4}-\d{2}-\d{2}$/;
+    function horarioAtual() {
+      const d = definicoes.ler();
+      if (d.horario) return d.horario;
+      const h = {};
+      for (let i = 0; i < 7; i++) h[i] = restaurante.horario[String(i)] || [];
+      return h;
+    }
+    // Só férias que ainda não terminaram; as que já passaram desaparecem
+    function feriasAtuais() {
+      const hoje = agoraLocal().data;
+      return (definicoes.ler().ferias || []).filter((f) => f.fim >= hoje).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    }
+    const emFerias = (data) => feriasAtuais().find((f) => f.inicio <= data && data <= f.fim);
+
+    function infoPublica() {
+      const { _nota, horario, ...r } = restaurante;
+      return Object.assign(r, { horario: horarioAtual(), ferias: feriasAtuais().map(({ inicio, fim, motivo }) => ({ inicio, fim, motivo })) });
+    }
+
+    function gravarDefinicoes(fn) {
+      const d = Object.assign({}, definicoes.ler());
+      fn(d);
+      const hoje = agoraLocal().data;
+      d.ferias = (d.ferias || []).filter((f) => f.fim >= hoje);
+      definicoes.gravar(d);
+      return { horario: horarioAtual(), ferias: feriasAtuais() };
+    }
+    const lerDefinicoes = () => ({ horario: horarioAtual(), ferias: feriasAtuais() });
+
+    function definirHorario(novo) {
+      const h = {};
+      for (let i = 0; i < 7; i++) {
+        const periodos = Array.isArray(novo && novo[i]) ? novo[i] : [];
+        h[i] = [];
+        for (const p of periodos.slice(0, 3)) {
+          const [ini, fim] = Array.isArray(p) ? p : [];
+          if (!HORA.test(ini || '') || !HORA.test(fim || '')) throw new ErroPedido(400, 'Indique as horas no formato HH:MM.');
+          if (paraMin(fim) <= paraMin(ini)) throw new ErroPedido(400, `Num período, a hora de fim tem de ser depois da de início (${ini}–${fim}).`);
+          h[i].push([ini, fim]);
+        }
+        h[i].sort((a, b) => a[0].localeCompare(b[0]));
+        for (let k = 1; k < h[i].length; k++) if (paraMin(h[i][k][0]) <= paraMin(h[i][k - 1][1])) throw new ErroPedido(400, 'Os períodos de um mesmo dia não se podem sobrepor.');
+      }
+      return gravarDefinicoes((d) => { d.horario = h; });
+    }
+
+    function validarFerias({ inicio, fim, motivo }) {
+      if (!DATA.test(String(inicio)) || !DATA.test(String(fim))) throw new ErroPedido(400, 'Indique a data de início e a data de fim.');
+      if (fim < inicio) throw new ErroPedido(400, 'A data de fim tem de ser igual ou posterior à de início.');
+      if (fim < agoraLocal().data) throw new ErroPedido(400, 'Esse período já passou.');
+      return { inicio, fim, motivo: limpar(motivo, 120) };
+    }
+    function guardarFerias(dados) {
+      const f = validarFerias(dados || {});
+      return gravarDefinicoes((d) => {
+        d.ferias = (d.ferias || []).slice();
+        const i = d.ferias.findIndex((x) => x.id === dados.id);
+        if (i >= 0) d.ferias[i] = Object.assign({ id: dados.id }, f);
+        else d.ferias.push(Object.assign({ id: novoId() }, f));
+      });
+    }
+    function apagarFerias(id) {
+      return gravarDefinicoes((d) => { d.ferias = (d.ferias || []).filter((x) => x.id !== id); });
+    }
+
     function horasDoDia(data) {
-      if ((restaurante.diasFechados || []).includes(data)) return [];
+      if ((restaurante.diasFechados || []).includes(data) || emFerias(data)) return [];
       const out = [];
-      for (const [i, f] of restaurante.horario[String(diaSemana(data))] || []) {
+      for (const [i, f] of horarioAtual()[diaSemana(data)] || []) {
         for (let m = paraMin(i); m <= paraMin(f); m += restaurante.intervaloMinutos) out.push(paraHora(m));
       }
       return out;
@@ -539,6 +659,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       for (const e of armazem.ler()) if (e.dataLevantamento === data && OCUPAM.includes(e.estado)) ocup[e.horaLevantamento] = (ocup[e.horaLevantamento] || 0) + 1;
       return {
         data,
+        ferias: emFerias(data) || null,
         lotacao: restaurante.encomendasPorIntervalo,
         horas: horasDoDia(data).map((hora) => ({
           hora,
@@ -843,6 +964,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       ESTADOS, ErroPedido, diasDisponiveis, novaEncomenda, pedidoDoCliente, enviarComprovativo, cancelarPeloCliente,
       listar, comprovativo, aceitar, recusar, confirmarPagamento, pedirNovoComprovativo, mudarEstado,
       mensagemCliente, horasDoDia, agoraLocal, grelhaDia, definirBloqueio,
+      infoPublica, lerDefinicoes, definirHorario, guardarFerias, apagarFerias,
     };
   }
 
@@ -868,8 +990,14 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
     ler() { try { return JSON.parse(localStorage.getItem(CHAVE_BLOQ)) || {}; } catch { return memBloq; } },
     gravar(b) { memBloq = b; try { localStorage.setItem(CHAVE_BLOQ, JSON.stringify(b)); } catch { /* */ } },
   };
+  const CHAVE_DEF = 'primesushi-demo-definicoes';
+  let memDef = {};
+  const definicoes = {
+    ler() { try { return JSON.parse(localStorage.getItem(CHAVE_DEF)) || {}; } catch { return memDef; } },
+    gravar(d) { memDef = d; try { localStorage.setItem(CHAVE_DEF, JSON.stringify(d)); } catch { /* */ } },
+  };
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
+  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, definicoes, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
   const link = (e) => window.linkPedido(e.token, true);
   const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e), smsReal: false });
 
@@ -877,7 +1005,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
 
   function rota(metodo, p, q, b, senha) {
     let m;
-    if (p === '/api/info') { const { _nota, ...r } = window.__RESTAURANTE__; return [200, r]; }
+    if (p === '/api/info') return [200, enc.infoPublica()];
     if (p === '/api/menu') return [200, window.__MENU__];
     if (p === '/api/horarios') return [200, { dias: enc.diasDisponiveis() }];
     if (p === '/api/encomendas' && metodo === 'POST') { const e = enc.novaEncomenda(b); return [201, Object.assign(enc.pedidoDoCliente(e.token), { token: e.token })]; }
@@ -887,6 +1015,10 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
     if (p.startsWith('/api/admin/')) {
       if (senha !== SENHA) return [401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' }];
       if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
+      if (p === '/api/admin/definicoes') return [200, enc.lerDefinicoes()];
+      if (p === '/api/admin/horario') return [200, enc.definirHorario(b.horario)];
+      if (p === '/api/admin/ferias' && metodo === 'POST') return [200, enc.guardarFerias(b)];
+      if ((m = p.match(/^\/api\/admin\/ferias\/([^/]+)$/)) && metodo === 'DELETE') return [200, enc.apagarFerias(m[1])];
       if (p === '/api/admin/grelha') return [200, enc.grelhaDia(q.get('data') || '')];
       if (p === '/api/admin/bloqueios') return [200, enc.definirBloqueio(b)];
       if (p === '/api/admin/horas') return [200, { horas: enc.horasDoDia(q.get('data') || '') }];
@@ -985,12 +1117,19 @@ async function carregarInfo() {
     if (u) a.href = u;
   });
 
+  const aviso = document.getElementById('aviso-ferias');
+  const fmt = (d) => d.split('-').reverse().slice(0, 2).join('/');
+  aviso.hidden = true;
+  if (info.ferias && info.ferias.length) {
+    aviso.textContent = info.ferias.map((f) => `${f.motivo || 'Férias'}: de ${fmt(f.inicio)} a ${fmt(f.fim)} não aceitamos pedidos.`).join(' ');
+    aviso.hidden = false;
+  }
   const caixa = document.getElementById('horario-texto');
   const linhas = [1, 2, 3, 4, 5, 6, 0].map((d) => {
     const p = info.horario[String(d)] || [];
     return el('li', {}, `${NOMES_DIAS[d]}: ${p.length ? p.map(([a, b]) => `${a}–${b}`).join(' e ') : 'encerrado'}`);
   });
-  caixa.append(el('p', {}, el('strong', {}, 'Horário de take away')), el('ul', { class: 'horario' }, ...linhas));
+  caixa.replaceChildren(el('p', {}, el('strong', {}, 'Horário de take away')), el('ul', { class: 'horario' }, ...linhas));
 }
 
 // ---------- Menu ----------
@@ -1037,6 +1176,7 @@ async function carregarMenu() {
     }
     contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, cat.nome), lista));
   }
+  seguirCategoria();
   // Remove do carrinho pratos que já não existam no menu
   for (const chave of Object.keys(estado.carrinho)) if (!estado.pratos.has(chave.split(SEP)[0])) delete estado.carrinho[chave];
   desenharCarrinho();
@@ -1172,6 +1312,26 @@ function mostrarConfirmacao(enc) {
   document.getElementById('confirmacao').showModal();
 }
 
+// A barra de categorias fica fixa por baixo do cabeçalho e realça a categoria à vista
+const topo = document.querySelector('.topo');
+const medirTopo = () => document.documentElement.style.setProperty('--altura-topo', `${topo.offsetHeight}px`);
+new ResizeObserver(medirTopo).observe(topo);
+medirTopo();
+
+function seguirCategoria() {
+  const nav = document.getElementById('categorias');
+  const ligacoes = new Map([...nav.querySelectorAll('a')].map((a) => [a.getAttribute('href').slice(1), a]));
+  const visiveis = new Set();
+  const observador = new IntersectionObserver((entradas) => {
+    for (const e of entradas) { if (e.isIntersecting) visiveis.add(e.target.id); else visiveis.delete(e.target.id); }
+    const primeira = [...document.querySelectorAll('.categoria')].find((c) => visiveis.has(c.id));
+    for (const [id, a] of ligacoes) a.classList.toggle('ativa', primeira && id === primeira.id);
+    const ativa = primeira && ligacoes.get(primeira.id);
+    if (ativa) nav.scrollTo({ left: ativa.offsetLeft - nav.offsetLeft - 16, behavior: 'smooth' });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  document.querySelectorAll('.categoria').forEach((c) => observador.observe(c));
+}
+
 // O campo pedido depende do canal escolhido para receber as mensagens
 function atualizarContacto() {
   const canal = document.getElementById('contacto').value;
@@ -1193,7 +1353,7 @@ carregarInfo().then(desenharCarrinho);
 carregarMenu();
 carregarHorarios();
 setInterval(carregarHorarios, 60000);
-window.recarregarHorarios = carregarHorarios;
+window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
 
 }
 'use strict';
@@ -1458,6 +1618,7 @@ window.recarregarHorarios = carregarHorarios;
 
   function desenharGrelha(g) {
     grelhaAtual = g;
+    if (g.ferias) { $('grelha').replaceChildren(el('p', { class: 'vazio-lista' }, `Dia de férias (${fmtData(g.ferias.inicio)} a ${fmtData(g.ferias.fim)}${g.ferias.motivo ? `: ${g.ferias.motivo}` : ''}). Não se aceitam pedidos.`)); return; }
     if (!g.horas.length) { $('grelha').replaceChildren(el('p', { class: 'vazio-lista' }, 'O restaurante está fechado neste dia (sem take away).')); return; }
     // Separa em períodos (almoço, jantar) quando há um intervalo entre horas
     const periodos = [];
@@ -1488,6 +1649,83 @@ window.recarregarHorarios = carregarHorarios;
     }));
   }
 
+  // ---------- Horário de funcionamento e férias ----------
+  const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
+  let horarioEdit = null;
+  const fmtData = (d) => d.split('-').reverse().join('/');
+
+  async function carregarDefinicoes() {
+    try { desenharDefinicoes(await api('api/admin/definicoes')); }
+    catch (e) { $('ferias-erro').textContent = e.message; $('ferias-erro').hidden = false; }
+  }
+
+  function desenharDefinicoes(d) {
+    horarioEdit = {};
+    for (let i = 0; i < 7; i++) horarioEdit[i] = (d.horario[i] || []).map((p) => p.slice());
+    desenharHorario();
+    desenharFerias(d.ferias);
+  }
+
+  function desenharHorario() {
+    $('tabela-horario').replaceChildren(...ORDEM_DIAS.map((i) => {
+      const periodos = horarioEdit[i];
+      const filhos = periodos.map((p, k) => el('span', { class: 'periodo-edit' },
+        el('input', { type: 'time', step: '900', value: p[0], 'aria-label': `${DIAS[i]}, início do período ${k + 1}`, onchange: (ev) => { p[0] = ev.target.value; } }),
+        '–',
+        el('input', { type: 'time', step: '900', value: p[1], 'aria-label': `${DIAS[i]}, fim do período ${k + 1}`, onchange: (ev) => { p[1] = ev.target.value; } }),
+        el('button', { type: 'button', 'aria-label': `Remover período ${k + 1} de ${DIAS[i]}`, title: 'Remover', onclick: () => { periodos.splice(k, 1); desenharHorario(); } }, '×')));
+      if (!periodos.length) filhos.push(el('span', { class: 'fechado' }, 'Fechado'));
+      if (periodos.length < 3) filhos.push(el('button', { type: 'button', onclick: () => { periodos.push(periodos.length ? ['19:00', '22:30'] : ['12:00', '22:45']); desenharHorario(); } }, '+ Período'));
+      return el('div', { class: 'dia-horario' }, el('strong', {}, DIAS[i]), el('div', { class: 'periodos' }, ...filhos));
+    }));
+  }
+
+  function desenharFerias(lista) {
+    const hoje = hojeLocal();
+    $('lista-ferias').replaceChildren(...(lista.length ? lista.map((f) => {
+      const ini = el('input', { type: 'date', value: f.inicio, required: true });
+      const fim = el('input', { type: 'date', value: f.fim, required: true });
+      const motivo = el('input', { type: 'text', value: f.motivo || '', maxlength: '120' });
+      const decorrer = f.inicio <= hoje && hoje <= f.fim;
+      return el('div', { class: 'linha-ferias' + (decorrer ? ' atual' : '') },
+        el('label', {}, 'De ', ini), el('label', {}, 'Até ', fim), el('label', { class: 'largo' }, 'Motivo ', motivo),
+        decorrer ? el('span', { class: 'etiqueta-agora' }, 'A decorrer') : null,
+        el('button', { type: 'button', class: 'principal', onclick: () => guardarFerias({ id: f.id, inicio: ini.value, fim: fim.value, motivo: motivo.value }) }, 'Guardar'),
+        el('button', { type: 'button', onclick: () => apagarFerias(f.id) }, 'Apagar'));
+    }) : [el('p', { class: 'nota' }, 'Não há férias marcadas.')]));
+  }
+
+  async function guardarFerias(dados) {
+    $('ferias-erro').hidden = true;
+    try {
+      const d = await api('api/admin/ferias', { method: 'POST', body: JSON.stringify(dados) });
+      desenharFerias(d.ferias);
+      if (!dados.id) $('form-ferias').reset();
+      carregarGrelha();
+    } catch (e) { $('ferias-erro').textContent = e.message; $('ferias-erro').hidden = false; }
+  }
+  async function apagarFerias(id) {
+    try { desenharFerias((await api(`api/admin/ferias/${id}`, { method: 'DELETE' })).ferias); carregarGrelha(); }
+    catch (e) { $('ferias-erro').textContent = e.message; $('ferias-erro').hidden = false; }
+  }
+
+  $('form-ferias').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    guardarFerias({ inicio: f.get('inicio'), fim: f.get('fim'), motivo: f.get('motivo') });
+  });
+  $('form-horario').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    $('horario-erro').hidden = true; $('horario-ok').hidden = true;
+    try {
+      desenharDefinicoes(await api('api/admin/horario', { method: 'POST', body: JSON.stringify({ horario: horarioEdit }) }));
+      $('horario-ok').hidden = false;
+      Object.keys(horasCache).forEach((k) => delete horasCache[k]);
+      carregarGrelha();
+    } catch (e) { $('horario-erro').textContent = e.message; $('horario-erro').hidden = false; }
+  });
+
   function mostrarSeparador(nome) {
     for (const b of document.querySelectorAll('.separador')) {
       const ativo = b.dataset.sep === nome;
@@ -1496,7 +1734,7 @@ window.recarregarHorarios = carregarHorarios;
     }
     $('sep-pedidos').hidden = nome !== 'pedidos';
     $('sep-horarios').hidden = nome !== 'horarios';
-    if (nome === 'horarios') carregarGrelha(); else carregar();
+    if (nome === 'horarios') { carregarDefinicoes(); carregarGrelha(); } else carregar();
   }
   for (const b of document.querySelectorAll('.separador')) b.addEventListener('click', () => mostrarSeparador(b.dataset.sep));
   $('grelha-data').addEventListener('change', carregarGrelha);

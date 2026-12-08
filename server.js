@@ -59,9 +59,15 @@ const bloqueios = {
   gravar(b) { fs.mkdirSync(path.dirname(FICHEIRO_BLOQUEIOS), { recursive: true }); fs.writeFileSync(FICHEIRO_BLOQUEIOS, JSON.stringify(b, null, 2)); },
 };
 
+const FICHEIRO_DEFINICOES = path.join(path.dirname(DATA_FILE), 'definicoes.json');
+const definicoes = {
+  ler() { try { return JSON.parse(fs.readFileSync(FICHEIRO_DEFINICOES, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; } },
+  gravar(d) { fs.mkdirSync(path.dirname(FICHEIRO_DEFINICOES), { recursive: true }); fs.writeFileSync(FICHEIRO_DEFINICOES, JSON.stringify(d, null, 2)); },
+};
+
 const BASE_URL = PUBLIC_URL || `http://localhost:${PORT}`;
 const linkDoPedido = (e) => `${BASE_URL}/pedido.html?t=${e.token}`;
-const enc = Encomendas.criar({ restaurante, menu, armazem, bloqueios, novoId: () => crypto.randomUUID(), linkPedido: linkDoPedido, enviarSms });
+const enc = Encomendas.criar({ restaurante, menu, armazem, bloqueios, definicoes, novoId: () => crypto.randomUUID(), linkPedido: linkDoPedido, enviarSms });
 
 // Corre a função e responde com JSON; converte erros de regra em respostas 4xx
 const responder = (fn) => (req, res) => {
@@ -92,10 +98,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- Cliente ----------
 
-app.get('/api/info', (req, res) => {
-  const { _nota, ...publico } = restaurante;
-  res.json(publico);
-});
+app.get('/api/info', responder(() => enc.infoPublica()));
 app.get('/api/menu', (req, res) => res.json(menu));
 app.get('/api/horarios', responder(() => ({ dias: enc.diasDisponiveis() })));
 
@@ -128,6 +131,10 @@ app.get('/api/admin/encomendas', exigirAdmin, responder((req) => {
   return r;
 }));
 app.get('/api/admin/horas', exigirAdmin, responder((req) => ({ horas: enc.horasDoDia(String(req.query.data || '')) })));
+app.get('/api/admin/definicoes', exigirAdmin, responder(() => enc.lerDefinicoes()));
+app.post('/api/admin/horario', exigirAdmin, responder((req) => enc.definirHorario((req.body || {}).horario)));
+app.post('/api/admin/ferias', exigirAdmin, responder((req) => enc.guardarFerias(req.body || {})));
+app.delete('/api/admin/ferias/:id', exigirAdmin, responder((req) => enc.apagarFerias(req.params.id)));
 app.get('/api/admin/grelha', exigirAdmin, responder((req) => enc.grelhaDia(String(req.query.data || ''))));
 app.post('/api/admin/bloqueios', exigirAdmin, responder((req) => enc.definirBloqueio(req.body || {})));
 app.post('/api/admin/encomendas/:id/aceitar', exigirAdmin, responder((req) => comMensagem(req, enc.aceitar(req.params.id, req.body || {}))));

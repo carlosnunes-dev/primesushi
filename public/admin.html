@@ -48,6 +48,33 @@
       <div id="lista" class="lista-encomendas"></div>
       </div>
       <div id="sep-horarios" hidden>
+        <section class="caixa-admin">
+          <h2>Férias e dias fechados</h2>
+          <p class="nota">Durante estes períodos não se aceitam pedidos. Cada período desaparece sozinho quando a data de fim passar.</p>
+          <div id="lista-ferias"></div>
+          <form id="form-ferias" class="linha-ferias nova">
+            <label>De <input type="date" name="inicio" required></label>
+            <label>Até <input type="date" name="fim" required></label>
+            <label class="largo">Motivo (opcional) <input type="text" name="motivo" maxlength="120" placeholder="Ex.: Férias de inverno"></label>
+            <button type="submit" class="principal">Adicionar período</button>
+          </form>
+          <div id="ferias-erro" class="erros" hidden></div>
+        </section>
+
+        <section class="caixa-admin">
+          <h2>Horário de funcionamento (levantamentos)</h2>
+          <p class="nota">Horas em que os clientes podem escolher levantar a encomenda. Pode ter até três períodos por dia, por exemplo almoço e jantar.</p>
+          <form id="form-horario">
+            <div id="tabela-horario" class="tabela-horario"></div>
+            <div class="botoes">
+              <button type="submit" class="principal">Guardar horário</button>
+              <span id="horario-ok" class="nota" hidden>Horário guardado.</span>
+            </div>
+          </form>
+          <div id="horario-erro" class="erros" hidden></div>
+        </section>
+
+        <h2 class="titulo-grelha">Bloquear horas de um dia</h2>
         <p class="nota">Toque numa hora para a bloquear ou desbloquear. As horas bloqueadas deixam de aparecer aos clientes. Cada bloco tem 15 minutos.</p>
         <div class="barra">
           <label>Dia

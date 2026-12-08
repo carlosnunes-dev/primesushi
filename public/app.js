@@ -66,12 +66,19 @@ async function carregarInfo() {
     if (u) a.href = u;
   });
 
+  const aviso = document.getElementById('aviso-ferias');
+  const fmt = (d) => d.split('-').reverse().slice(0, 2).join('/');
+  aviso.hidden = true;
+  if (info.ferias && info.ferias.length) {
+    aviso.textContent = info.ferias.map((f) => `${f.motivo || 'Férias'}: de ${fmt(f.inicio)} a ${fmt(f.fim)} não aceitamos pedidos.`).join(' ');
+    aviso.hidden = false;
+  }
   const caixa = document.getElementById('horario-texto');
   const linhas = [1, 2, 3, 4, 5, 6, 0].map((d) => {
     const p = info.horario[String(d)] || [];
     return el('li', {}, `${NOMES_DIAS[d]}: ${p.length ? p.map(([a, b]) => `${a}–${b}`).join(' e ') : 'encerrado'}`);
   });
-  caixa.append(el('p', {}, el('strong', {}, 'Horário de take away')), el('ul', { class: 'horario' }, ...linhas));
+  caixa.replaceChildren(el('p', {}, el('strong', {}, 'Horário de take away')), el('ul', { class: 'horario' }, ...linhas));
 }
 
 // ---------- Menu ----------
@@ -118,6 +125,7 @@ async function carregarMenu() {
     }
     contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, cat.nome), lista));
   }
+  seguirCategoria();
   // Remove do carrinho pratos que já não existam no menu
   for (const chave of Object.keys(estado.carrinho)) if (!estado.pratos.has(chave.split(SEP)[0])) delete estado.carrinho[chave];
   desenharCarrinho();
@@ -253,6 +261,26 @@ function mostrarConfirmacao(enc) {
   document.getElementById('confirmacao').showModal();
 }
 
+// A barra de categorias fica fixa por baixo do cabeçalho e realça a categoria à vista
+const topo = document.querySelector('.topo');
+const medirTopo = () => document.documentElement.style.setProperty('--altura-topo', `${topo.offsetHeight}px`);
+new ResizeObserver(medirTopo).observe(topo);
+medirTopo();
+
+function seguirCategoria() {
+  const nav = document.getElementById('categorias');
+  const ligacoes = new Map([...nav.querySelectorAll('a')].map((a) => [a.getAttribute('href').slice(1), a]));
+  const visiveis = new Set();
+  const observador = new IntersectionObserver((entradas) => {
+    for (const e of entradas) { if (e.isIntersecting) visiveis.add(e.target.id); else visiveis.delete(e.target.id); }
+    const primeira = [...document.querySelectorAll('.categoria')].find((c) => visiveis.has(c.id));
+    for (const [id, a] of ligacoes) a.classList.toggle('ativa', primeira && id === primeira.id);
+    const ativa = primeira && ligacoes.get(primeira.id);
+    if (ativa) nav.scrollTo({ left: ativa.offsetLeft - nav.offsetLeft - 16, behavior: 'smooth' });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  document.querySelectorAll('.categoria').forEach((c) => observador.observe(c));
+}
+
 // O campo pedido depende do canal escolhido para receber as mensagens
 function atualizarContacto() {
   const canal = document.getElementById('contacto').value;
@@ -274,4 +302,4 @@ carregarInfo().then(desenharCarrinho);
 carregarMenu();
 carregarHorarios();
 setInterval(carregarHorarios, 60000);
-window.recarregarHorarios = carregarHorarios;
+window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };

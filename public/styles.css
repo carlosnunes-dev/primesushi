@@ -11,7 +11,7 @@
   --raio: 10px;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--altura-topo, 96px) + 64px); }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--creme); line-height: 1.45; }
 .contentor { max-width: 1150px; margin: 0 auto; padding: 0 16px; }
 .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -31,7 +31,8 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 .grelha { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 28px; padding-top: 20px; padding-bottom: 40px; align-items: start; }
 @media (max-width: 900px) { .grelha { grid-template-columns: minmax(0, 1fr); } }
 
-.categorias { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 12px; position: sticky; top: 62px; background: var(--creme); z-index: 5; }
+.categorias { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 12px; position: sticky; top: var(--altura-topo, 96px); background: var(--creme); z-index: 5; scrollbar-width: thin; box-shadow: 0 6px 8px -8px rgba(0,0,0,.25); }
+.categorias a.ativa { background: var(--escuro); color: #fff; border-color: var(--escuro); }
 .categorias a { flex: none; padding: 6px 12px; border: 1px solid var(--dourado); border-radius: 999px; text-decoration: none; color: var(--texto); font-size: .9rem; background: #fff; }
 .categorias a:hover { background: var(--dourado-claro); }
 
@@ -55,7 +56,7 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 .etiqueta.vegan, .etiqueta.vegetariano { background: #e5eedc; color: var(--verde); }
 .etiqueta.picante { background: #f6dcd9; color: var(--vermelho); }
 
-.painel { background: #fff; border: 1px solid #ece4cf; border-radius: var(--raio); padding: 16px; position: sticky; top: 78px; max-height: calc(100vh - 92px); overflow-y: auto; }
+.painel { background: #fff; border: 1px solid #ece4cf; border-radius: var(--raio); padding: 16px; position: sticky; top: calc(var(--altura-topo, 96px) + 12px); max-height: calc(100vh - var(--altura-topo, 96px) - 24px); overflow-y: auto; }
 @media (max-width: 900px) { .painel { position: static; max-height: none; } }
 .painel h2 { margin-top: 0; font-size: 1.2rem; }
 .linhas { list-style: none; margin: 0; padding: 0; }
@@ -122,3 +123,4 @@ label.escolha-contacto { flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
 label.escolha-contacto input { margin-top: 3px; flex: none; }
 .logo img { height: 60px; }
 @media (max-width: 600px) { .logo img { height: 44px; } }
+.aviso-ferias { display: inline-block; background: var(--dourado); color: var(--escuro) !important; font-weight: 600; border-radius: 8px; padding: 6px 12px; margin: 10px 0 4px !important; }

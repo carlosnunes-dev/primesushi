@@ -17,8 +17,14 @@
     ler() { try { return JSON.parse(localStorage.getItem(CHAVE_BLOQ)) || {}; } catch { return memBloq; } },
     gravar(b) { memBloq = b; try { localStorage.setItem(CHAVE_BLOQ, JSON.stringify(b)); } catch { /* */ } },
   };
+  const CHAVE_DEF = 'primesushi-demo-definicoes';
+  let memDef = {};
+  const definicoes = {
+    ler() { try { return JSON.parse(localStorage.getItem(CHAVE_DEF)) || {}; } catch { return memDef; } },
+    gravar(d) { memDef = d; try { localStorage.setItem(CHAVE_DEF, JSON.stringify(d)); } catch { /* */ } },
+  };
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
+  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, definicoes, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
   const link = (e) => window.linkPedido(e.token, true);
   const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e), smsReal: false });
 
@@ -26,7 +32,7 @@
 
   function rota(metodo, p, q, b, senha) {
     let m;
-    if (p === '/api/info') { const { _nota, ...r } = window.__RESTAURANTE__; return [200, r]; }
+    if (p === '/api/info') return [200, enc.infoPublica()];
     if (p === '/api/menu') return [200, window.__MENU__];
     if (p === '/api/horarios') return [200, { dias: enc.diasDisponiveis() }];
     if (p === '/api/encomendas' && metodo === 'POST') { const e = enc.novaEncomenda(b); return [201, Object.assign(enc.pedidoDoCliente(e.token), { token: e.token })]; }
@@ -36,6 +42,10 @@
     if (p.startsWith('/api/admin/')) {
       if (senha !== SENHA) return [401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' }];
       if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
+      if (p === '/api/admin/definicoes') return [200, enc.lerDefinicoes()];
+      if (p === '/api/admin/horario') return [200, enc.definirHorario(b.horario)];
+      if (p === '/api/admin/ferias' && metodo === 'POST') return [200, enc.guardarFerias(b)];
+      if ((m = p.match(/^\/api\/admin\/ferias\/([^/]+)$/)) && metodo === 'DELETE') return [200, enc.apagarFerias(m[1])];
       if (p === '/api/admin/grelha') return [200, enc.grelhaDia(q.get('data') || '')];
       if (p === '/api/admin/bloqueios') return [200, enc.definirBloqueio(b)];
       if (p === '/api/admin/horas') return [200, { horas: enc.horasDoDia(q.get('data') || '') }];

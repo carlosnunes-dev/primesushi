@@ -260,6 +260,7 @@
 
   function desenharGrelha(g) {
     grelhaAtual = g;
+    if (g.ferias) { $('grelha').replaceChildren(el('p', { class: 'vazio-lista' }, `Dia de férias (${fmtData(g.ferias.inicio)} a ${fmtData(g.ferias.fim)}${g.ferias.motivo ? `: ${g.ferias.motivo}` : ''}). Não se aceitam pedidos.`)); return; }
     if (!g.horas.length) { $('grelha').replaceChildren(el('p', { class: 'vazio-lista' }, 'O restaurante está fechado neste dia (sem take away).')); return; }
     // Separa em períodos (almoço, jantar) quando há um intervalo entre horas
     const periodos = [];
@@ -290,6 +291,83 @@
     }));
   }
 
+  // ---------- Horário de funcionamento e férias ----------
+  const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
+  let horarioEdit = null;
+  const fmtData = (d) => d.split('-').reverse().join('/');
+
+  async function carregarDefinicoes() {
+    try { desenharDefinicoes(await api('api/admin/definicoes')); }
+    catch (e) { $('ferias-erro').textContent = e.message; $('ferias-erro').hidden = false; }
+  }
+
+  function desenharDefinicoes(d) {
+    horarioEdit = {};
+    for (let i = 0; i < 7; i++) horarioEdit[i] = (d.horario[i] || []).map((p) => p.slice());
+    desenharHorario();
+    desenharFerias(d.ferias);
+  }
+
+  function desenharHorario() {
+    $('tabela-horario').replaceChildren(...ORDEM_DIAS.map((i) => {
+      const periodos = horarioEdit[i];
+      const filhos = periodos.map((p, k) => el('span', { class: 'periodo-edit' },
+        el('input', { type: 'time', step: '900', value: p[0], 'aria-label': `${DIAS[i]}, início do período ${k + 1}`, onchange: (ev) => { p[0] = ev.target.value; } }),
+        '–',
+        el('input', { type: 'time', step: '900', value: p[1], 'aria-label': `${DIAS[i]}, fim do período ${k + 1}`, onchange: (ev) => { p[1] = ev.target.value; } }),
+        el('button', { type: 'button', 'aria-label': `Remover período ${k + 1} de ${DIAS[i]}`, title: 'Remover', onclick: () => { periodos.splice(k, 1); desenharHorario(); } }, '×')));
+      if (!periodos.length) filhos.push(el('span', { class: 'fechado' }, 'Fechado'));
+      if (periodos.length < 3) filhos.push(el('button', { type: 'button', onclick: () => { periodos.push(periodos.length ? ['19:00', '22:30'] : ['12:00', '22:45']); desenharHorario(); } }, '+ Período'));
+      return el('div', { class: 'dia-horario' }, el('strong', {}, DIAS[i]), el('div', { class: 'periodos' }, ...filhos));
+    }));
+  }
+
+  function desenharFerias(lista) {
+    const hoje = hojeLocal();
+    $('lista-ferias').replaceChildren(...(lista.length ? lista.map((f) => {
+      const ini = el('input', { type: 'date', value: f.inicio, required: true });
+      const fim = el('input', { type: 'date', value: f.fim, required: true });
+      const motivo = el('input', { type: 'text', value: f.motivo || '', maxlength: '120' });
+      const decorrer = f.inicio <= hoje && hoje <= f.fim;
+      return el('div', { class: 'linha-ferias' + (decorrer ? ' atual' : '') },
+        el('label', {}, 'De ', ini), el('label', {}, 'Até ', fim), el('label', { class: 'largo' }, 'Motivo ', motivo),
+        decorrer ? el('span', { class: 'etiqueta-agora' }, 'A decorrer') : null,
+        el('button', { type: 'button', class: 'principal', onclick: () => guardarFerias({ id: f.id, inicio: ini.value, fim: fim.value, motivo: motivo.value }) }, 'Guardar'),
+        el('button', { type: 'button', onclick: () => apagarFerias(f.id) }, 'Apagar'));
+    }) : [el('p', { class: 'nota' }, 'Não há férias marcadas.')]));
+  }
+
+  async function guardarFerias(dados) {
+    $('ferias-erro').hidden = true;
+    try {
+      const d = await api('api/admin/ferias', { method: 'POST', body: JSON.stringify(dados) });
+      desenharFerias(d.ferias);
+      if (!dados.id) $('form-ferias').reset();
+      carregarGrelha();
+    } catch (e) { $('ferias-erro').textContent = e.message; $('ferias-erro').hidden = false; }
+  }
+  async function apagarFerias(id) {
+    try { desenharFerias((await api(`api/admin/ferias/${id}`, { method: 'DELETE' })).ferias); carregarGrelha(); }
+    catch (e) { $('ferias-erro').textContent = e.message; $('ferias-erro').hidden = false; }
+  }
+
+  $('form-ferias').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    guardarFerias({ inicio: f.get('inicio'), fim: f.get('fim'), motivo: f.get('motivo') });
+  });
+  $('form-horario').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    $('horario-erro').hidden = true; $('horario-ok').hidden = true;
+    try {
+      desenharDefinicoes(await api('api/admin/horario', { method: 'POST', body: JSON.stringify({ horario: horarioEdit }) }));
+      $('horario-ok').hidden = false;
+      Object.keys(horasCache).forEach((k) => delete horasCache[k]);
+      carregarGrelha();
+    } catch (e) { $('horario-erro').textContent = e.message; $('horario-erro').hidden = false; }
+  });
+
   function mostrarSeparador(nome) {
     for (const b of document.querySelectorAll('.separador')) {
       const ativo = b.dataset.sep === nome;
@@ -298,7 +376,7 @@
     }
     $('sep-pedidos').hidden = nome !== 'pedidos';
     $('sep-horarios').hidden = nome !== 'horarios';
-    if (nome === 'horarios') carregarGrelha(); else carregar();
+    if (nome === 'horarios') { carregarDefinicoes(); carregarGrelha(); } else carregar();
   }
   for (const b of document.querySelectorAll('.separador')) b.addEventListener('click', () => mostrarSeparador(b.dataset.sep));
   $('grelha-data').addEventListener('change', carregarGrelha);

@@ -65,3 +65,25 @@
 .amostra { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #cfe1c4; background: #f1f8ec; margin-right: -8px; }
 .amostra.bloqueada { background: repeating-linear-gradient(135deg, #f6dcd9, #f6dcd9 3px, #fbeceb 3px, #fbeceb 6px); border-color: #e6b1ab; }
 .amostra.cheia { background: #fbe9c6; border-color: #e8c983; }
+
+.caixa-admin { background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 16px; margin: 18px 0; }
+.caixa-admin h2, .titulo-grelha { margin: 0 0 4px; font-size: 1.1rem; }
+.titulo-grelha { margin-top: 24px; }
+.linha-ferias { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 10px 0; border-bottom: 1px dashed #e5dcc4; }
+.linha-ferias label { margin: 0; font-size: .85rem; }
+.linha-ferias label.largo { flex: 1; min-width: 200px; }
+.linha-ferias input { padding: 7px; }
+.linha-ferias.nova { border-bottom: 0; }
+.linha-ferias.atual { background: #fff3cd; border-radius: 8px; padding: 10px; }
+.linha-ferias button, .tabela-horario button { padding: 8px 12px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font: inherit; font-size: .85rem; }
+.linha-ferias button.principal, #form-horario button.principal { background: var(--escuro); color: #fff; border-color: var(--escuro); }
+.etiqueta-agora { font-size: .75rem; font-weight: 700; color: #7a4f00; align-self: center; }
+.tabela-horario { display: grid; gap: 6px; margin: 10px 0; }
+.dia-horario { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0ead9; }
+.dia-horario strong { font-size: .95rem; }
+.periodos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.periodo-edit { display: inline-flex; align-items: center; gap: 4px; background: #f5f1e6; border-radius: 8px; padding: 4px 6px; }
+.periodo-edit input { width: auto; padding: 5px; margin: 0; font-size: .9rem; }
+.periodo-edit button { border: 0; background: none; padding: 2px 6px; font-size: 1rem; color: var(--vermelho); }
+.fechado { color: var(--suave); font-size: .9rem; }
+@media (max-width: 600px) { .dia-horario { grid-template-columns: minmax(0, 1fr); } }

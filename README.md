@@ -8,7 +8,7 @@ Site para os clientes do Prime Sushi (Albufeira) pedirem take away, com um backo
 2. **O restaurante aceita ou recusa** no backoffice (`/admin.html`). Ao aceitar, confirma a hora pedida ou propõe outra, e pode juntar uma nota.
 3. **O cliente recebe um SMS** com a hora e o link. Na página do pedido escolhe: **paga** (MB WAY ou transferência) e **envia o comprovativo**, ou **recusa** e cancela o pedido.
 4. **O restaurante verifica o comprovativo**, confirma o pagamento e a hora de entrega (pode ainda ajustá-la). O cliente recebe o SMS de confirmação.
-5. No separador **Horários** do backoffice, o restaurante bloqueia blocos de 15 minutos (um a um, por período ou o dia todo). Os clientes só veem as horas livres. A lotação por bloco define-se em `encomendasPorIntervalo`.
+5. No separador **Horários** do backoffice, o restaurante altera o horário de funcionamento, marca períodos de férias (que desaparecem sozinhos depois de passarem) e bloqueia blocos de 15 minutos (um a um, por período ou o dia todo). Os clientes só veem as horas livres. A lotação por bloco define-se em `encomendasPorIntervalo`.
 6. No backoffice, a encomenda passa por *em preparação*, *pronta* (com SMS ao cliente) e *levantada*.
 
 Cada SMS leva o link do pedido. O backoffice também tem botões para reenviar a mensagem por WhatsApp (abre o WhatsApp com o texto pronto) e mostra o histórico de cada encomenda e os SMS enviados.
