@@ -77,6 +77,16 @@ const responder = (fn) => (req, res) => {
 
 const app = express();
 app.set('trust proxy', true);
+// Acesso privado opcional ao site inteiro (para testes): SITE_PASSWORD=... (utilizador: qualquer)
+if (process.env.SITE_PASSWORD) {
+  const esperada = Buffer.from(process.env.SITE_PASSWORD);
+  app.use((req, res, next) => {
+    const [tipo, valor] = String(req.get('authorization') || '').split(' ');
+    const senha = tipo === 'Basic' && valor ? Buffer.from(Buffer.from(valor, 'base64').toString().split(':').slice(1).join(':')) : Buffer.alloc(0);
+    if (senha.length === esperada.length && crypto.timingSafeEqual(senha, esperada)) return next();
+    res.set('WWW-Authenticate', 'Basic realm="Prime Sushi (testes)", charset="UTF-8"').status(401).send('Acesso reservado.');
+  });
+}
 app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
