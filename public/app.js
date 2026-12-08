@@ -288,7 +288,6 @@ function mostrarConfirmacao(enc) {
   document.getElementById('conf-numero').textContent = enc.numero;
   document.getElementById('conf-quando').textContent = `${formatarDia(enc.dataLevantamento)} às ${enc.horaLevantamento}`;
   document.getElementById('conf-total').textContent = euro.format(enc.total);
-  document.getElementById('conf-canal').textContent = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' }[enc.contacto] || 'SMS';
   const link = typeof window.linkPedido === 'function' ? window.linkPedido(enc.token) : `pedido.html?t=${encodeURIComponent(enc.token)}`;
   document.getElementById('conf-link').href = link;
   try { localStorage.setItem('primesushi-ultimo-pedido', enc.token); } catch { /* sem armazenamento */ }
