@@ -44,6 +44,10 @@ Variáveis de ambiente:
 
 Depois de alterar um ficheiro de configuração, reinicie o servidor.
 
+## Notificações do backoffice
+
+No backoffice, o botão "Ativar notificações" regista o dispositivo para notificações push (Web Push): pedido novo, comprovativo recebido e pedido cancelado pelo cliente. Chegam mesmo com o backoffice fechado (Chrome/Edge/Firefox no computador e Android; no iPhone/iPad é preciso adicionar o backoffice ao ecrã principal, iOS 16.4 ou mais recente). As chaves VAPID são criadas sozinhas em `data/vapid.json` (ou definidas em `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`); os dispositivos ficam em `data/notificacoes.json`. Precisa de HTTPS.
+
 ## Notas
 
 - As encomendas ficam num ficheiro JSON. Chega para o volume de um restaurante; se for preciso mais, pode passar-se para uma base de dados.

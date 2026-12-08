@@ -7,6 +7,11 @@
   <title>Prime Sushi · Encomendas (restaurante)</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="manifest" href="backoffice.webmanifest" crossorigin="use-credentials">
+  <meta name="theme-color" content="#1e1e1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Prime Pedidos">
+  <link rel="apple-touch-icon" href="marca/icone-192.png">
 </head>
 <body>
   <header class="topo">
@@ -35,6 +40,12 @@
         <button type="button" class="separador" data-sep="historico" aria-pressed="false">Histórico</button>
         <button type="button" class="separador" data-sep="horarios" aria-pressed="false">Horários</button>
       </nav>
+      <div id="caixa-notificacoes" class="caixa-notificacoes" hidden>
+        <span id="notif-estado"></span>
+        <button type="button" id="notif-ativar" class="botao-secundario">🔔 Ativar notificações</button>
+        <button type="button" id="notif-testar" class="botao-secundario" hidden>Enviar teste</button>
+        <button type="button" id="notif-desativar" class="botao-secundario" hidden>Desativar</button>
+      </div>
       <div id="sep-pedidos">
       <div class="barra">
         <label>Dia de levantamento

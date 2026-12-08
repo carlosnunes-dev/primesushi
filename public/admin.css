@@ -107,3 +107,9 @@
 .linha-tempo li { margin: 3px 0; }
 .linha-tempo small { color: var(--suave); }
 @media (max-width: 700px) { .detalhe-pedido { grid-template-columns: minmax(0, 1fr); } .tabela-historico .itens { min-width: 200px; } }
+
+/* Notificações */
+.caixa-notificacoes { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: .9rem; }
+.caixa-notificacoes span { flex: 1; min-width: 220px; }
+.caixa-notificacoes.ativas { background: #eef7ea; border-color: #cfe1c4; }
+.caixa-notificacoes button { padding: 6px 12px; font-size: .85rem; }

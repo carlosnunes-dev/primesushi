@@ -13,6 +13,7 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
-    "express": "^4.22.3"
+    "express": "^4.22.3",
+    "web-push": "^3.6.7"
   }
 }

@@ -72,10 +72,12 @@
         return;
       }
       mostrarPainel(true);
+      if (!notifVerificadas) { notifVerificadas = true; verNotificacoes(); }
 
       const pendentes = dados.encomendas.filter((e) => e.estado === 'pendente' || e.estado === 'pagamento_enviado');
       const chaves = new Set(pendentes.map((e) => e.id + e.estado));
-      if (conhecidas && [...chaves].some((k) => !conhecidas.has(k))) { document.title = `(${pendentes.length}) Novo pedido! · ${tituloOriginal}`; apitar(); }
+      const novas = conhecidas ? pendentes.filter((e) => !conhecidas.has(e.id + e.estado)) : [];
+      if (novas.length) { document.title = `(${pendentes.length}) Novo pedido! · ${tituloOriginal}`; apitar(); notificarNoEcra(novas); }
       conhecidas = chaves;
 
       const mostrarFechadas = $('mostrar-fechadas').checked;
@@ -222,6 +224,85 @@
       o.stop(ctx.currentTime + 0.4);
     } catch { /* sem som */ }
   }
+
+  // ---------- Notificações ----------
+  // Push (chegam mesmo com o backoffice fechado) quando o navegador e o servidor o permitem;
+  // com o backoffice aberto, também avisa por notificação do sistema quando chega algo novo.
+  const DEMO = typeof window.abrirPedidoCliente === 'function';
+  const temPush = !DEMO && window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const iosSemAtalho = /iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  let subscricaoPush = null;
+  let notifVerificadas = false;
+
+  function base64ParaBytes(b64) {
+    const s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(s, (c) => c.charCodeAt(0));
+  }
+  function estadoNotificacoes(texto, ativo) {
+    $('caixa-notificacoes').hidden = false;
+    $('notif-estado').textContent = texto;
+    $('notif-ativar').hidden = ativo;
+    $('notif-testar').hidden = !ativo || !subscricaoPush;
+    $('notif-desativar').hidden = !ativo || !subscricaoPush;
+    $('caixa-notificacoes').classList.toggle('ativas', ativo);
+  }
+  async function verNotificacoes() {
+    if (!('Notification' in window)) {
+      if (iosSemAtalho) estadoNotificacoes('No iPhone/iPad, para receber notificações adicione esta página ao ecrã principal (Partilhar → Adicionar ao ecrã principal) e abra-a a partir daí.', false);
+      return;
+    }
+    if (Notification.permission === 'denied') return estadoNotificacoes('As notificações estão bloqueadas neste navegador. Autorize-as nas definições do site.', false);
+    if (temPush) {
+      try {
+        const reg = await navigator.serviceWorker.register('sw.js');
+        subscricaoPush = await reg.pushManager.getSubscription();
+        if (subscricaoPush && Notification.permission === 'granted') {
+          await api('api/admin/notificacoes', { method: 'POST', body: JSON.stringify(subscricaoPush) });
+          return estadoNotificacoes('🔔 Notificações ativas neste dispositivo, mesmo com o backoffice fechado.', true);
+        }
+      } catch { /* continua sem push */ }
+    }
+    if (Notification.permission === 'granted' && !temPush) return estadoNotificacoes('🔔 Notificações ativas enquanto o backoffice estiver aberto.', true);
+    estadoNotificacoes('Receba um aviso quando chega um pedido novo ou um comprovativo.', false);
+  }
+  async function ativarNotificacoes() {
+    try {
+      const permissao = await Notification.requestPermission();
+      if (permissao !== 'granted') return verNotificacoes();
+      if (temPush) {
+        const reg = await navigator.serviceWorker.register('sw.js');
+        await navigator.serviceWorker.ready;
+        const { chave } = await api('api/admin/notificacoes/chave');
+        subscricaoPush = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ParaBytes(chave) });
+        await api('api/admin/notificacoes', { method: 'POST', body: JSON.stringify(subscricaoPush) });
+      }
+      await verNotificacoes();
+    } catch (e) { estadoNotificacoes(`Não foi possível ativar as notificações: ${e.message}`, false); }
+  }
+  async function desativarNotificacoes() {
+    if (subscricaoPush) {
+      try { await api('api/admin/notificacoes/remover', { method: 'POST', body: JSON.stringify({ endpoint: subscricaoPush.endpoint }) }); } catch { /* */ }
+      try { await subscricaoPush.unsubscribe(); } catch { /* */ }
+      subscricaoPush = null;
+    }
+    estadoNotificacoes('Notificações desativadas neste dispositivo.', false);
+  }
+  function notificarNoEcra(novas) {
+    // Se há push, o aviso já chega pelo service worker
+    if (subscricaoPush || !('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+    for (const e of novas.slice(0, 3)) {
+      const titulo = e.estado === 'pendente' ? `Novo pedido n.º ${e.numero}` : `Comprovativo recebido · n.º ${e.numero}`;
+      try {
+        const n = new Notification(titulo, { body: `${e.nome} · ${e.horaLevantamento}`, tag: e.id + e.estado, icon: 'marca/icone-192.png' });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch { /* alguns navegadores só permitem notificações pelo service worker */ }
+    }
+  }
+  $('notif-ativar').addEventListener('click', ativarNotificacoes);
+  $('notif-desativar').addEventListener('click', desativarNotificacoes);
+  $('notif-testar').addEventListener('click', async () => {
+    try { await api('api/admin/notificacoes/teste', { method: 'POST', body: '{}' }); $('notif-testar').textContent = 'Teste enviado'; setTimeout(() => { $('notif-testar').textContent = 'Enviar teste'; }, 3000); } catch (e) { aviso(e.message); }
+  });
 
   function erroEntrar(msg) { $('erro-entrar').textContent = msg; $('erro-entrar').hidden = !msg; }
 

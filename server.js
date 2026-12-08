@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const Encomendas = require('./lib/encomendas');
+const webpush = require('web-push');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
@@ -83,6 +84,37 @@ const responder = (fn) => (req, res) => {
 
 const app = express();
 app.set('trust proxy', true);
+// ---------- Notificações push para o backoffice ----------
+// As chaves VAPID são criadas na primeira execução e guardadas em data/vapid.json
+// (ou definidas em VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY). Cada dispositivo que ativa
+// as notificações no backoffice fica registado em data/notificacoes.json.
+const FICHEIRO_VAPID = path.join(path.dirname(DATA_FILE), 'vapid.json');
+const FICHEIRO_SUBSCRICOES = path.join(path.dirname(DATA_FILE), 'notificacoes.json');
+let vapid = { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY };
+if (!vapid.publicKey || !vapid.privateKey) {
+  try { vapid = JSON.parse(fs.readFileSync(FICHEIRO_VAPID, 'utf8')); } catch {
+    vapid = webpush.generateVAPIDKeys();
+    fs.mkdirSync(path.dirname(FICHEIRO_VAPID), { recursive: true });
+    fs.writeFileSync(FICHEIRO_VAPID, JSON.stringify(vapid, null, 2), { mode: 0o600 });
+  }
+}
+webpush.setVapidDetails(process.env.VAPID_SUBJECT || (/^https:/.test(PUBLIC_URL) ? PUBLIC_URL : 'mailto:geral@primesushi.invalid'), vapid.publicKey, vapid.privateKey);
+const subscricoes = {
+  ler() { try { return JSON.parse(fs.readFileSync(FICHEIRO_SUBSCRICOES, 'utf8')); } catch { return []; } },
+  gravar(l) { fs.mkdirSync(path.dirname(FICHEIRO_SUBSCRICOES), { recursive: true }); fs.writeFileSync(FICHEIRO_SUBSCRICOES, JSON.stringify(l, null, 2)); },
+};
+function notificarRestaurante(titulo, corpo, etiqueta) {
+  const lista = subscricoes.ler();
+  if (!lista.length) return;
+  const dados = JSON.stringify({ titulo, corpo, etiqueta, url: 'admin.html' });
+  const caducadas = new Set();
+  Promise.all(lista.map((s) => webpush.sendNotification(s, dados, { TTL: 3600, urgency: 'high' }).catch((err) => {
+    if (err.statusCode === 404 || err.statusCode === 410) caducadas.add(s.endpoint);
+    else console.error('Notificação push falhou:', err.statusCode || err.message);
+  }))).then(() => { if (caducadas.size) subscricoes.gravar(subscricoes.ler().filter((s) => !caducadas.has(s.endpoint))); });
+}
+const dia = (d) => d.split('-').reverse().slice(0, 2).join('/');
+
 // Acesso privado opcional ao site inteiro (para testes): SITE_PASSWORD=... (utilizador: qualquer)
 if (process.env.SITE_PASSWORD) {
   const esperada = Buffer.from(process.env.SITE_PASSWORD);
@@ -90,6 +122,8 @@ if (process.env.SITE_PASSWORD) {
     const [tipo, valor] = String(req.get('authorization') || '').split(' ');
     const senha = tipo === 'Basic' && valor ? Buffer.from(Buffer.from(valor, 'base64').toString().split(':').slice(1).join(':')) : Buffer.alloc(0);
     if (senha.length === esperada.length && crypto.timingSafeEqual(senha, esperada)) return next();
+    // O service worker das notificações tem de carregar sem palavra-passe
+    if (req.path === '/sw.js') return next();
     res.set('WWW-Authenticate', 'Basic realm="Prime Sushi (testes)", charset="UTF-8"').status(401).send('Acesso reservado.');
   });
 }
@@ -104,12 +138,21 @@ app.get('/api/horarios', responder(() => ({ dias: enc.diasDisponiveis() })));
 
 app.post('/api/encomendas', responder((req, res) => {
   const e = enc.novaEncomenda(req.body || {});
+  notificarRestaurante(`Novo pedido n.º ${e.numero}`, `${e.nome} · ${dia(e.dataLevantamento)} às ${e.horaLevantamento} · ${e.total.toFixed(2).replace('.', ',')} €`, 'pedido-' + e.id);
   res.status(201).json(Object.assign(enc.pedidoDoCliente(e.token), { token: e.token }));
 }));
 
 app.get('/api/pedido/:token', responder((req) => enc.pedidoDoCliente(req.params.token)));
-app.post('/api/pedido/:token/comprovativo', responder((req) => enc.enviarComprovativo(req.params.token, req.body || {})));
-app.post('/api/pedido/:token/cancelar', responder((req) => enc.cancelarPeloCliente(req.params.token)));
+app.post('/api/pedido/:token/comprovativo', responder((req) => {
+  const p = enc.enviarComprovativo(req.params.token, req.body || {});
+  notificarRestaurante(`Comprovativo recebido · n.º ${p.numero}`, `${p.nome} enviou o comprovativo. Verifique e confirme o pagamento.`, 'comprovativo-' + p.numero);
+  return p;
+}));
+app.post('/api/pedido/:token/cancelar', responder((req) => {
+  const p = enc.cancelarPeloCliente(req.params.token);
+  notificarRestaurante(`Pedido n.º ${p.numero} cancelado`, p.recusadaPeloCliente ? `${p.nome} recusou a hora proposta.` : `${p.nome} cancelou o pedido.`, 'cancelado-' + p.numero);
+  return p;
+}));
 
 // ---------- Backoffice (protegido por palavra-passe) ----------
 
@@ -133,6 +176,24 @@ app.get('/api/admin/encomendas', exigirAdmin, responder((req) => {
 app.get('/api/admin/historico', exigirAdmin, responder((req) => enc.historico({
   de: req.query.de, ate: req.query.ate, estado: String(req.query.estado || ''), q: String(req.query.q || ''),
 })));
+app.get('/api/admin/notificacoes/chave', exigirAdmin, (req, res) => res.json({ chave: vapid.publicKey }));
+app.post('/api/admin/notificacoes', exigirAdmin, responder((req) => {
+  const s = req.body || {};
+  if (typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || !s.keys || !s.keys.p256dh || !s.keys.auth) throw new Encomendas.ErroPedido(400, 'Subscrição inválida.');
+  const lista = subscricoes.ler().filter((x) => x.endpoint !== s.endpoint);
+  lista.push({ endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) }, criadaEm: new Date().toISOString() });
+  subscricoes.gravar(lista.slice(-50));
+  return { ok: true, dispositivos: lista.length };
+}));
+app.post('/api/admin/notificacoes/remover', exigirAdmin, responder((req) => {
+  const endpoint = String((req.body || {}).endpoint || '');
+  subscricoes.gravar(subscricoes.ler().filter((x) => x.endpoint !== endpoint));
+  return { ok: true };
+}));
+app.post('/api/admin/notificacoes/teste', exigirAdmin, responder(() => {
+  notificarRestaurante('Prime Sushi · teste', 'As notificações estão a funcionar neste dispositivo.', 'teste');
+  return { ok: true, dispositivos: subscricoes.ler().length };
+}));
 app.get('/api/admin/horas', exigirAdmin, responder((req) => ({ horas: enc.horasDoDia(String(req.query.data || '')) })));
 app.get('/api/admin/definicoes', exigirAdmin, responder(() => enc.lerDefinicoes()));
 app.post('/api/admin/horario', exigirAdmin, responder((req) => enc.definirHorario((req.body || {}).horario)));
