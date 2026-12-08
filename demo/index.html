@@ -137,6 +137,16 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
 @media (max-width: 600px) { .logo img { height: 44px; } }
 .aviso-ferias { display: inline-block; background: var(--dourado); color: var(--escuro) !important; font-weight: 600; border-radius: 8px; padding: 6px 12px; margin: 10px 0 4px !important; }
 
+/* Animação ao adicionar um prato */
+.adicionar.animar { animation: carimbo .45s ease; }
+.adicionar.adicionado { background: #2e7d4f; border-color: #2e7d4f; color: #fff; }
+.botao-carrinho.animar { animation: salto .6s ease; }
+.botao-carrinho.animar .contador { animation: brilho .6s ease; }
+@keyframes carimbo { 0% { transform: scale(1); } 35% { transform: scale(.9); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes salto { 0%,100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-4px) scale(1.08); } 60% { transform: translateY(1px) scale(.97); } }
+@keyframes brilho { 0%,100% { transform: scale(1); } 40% { transform: scale(1.35); background: var(--vermelho); } }
+@media (prefers-reduced-motion: reduce) { .adicionar.animar, .botao-carrinho.animar, .botao-carrinho.animar .contador { animation: none; } }
+
 .caixa-entrar { max-width: 360px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 10px; border: 1px solid #ece4cf; }
 .barra { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 20px 0 10px; }
 .barra label { margin: 0; }
@@ -264,8 +274,8 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
         <h1 class="logo"><img src="marca/logo-prime.png" alt="Prime Sushi &amp; Cocktail Bar" width="807" height="303"></h1>
         <p class="subtitulo">Take away em <span data-info="localidade">Albufeira</span></p>
       </div>
-      <a href="#carrinho" class="botao-carrinho" aria-label="Ver carrinho">
-        Carrinho <span class="contador" id="contador">0</span>
+      <a href="#carrinho" class="botao-carrinho" aria-label="Ver pedido">
+        Pedido <span class="contador" id="contador">0</span>
       </a>
     </div>
   </header>
@@ -1164,6 +1174,7 @@ async function carregarMenu() {
           if (seletor.dataset.adicionarAoEscolher && seletor.value) {
             delete seletor.dataset.adicionarAoEscolher;
             alterar(p.id + SEP + seletor.value, 1);
+            animarAdicao(seletor.parentElement.querySelector('.adicionar'));
           }
         });
       }
@@ -1173,16 +1184,7 @@ async function carregarMenu() {
       if (seletor && foto && p.imagensOpcoes) {
         seletor.addEventListener('change', () => { if (p.imagensOpcoes[seletor.value]) foto.src = p.imagensOpcoes[seletor.value]; });
       }
-      const etiquetas = (p.etiquetas || []).map((t) => el('span', { class: `etiqueta ${t}` }, ROTULOS[t] || t));
-      lista.append(el('article', { class: 'prato' + (foto ? ' com-foto' : '') },
-        foto,
-        el('div', { class: 'texto' },
-          el('h4', {}, p.nome, ...etiquetas),
-          p.descricao ? el('p', { class: 'descricao' }, p.descricao) : null,
-          el('p', { class: 'preco' }, euro.format(p.preco))),
-        el('div', { class: 'acoes' },
-          seletor,
-          el('button', {
+      const botao = el('button', {
             type: 'button', class: 'adicionar', 'aria-label': `Adicionar ${p.nome}`,
             onclick: () => {
               if (seletor && !seletor.value) {
@@ -1195,8 +1197,19 @@ async function carregarMenu() {
               }
               if (seletor) seletor.classList.remove('falta');
               alterar(seletor ? p.id + SEP + seletor.value : p.id, 1);
+              animarAdicao(botao);
             },
-          }, '+ Adicionar'))));
+          }, '+ Adicionar');
+      const etiquetas = (p.etiquetas || []).map((t) => el('span', { class: `etiqueta ${t}` }, ROTULOS[t] || t));
+      lista.append(el('article', { class: 'prato' + (foto ? ' com-foto' : '') },
+        foto,
+        el('div', { class: 'texto' },
+          el('h4', {}, p.nome, ...etiquetas),
+          p.descricao ? el('p', { class: 'descricao' }, p.descricao) : null,
+          el('p', { class: 'preco' }, euro.format(p.preco))),
+        el('div', { class: 'acoes' },
+          seletor,
+          botao)));
     }
     contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, cat.nome), lista));
   }
@@ -1214,6 +1227,23 @@ function alterar(id, delta) {
   else estado.carrinho[id] = Math.min(qtd, 50);
   guardarCarrinho();
   desenharCarrinho();
+}
+
+// Pequena animação no botão do prato e no botão "Pedido" do topo
+function animarAdicao(botao) {
+  const topo = document.querySelector('.botao-carrinho');
+  for (const b of [botao, topo]) {
+    if (!b) continue;
+    b.classList.remove('animar');
+    void b.offsetWidth; // reinicia a animação se clicar várias vezes seguidas
+    b.classList.add('animar');
+  }
+  if (botao) {
+    clearTimeout(botao._t);
+    botao.textContent = '✓ Adicionado';
+    botao.classList.add('adicionado');
+    botao._t = setTimeout(() => { botao.textContent = '+ Adicionar'; botao.classList.remove('adicionado'); }, 1100);
+  }
 }
 
 function desenharCarrinho() {

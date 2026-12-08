@@ -105,6 +105,7 @@ async function carregarMenu() {
           if (seletor.dataset.adicionarAoEscolher && seletor.value) {
             delete seletor.dataset.adicionarAoEscolher;
             alterar(p.id + SEP + seletor.value, 1);
+            animarAdicao(seletor.parentElement.querySelector('.adicionar'));
           }
         });
       }
@@ -114,16 +115,7 @@ async function carregarMenu() {
       if (seletor && foto && p.imagensOpcoes) {
         seletor.addEventListener('change', () => { if (p.imagensOpcoes[seletor.value]) foto.src = p.imagensOpcoes[seletor.value]; });
       }
-      const etiquetas = (p.etiquetas || []).map((t) => el('span', { class: `etiqueta ${t}` }, ROTULOS[t] || t));
-      lista.append(el('article', { class: 'prato' + (foto ? ' com-foto' : '') },
-        foto,
-        el('div', { class: 'texto' },
-          el('h4', {}, p.nome, ...etiquetas),
-          p.descricao ? el('p', { class: 'descricao' }, p.descricao) : null,
-          el('p', { class: 'preco' }, euro.format(p.preco))),
-        el('div', { class: 'acoes' },
-          seletor,
-          el('button', {
+      const botao = el('button', {
             type: 'button', class: 'adicionar', 'aria-label': `Adicionar ${p.nome}`,
             onclick: () => {
               if (seletor && !seletor.value) {
@@ -136,8 +128,19 @@ async function carregarMenu() {
               }
               if (seletor) seletor.classList.remove('falta');
               alterar(seletor ? p.id + SEP + seletor.value : p.id, 1);
+              animarAdicao(botao);
             },
-          }, '+ Adicionar'))));
+          }, '+ Adicionar');
+      const etiquetas = (p.etiquetas || []).map((t) => el('span', { class: `etiqueta ${t}` }, ROTULOS[t] || t));
+      lista.append(el('article', { class: 'prato' + (foto ? ' com-foto' : '') },
+        foto,
+        el('div', { class: 'texto' },
+          el('h4', {}, p.nome, ...etiquetas),
+          p.descricao ? el('p', { class: 'descricao' }, p.descricao) : null,
+          el('p', { class: 'preco' }, euro.format(p.preco))),
+        el('div', { class: 'acoes' },
+          seletor,
+          botao)));
     }
     contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, cat.nome), lista));
   }
@@ -155,6 +158,23 @@ function alterar(id, delta) {
   else estado.carrinho[id] = Math.min(qtd, 50);
   guardarCarrinho();
   desenharCarrinho();
+}
+
+// Pequena animação no botão do prato e no botão "Pedido" do topo
+function animarAdicao(botao) {
+  const topo = document.querySelector('.botao-carrinho');
+  for (const b of [botao, topo]) {
+    if (!b) continue;
+    b.classList.remove('animar');
+    void b.offsetWidth; // reinicia a animação se clicar várias vezes seguidas
+    b.classList.add('animar');
+  }
+  if (botao) {
+    clearTimeout(botao._t);
+    botao.textContent = '✓ Adicionado';
+    botao.classList.add('adicionado');
+    botao._t = setTimeout(() => { botao.textContent = '+ Adicionar'; botao.classList.remove('adicionado'); }, 1100);
+  }
 }
 
 function desenharCarrinho() {

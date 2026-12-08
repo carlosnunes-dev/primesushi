@@ -128,3 +128,13 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
 .logo img { height: 60px; }
 @media (max-width: 600px) { .logo img { height: 44px; } }
 .aviso-ferias { display: inline-block; background: var(--dourado); color: var(--escuro) !important; font-weight: 600; border-radius: 8px; padding: 6px 12px; margin: 10px 0 4px !important; }
+
+/* Animação ao adicionar um prato */
+.adicionar.animar { animation: carimbo .45s ease; }
+.adicionar.adicionado { background: #2e7d4f; border-color: #2e7d4f; color: #fff; }
+.botao-carrinho.animar { animation: salto .6s ease; }
+.botao-carrinho.animar .contador { animation: brilho .6s ease; }
+@keyframes carimbo { 0% { transform: scale(1); } 35% { transform: scale(.9); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes salto { 0%,100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-4px) scale(1.08); } 60% { transform: translateY(1px) scale(.97); } }
+@keyframes brilho { 0%,100% { transform: scale(1); } 40% { transform: scale(1.35); background: var(--vermelho); } }
+@media (prefers-reduced-motion: reduce) { .adicionar.animar, .botao-carrinho.animar, .botao-carrinho.animar .contador { animation: none; } }
