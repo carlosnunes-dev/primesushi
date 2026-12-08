@@ -172,11 +172,11 @@
     copiar.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Não foi possível copiar'; }
     });
-    const ligacoes = [
-      e.mensagem.whatsapp ? el('a', { href: e.mensagem.whatsapp, target: '_blank', rel: 'noopener', class: e.contacto === 'whatsapp' ? 'whatsapp' : '' }, 'Enviar por WhatsApp') : null,
-      e.mensagem.sms ? el('a', { href: e.mensagem.sms, class: e.contacto === 'sms' ? 'whatsapp' : '' }, 'Enviar por SMS') : null,
-      e.mensagem.email ? el('a', { href: e.mensagem.email, class: e.contacto === 'email' ? 'whatsapp' : '' }, 'Enviar por email') : null,
-    ];
+    // Só o canal que o cliente escolheu
+    const escolhido = CANAL[e.contacto] ? e.contacto : 'sms';
+    const ROTULO = { whatsapp: 'Enviar por WhatsApp', sms: 'Enviar por SMS', email: 'Enviar por email' };
+    const href = e.mensagem[escolhido];
+    const ligacoes = [href ? el('a', Object.assign({ href, class: 'whatsapp' }, escolhido === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {}), ROTULO[escolhido]) : null];
     const extra = typeof window.abrirPedidoCliente === 'function'
       ? el('button', { type: 'button', onclick: () => window.abrirPedidoCliente(e.token) }, 'Ver como o cliente (demo)') : null;
     const ultima = (e.mensagens || []).slice(-1)[0];
