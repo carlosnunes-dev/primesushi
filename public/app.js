@@ -203,7 +203,9 @@ async function enviar(evento) {
   const erros = [];
   if (!itens.length) erros.push('Adicione pelo menos um prato à encomenda.');
   if (!dados.nome.trim()) erros.push('Indique o seu nome.');
-  if (!/^\+?[0-9 ]{9,20}$/.test(dados.telefone.trim())) erros.push('Indique um número de telefone válido.');
+  if (dados.contacto === 'email') {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((dados.email || '').trim())) erros.push('Indique um email válido.');
+  } else if (!/^\+?[0-9 ]{9,20}$/.test((dados.telefone || '').trim())) erros.push('Indique um número de telemóvel válido.');
   if (!dados.dataLevantamento || !dados.horaLevantamento) erros.push('Escolha o dia e a hora de levantamento.');
   mostrarErros(erros);
   if (erros.length) return;
@@ -228,6 +230,7 @@ async function enviar(evento) {
     guardarCarrinho();
     desenharCarrinho();
     form.reset();
+    atualizarContacto();
     carregarHorarios();
   } catch {
     mostrarErros(['Sem ligação ao servidor. Verifique a internet e tente novamente.']);
@@ -241,7 +244,7 @@ function mostrarConfirmacao(enc) {
   document.getElementById('conf-numero').textContent = enc.numero;
   document.getElementById('conf-quando').textContent = `${formatarDia(enc.dataLevantamento)} às ${enc.horaLevantamento}`;
   document.getElementById('conf-total').textContent = euro.format(enc.total);
-  document.getElementById('conf-canal').textContent = enc.contacto === 'whatsapp' ? ' (também por WhatsApp)' : '';
+  document.getElementById('conf-canal').textContent = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' }[enc.contacto] || 'SMS';
   const link = typeof window.linkPedido === 'function' ? window.linkPedido(enc.token) : `pedido.html?t=${encodeURIComponent(enc.token)}`;
   document.getElementById('conf-link').href = link;
   try { localStorage.setItem('primesushi-ultimo-pedido', enc.token); } catch { /* sem armazenamento */ }
@@ -249,6 +252,19 @@ function mostrarConfirmacao(enc) {
     ...enc.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`)));
   document.getElementById('confirmacao').showModal();
 }
+
+// O campo pedido depende do canal escolhido para receber as mensagens
+function atualizarContacto() {
+  const canal = document.getElementById('contacto').value;
+  const porEmail = canal === 'email';
+  document.getElementById('campo-email').hidden = !porEmail;
+  document.getElementById('campo-telefone').hidden = porEmail;
+  document.getElementById('rotulo-telefone').textContent = canal === 'sms' ? 'Número de telemóvel' : 'Número de WhatsApp';
+  document.getElementById('email').required = porEmail;
+  document.getElementById('telefone').required = !porEmail;
+}
+document.getElementById('contacto').addEventListener('change', atualizarContacto);
+atualizarContacto();
 
 document.getElementById('dia').addEventListener('change', desenharHoras);
 document.getElementById('formulario').addEventListener('submit', enviar);

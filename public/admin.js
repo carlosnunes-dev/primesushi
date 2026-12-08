@@ -7,6 +7,7 @@
     recusada: 'Recusada', cancelada: 'Cancelada',
   };
   const SEGUINTE = { confirmada: ['em_preparacao', 'Começar a preparar'], em_preparacao: ['pronta', 'Marcar como pronta'], pronta: ['levantada', 'Marcar como levantada'] };
+  const CANAL = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' };
   const COM_MENSAGEM = ['aguarda_pagamento', 'recusada', 'confirmada', 'pronta'];
   const FECHADOS = ['levantada', 'recusada', 'cancelada'];
   const CHAVE = 'primesushi-admin';
@@ -99,9 +100,9 @@
         el('span', { class: 'hora' }, e.horaLevantamento, el('small', { class: 'dia' }, ` ${dia}`)),
         el('span', { class: `etapa ${e.estado}` }, e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado])),
       e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('div', { class: 'hora-pedida' }, `Pediu as ${e.horaPedida}`) : null,
-      el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `, el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone),
-        el('span', { class: 'nota' }, ` (${e.contacto === 'sms' ? 'SMS' : 'WhatsApp'})`)),
-      e.email ? el('div', { class: 'nota' }, e.email) : null,
+      el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `,
+        e.telefone ? el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone) : el('a', { href: `mailto:${e.email}` }, e.email),
+        el('span', { class: 'nota' }, ` (${CANAL[e.contacto] || 'SMS'})`)),
       el('ul', {}, ...e.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`))),
       e.observacoes ? el('p', { class: 'obs' }, `Obs.: ${e.observacoes}`) : null,
       el('div', {}, 'Total: ', el('strong', {}, euro.format(e.total)), e.taxaEmbalagem ? ` (inclui embalagem ${euro.format(e.taxaEmbalagem)})` : ''),
@@ -138,8 +139,8 @@
     if (botoes.length) corpo.push(el('div', { class: 'botoes' }, ...botoes));
     if (e.mensagens && e.mensagens.length) {
       const ESTADO_SMS = { simulado: 'simulado', a_enviar: 'a enviar', enviado: 'enviado', erro: 'falhou' };
-      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `SMS automáticos (${e.mensagens.length})${e.smsReal ? '' : ' · modo simulado'}`),
-        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${ESTADO_SMS[m.estado] || m.estado}] ${m.texto}`)))));
+      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens automáticas (${e.mensagens.length})`),
+        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_SMS[m.estado] || m.estado}] ${m.texto}`)))));
     }
     if (e.historico && e.historico.length) {
       corpo.push(el('details', { class: 'historico' }, el('summary', {}, 'Histórico'),
@@ -166,19 +167,25 @@
   }
 
   function blocoMensagem(e) {
-    const preferido = e.contacto === 'sms' ? 'sms' : 'whatsapp';
+    const canal = CANAL[e.contacto] || 'SMS';
     const copiar = el('button', { type: 'button' }, 'Copiar mensagem');
     copiar.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Não foi possível copiar'; }
     });
-    const botaoWa = el('a', { href: e.mensagem.whatsapp, target: '_blank', rel: 'noopener', class: preferido === 'whatsapp' ? 'whatsapp' : '' }, 'Enviar por WhatsApp');
-    const botaoSms = el('a', { href: e.mensagem.sms, class: preferido === 'sms' ? 'whatsapp' : '' }, 'Enviar por SMS');
+    const ligacoes = [
+      e.mensagem.whatsapp ? el('a', { href: e.mensagem.whatsapp, target: '_blank', rel: 'noopener', class: e.contacto === 'whatsapp' ? 'whatsapp' : '' }, 'Enviar por WhatsApp') : null,
+      e.mensagem.sms ? el('a', { href: e.mensagem.sms, class: e.contacto === 'sms' ? 'whatsapp' : '' }, 'Enviar por SMS') : null,
+      e.mensagem.email ? el('a', { href: e.mensagem.email, class: e.contacto === 'email' ? 'whatsapp' : '' }, 'Enviar por email') : null,
+    ];
     const extra = typeof window.abrirPedidoCliente === 'function'
       ? el('button', { type: 'button', onclick: () => window.abrirPedidoCliente(e.token) }, 'Ver como o cliente (demo)') : null;
+    const ultima = (e.mensagens || []).slice(-1)[0];
+    const estadoEnvio = ultima && ultima.estado === 'enviado' ? `Já foi enviada automaticamente por ${canal}.`
+      : `O cliente escolheu ${canal}. Envio automático ainda não configurado para este canal: use o botão para enviar.`;
     return el('div', { class: 'bloco' },
-      el('div', { class: 'nota' }, `Já seguiu por SMS automático. Pode reenviar por WhatsApp${preferido === 'whatsapp' ? ' (o cliente prefere WhatsApp)' : ''}:`),
+      el('div', { class: 'nota' }, estadoEnvio),
       el('div', { class: 'mensagem' }, e.mensagem.texto),
-      el('div', { class: 'botoes' }, botaoWa, botaoSms, copiar, extra));
+      el('div', { class: 'botoes' }, ...ligacoes, copiar, extra));
   }
 
   async function acao(id, tipo, corpo = {}) {

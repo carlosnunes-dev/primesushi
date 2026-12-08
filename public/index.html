@@ -23,7 +23,7 @@
   <section class="destaque">
     <div class="contentor">
       <h2>Encomende online e levante no restaurante</h2>
-      <p>Escolha os pratos e a hora de levantamento. O restaurante confirma a hora por SMS e indica como pagar. Acompanhe tudo pelo link que recebe, sem criar conta.</p>
+      <p>Escolha os pratos e a hora de levantamento. O restaurante confirma a hora por WhatsApp, SMS ou email e indica como pagar. Acompanhe tudo pelo link que recebe, sem criar conta.</p>
       <p class="info-contacto">
         <span data-info="morada"></span> · <a data-tel="telefone"></a>
       </p>
@@ -62,14 +62,20 @@
           <label>Nome
             <input name="nome" autocomplete="name" required maxlength="80">
           </label>
-          <label>Telemóvel
-            <input name="telefone" type="tel" autocomplete="tel" required maxlength="25" placeholder="9xx xxx xxx">
+          <label>Receber as mensagens do pedido por
+            <select name="contacto" id="contacto">
+              <option value="whatsapp" selected>WhatsApp</option>
+              <option value="sms">SMS</option>
+              <option value="email">Email</option>
+            </select>
           </label>
-          <p class="nota">Vai receber um SMS com um link para acompanhar o pedido, sem precisar de criar conta.</p>
-          <label class="escolha-contacto"><input type="checkbox" name="contacto" value="whatsapp"> Também quero receber as mensagens no WhatsApp</label>
-          <label>Email <span class="opcional">(opcional)</span>
-            <input name="email" type="email" autocomplete="email" maxlength="120">
+          <label id="campo-telefone"><span id="rotulo-telefone">Número de WhatsApp</span>
+            <input name="telefone" id="telefone" type="tel" autocomplete="tel" maxlength="25" placeholder="9xx xxx xxx">
           </label>
+          <label id="campo-email" hidden>Email
+            <input name="email" id="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@exemplo.pt">
+          </label>
+          <p class="nota" id="nota-contacto">Vai receber as mensagens com um link para acompanhar o pedido, sem precisar de criar conta.</p>
           <label>Observações <span class="opcional">(opcional)</span>
             <textarea name="observacoes" rows="3" maxlength="500" placeholder="Alergias, pauzinhos, molhos extra…"></textarea>
           </label>
@@ -87,7 +93,7 @@
     <p>Hora pedida: <strong id="conf-quando"></strong></p>
     <ul id="conf-itens"></ul>
     <p>Total: <strong id="conf-total"></strong></p>
-    <p>Enviámos-lhe um SMS com o link para acompanhar o pedido. O restaurante vai confirmar a hora e indicar como pagar<span id="conf-canal"></span>.</p>
+    <p>Enviámos-lhe por <strong id="conf-canal"></strong> o link para acompanhar o pedido. O restaurante vai confirmar a hora e indicar como pagar, pelo mesmo meio.</p>
     <p><a id="conf-link" class="botao-principal botao-link">Acompanhar o pedido</a></p>
     <button type="button" class="botao-secundario largo" id="fechar-confirmacao">Fechar</button>
   </dialog>

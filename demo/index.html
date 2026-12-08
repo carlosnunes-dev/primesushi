@@ -245,7 +245,7 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
   <section class="destaque">
     <div class="contentor">
       <h2>Encomende online e levante no restaurante</h2>
-      <p>Escolha os pratos e a hora de levantamento. O restaurante confirma a hora por SMS e indica como pagar. Acompanhe tudo pelo link que recebe, sem criar conta.</p>
+      <p>Escolha os pratos e a hora de levantamento. O restaurante confirma a hora por WhatsApp, SMS ou email e indica como pagar. Acompanhe tudo pelo link que recebe, sem criar conta.</p>
       <p class="info-contacto">
         <span data-info="morada"></span> · <a data-tel="telefone"></a>
       </p>
@@ -284,14 +284,20 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
           <label>Nome
             <input name="nome" autocomplete="name" required maxlength="80">
           </label>
-          <label>Telemóvel
-            <input name="telefone" type="tel" autocomplete="tel" required maxlength="25" placeholder="9xx xxx xxx">
+          <label>Receber as mensagens do pedido por
+            <select name="contacto" id="contacto">
+              <option value="whatsapp" selected>WhatsApp</option>
+              <option value="sms">SMS</option>
+              <option value="email">Email</option>
+            </select>
           </label>
-          <p class="nota">Vai receber um SMS com um link para acompanhar o pedido, sem precisar de criar conta.</p>
-          <label class="escolha-contacto"><input type="checkbox" name="contacto" value="whatsapp"> Também quero receber as mensagens no WhatsApp</label>
-          <label>Email <span class="opcional">(opcional)</span>
-            <input name="email" type="email" autocomplete="email" maxlength="120">
+          <label id="campo-telefone"><span id="rotulo-telefone">Número de WhatsApp</span>
+            <input name="telefone" id="telefone" type="tel" autocomplete="tel" maxlength="25" placeholder="9xx xxx xxx">
           </label>
+          <label id="campo-email" hidden>Email
+            <input name="email" id="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@exemplo.pt">
+          </label>
+          <p class="nota" id="nota-contacto">Vai receber as mensagens com um link para acompanhar o pedido, sem precisar de criar conta.</p>
           <label>Observações <span class="opcional">(opcional)</span>
             <textarea name="observacoes" rows="3" maxlength="500" placeholder="Alergias, pauzinhos, molhos extra…"></textarea>
           </label>
@@ -309,7 +315,7 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
     <p>Hora pedida: <strong id="conf-quando"></strong></p>
     <ul id="conf-itens"></ul>
     <p>Total: <strong id="conf-total"></strong></p>
-    <p>Enviámos-lhe um SMS com o link para acompanhar o pedido. O restaurante vai confirmar a hora e indicar como pagar<span id="conf-canal"></span>.</p>
+    <p>Enviámos-lhe por <strong id="conf-canal"></strong> o link para acompanhar o pedido. O restaurante vai confirmar a hora e indicar como pagar, pelo mesmo meio.</p>
     <p><a id="conf-link" class="botao-principal botao-link">Acompanhar o pedido</a></p>
     <button type="button" class="botao-secundario largo" id="fechar-confirmacao">Fechar</button>
   </dialog>
@@ -434,7 +440,7 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
 
 </div>
 <script>
-window.__RESTAURANTE__ = {"nome":"Prime Sushi","subtitulo":"Sushi & Cocktail Bar","instagram":"primesushi_cocktailbar","localidade":"Albufeira","morada":"R. do Movimento das Forças Armadas, 8200-157 Albufeira","telefone":"+351 966 398 423","email":"","fusoHorario":"Europe/Lisbon","diasAntecedenciaMaxima":6,"minutosPreparacaoMinima":30,"intervaloMinutos":15,"encomendasPorIntervalo":4,"taxaEmbalagemPorEncomenda":0,"horario":{"0":[["12:00","22:45"]],"1":[["12:00","22:45"]],"2":[["12:00","22:45"]],"3":[],"4":[["12:00","22:45"]],"5":[["12:00","22:45"]],"6":[["12:00","22:45"]]},"diasFechados":[],"pagamento":{"_nota":"Dados de pagamento a CONFIRMAR com o restaurante.","mbway":"[NÚMERO MB WAY A CONFIRMAR]","iban":"[IBAN A CONFIRMAR]","titular":"[TITULAR A CONFIRMAR]","prazoMinutos":30},"telefone2":"+351 289 543 992","whatsapp":"+351 966 398 423","facebook":""};
+window.__RESTAURANTE__ = {"nome":"Prime Sushi","subtitulo":"Sushi & Cocktail Bar","instagram":"primesushi_cocktailbar","localidade":"Albufeira","morada":"R. do Movimento das Forças Armadas, 8200-157 Albufeira","telefone":"+351 966 398 423","email":"","fusoHorario":"Europe/Lisbon","diasAntecedenciaMaxima":6,"minutosPreparacaoMinima":30,"intervaloMinutos":15,"encomendasPorIntervalo":4,"taxaEmbalagemPorEncomenda":0,"horario":{"0":[["12:00","22:45"]],"1":[["12:00","22:45"]],"2":[["12:00","22:45"]],"3":[],"4":[["12:00","22:45"]],"5":[["12:00","22:45"]],"6":[["12:00","22:45"]]},"diasFechados":[],"pagamento":{"_nota":"Dados de pagamento a CONFIRMAR com o restaurante.","mbway":"[NÚMERO MB WAY A CONFIRMAR]","iban":"[IBAN A CONFIRMAR]","titular":"[TITULAR A CONFIRMAR]","prazoMinutos":30},"telefone2":"+351 289 543 992","whatsapp":"+351 966 398 423","facebook":"https://www.facebook.com/Primesushicocktailbar/"};
 window.__MENU__ = {"_nota":"Menu transcrito das fotos do menu do Prime Sushi enviadas pelo Carlos (publicado a 18/07/2025). Preços com IVA incluído.","categorias":[{"id":"entradas-quentes","nome":"Entradas quentes","pratos":[{"id":"eq-sopa-miso","nome":"Sopa miso","descricao":"","preco":5,"etiquetas":["vegan"],"imagem":"img/eq-sopa-miso.jpg"},{"id":"eq-edamame-trufado","nome":"Edamame trufado","descricao":"","preco":5,"etiquetas":["vegan"],"imagem":"img/eq-edamame-trufado.jpg"},{"id":"eq-harumaki-4-uni","nome":"Harumaki (4 uni.)","descricao":"Crepes de legumes.","preco":6,"etiquetas":["vegan"],"imagem":"img/eq-harumaki-4-uni.jpg"},{"id":"eq-gyoza-vegetais-4-uni","nome":"Gyoza vegetais (4 uni.)","descricao":"","preco":7,"opcoes":{"nome":"Preparação","valores":["A vapor","Frita"]},"imagem":"img/eq-gyoza-vegetais-4-uni.jpg"},{"id":"eq-gyoza-frango-4-uni","nome":"Gyoza frango (4 uni.)","descricao":"","preco":8,"opcoes":{"nome":"Preparação","valores":["A vapor","Frita"]},"imagem":"img/eq-gyoza-frango-4-uni.jpg"},{"id":"eq-gyoza-wagyu-4-uni","nome":"Gyoza wagyu (4 uni.)","descricao":"","preco":10,"opcoes":{"nome":"Preparação","valores":["A vapor","Frita"]},"imagem":"img/eq-gyoza-wagyu-4-uni.jpg"},{"id":"eq-hot-roll-6-uni","nome":"Hot roll (6 uni.)","descricao":"Rolo frito de salmão e philadelphia.","preco":9,"imagem":"img/eq-hot-roll-6-uni.jpg"},{"id":"eq-ebi-hot-6-uni","nome":"Ebi hot (6 uni.)","descricao":"Rolo frito de camarão e philadelphia.","preco":10,"imagem":"img/eq-ebi-hot-6-uni.jpg"},{"id":"eq-sake-hara-6-uni","nome":"Sake hara (6 uni.)","descricao":"Salmão braseado, tempura de camarão, philadelphia e molho de ostra.","preco":11,"imagem":"img/eq-sake-hara-6-uni.jpg"},{"id":"eq-hikarimono-4-uni","nome":"Hikarimono (4 uni.)","descricao":"Camarão salteado, salmão grelhado, mostarda temperada japonesa e teriyaki.","preco":12,"imagem":"img/eq-hikarimono-4-uni.jpg"},{"id":"eq-tempura-camarao-6-uni","nome":"Tempura camarão (6 uni.)","descricao":"","preco":16,"imagem":"img/eq-tempura-camarao-6-uni.jpg"}]},{"id":"entradas-frias","nome":"Entradas frias","pratos":[{"id":"ef-alga-wakame","nome":"Alga wakame","descricao":"","preco":4,"etiquetas":["vegan"],"imagem":"img/ef-alga-wakame.jpg"},{"id":"ef-sunomono","nome":"Sunomono","descricao":"Salada de pepino.","preco":4,"etiquetas":["vegan"],"imagem":"img/ef-sunomono.jpg"},{"id":"ef-taco-ceviche-2-uni","nome":"Taco ceviche (2 uni.)","descricao":"Salmão, peixe branco, guacamole e ovas.","preco":14,"imagem":"img/ef-taco-ceviche-2-uni.jpg"},{"id":"ef-taco-ebi-furai-2-uni","nome":"Taco ebi furai (2 uni.)","descricao":"Tempura de camarão, acelga, maionese picante e cebolinho.","preco":16,"imagem":"img/ef-taco-ebi-furai-2-uni.jpg"},{"id":"ef-carpaccio-salmao","nome":"Carpaccio salmão","descricao":"Salmão, salada, ikura e molho.","preco":14,"imagem":"img/ef-carpaccio-salmao.jpg"},{"id":"ef-carpaccio-hotate","nome":"Carpaccio hotate","descricao":"Vieira, salada, ovas, molho e raspa de lima.","preco":16,"imagem":"img/ef-carpaccio-hotate.jpg"},{"id":"ef-carpaccio-sacho","nome":"Carpaccio sacho","descricao":"Salmão, atum, peixe branco, salada, ovas e molho.","preco":16,"imagem":"img/ef-carpaccio-sacho.jpg"},{"id":"ef-ceviche","nome":"Ceviche","descricao":"Salmão, peixe branco e leite de tigre.","preco":16,"imagem":"img/ef-ceviche.jpg"},{"id":"ef-salmao-tataki","nome":"Salmão tataki","descricao":"Salmão salteado com sésamo, salada, molho prime e ovas.","preco":16,"imagem":"img/ef-salmao-tataki.jpg"},{"id":"ef-spicy-tataki","nome":"Spicy tataki","descricao":"Atum braseado com molho picante, sésamo e alga wakame.","preco":18,"imagem":"img/ef-spicy-tataki.jpg"},{"id":"ef-tartar-kimchee","nome":"Tartar kimchee","descricao":"Salmão, molho kimchee, alho francês, sésamo e cebolinho.","preco":20,"imagem":"img/ef-tartar-kimchee.jpg"},{"id":"ef-tartar-atum","nome":"Tartar atum","descricao":"Atum, abacate, molho picante, alga wakame, ovo codorniz e sésamo.","preco":22,"imagem":"img/ef-tartar-atum.jpg"},{"id":"ef-tartar-toro-90-g","nome":"Tartar toro 90 g","descricao":"Barriga de atum, kizami wasabi, molho, cebolinho, ovo codorniz e caviar.","preco":30,"imagem":"img/ef-tartar-toro-90-g.jpg"}]},{"id":"sashimi","nome":"Sashimi","pratos":[{"id":"sashimi-sashimi-salmao-6-fatias","nome":"Sashimi salmão (6 fatias)","descricao":"","preco":12,"imagem":"img/sashimi-sashimi-salmao-6-fatias.jpg"},{"id":"sashimi-sashimi-atum-6-fatias","nome":"Sashimi atum (6 fatias)","descricao":"","preco":14,"imagem":"img/sashimi-sashimi-atum-6-fatias.jpg"},{"id":"sashimi-sashimi-shiromi-6-fatias","nome":"Sashimi shiromi (6 fatias)","descricao":"Peixe branco.","preco":12,"imagem":"img/sashimi-sashimi-shiromi-6-fatias.jpg"},{"id":"sashimi-sashimi-toro-caviar-6-fatias","nome":"Sashimi toro | caviar (6 fatias)","descricao":"Barriga de atum.","preco":20,"imagem":"img/sashimi-sashimi-toro-caviar-6-fatias.jpg"},{"id":"sashimi-sashimi-moriwase-24-fatias","nome":"Sashimi moriwase (24 fatias)","descricao":"","preco":40,"imagem":"img/sashimi-sashimi-moriwase-24-fatias.jpg"}]},{"id":"niguiri","nome":"Niguiri","pratos":[{"id":"niguiri-niguiri-salmao-4-uni","nome":"Niguiri salmão (4 uni.)","descricao":"","preco":10,"imagem":"img/niguiri-niguiri-salmao-4-uni.jpg"},{"id":"niguiri-niguiri-atum-4-uni","nome":"Niguiri atum (4 uni.)","descricao":"","preco":12,"imagem":"img/niguiri-niguiri-atum-4-uni.jpg"},{"id":"niguiri-niguiri-shiromi-4-uni","nome":"Niguiri shiromi (4 uni.)","descricao":"Peixe branco.","preco":10,"imagem":"img/niguiri-niguiri-shiromi-4-uni.jpg"},{"id":"niguiri-niguiri-toro-caviar-4-uni","nome":"Niguiri toro | caviar (4 uni.)","descricao":"Barriga de atum.","preco":18,"imagem":"img/niguiri-niguiri-toro-caviar-4-uni.jpg"},{"id":"niguiri-niguiri-hotate-4-uni","nome":"Niguiri hotate (4 uni.)","descricao":"Vieira.","preco":12,"imagem":"img/niguiri-niguiri-hotate-4-uni.jpg"},{"id":"niguiri-niguiri-trufado-4-uni","nome":"Niguiri trufado (4 uni.)","descricao":"Salmão braseado.","preco":13,"imagem":"img/niguiri-niguiri-trufado-4-uni.jpg"},{"id":"niguiri-niguiri-wagyu-4-uni","nome":"Niguiri wagyu (4 uni.)","descricao":"","preco":20,"imagem":"img/niguiri-niguiri-wagyu-4-uni.jpg"},{"id":"niguiri-niguiri-moriwase-10-uni","nome":"Niguiri moriwase (10 uni.)","descricao":"","preco":28,"imagem":"img/niguiri-niguiri-moriwase-10-uni.jpg"}]},{"id":"uramaki","nome":"Uramaki","pratos":[{"id":"uramaki-prime-roll-8-uni","nome":"Prime roll (8 uni.)","descricao":"Toro, tempura de camarão, abacate, maionese, raspa de laranja, sésamo e kizami wasabi.","preco":20,"imagem":"img/uramaki-prime-roll-8-uni.jpg"},{"id":"uramaki-karakani-8-uni","nome":"Karakani (8 uni.)","descricao":"Caranguejo casca mole, abacate, maionese picante e sésamo.","preco":16,"imagem":"img/uramaki-karakani-8-uni.jpg"},{"id":"uramaki-california-8-uni","nome":"California (8 uni.)","descricao":"Salmão, camarão, pepino, manga, sésamo e ovas.","preco":10,"imagem":"img/uramaki-california-8-uni.jpg"},{"id":"uramaki-shika-8-uni","nome":"Shika (8 uni.)","descricao":"Tempura de salmão, manga, pepino, queijo creme, cebola frita, sésamo e teriyaki.","preco":13,"imagem":"img/uramaki-shika-8-uni.jpg"},{"id":"uramaki-yuki-8-uni","nome":"Yuki (8 uni.)","descricao":"Tempura de peixe branco, abacate, yuzu koshō, maionese de limão, peixe branco e sésamo.","preco":13,"imagem":"img/uramaki-yuki-8-uni.jpg"},{"id":"uramaki-ebi-fry-8-uni","nome":"Ebi fry (8 uni.)","descricao":"Tempura de camarão, salmão, queijo creme, alho francês, molho de ostra e sésamo.","preco":14,"imagem":"img/uramaki-ebi-fry-8-uni.jpg"},{"id":"uramaki-dragon-8-uni","nome":"Dragon (8 uni.)","descricao":"Tempura de camarão, salmão, manga, queijo creme, abacate, ovas, sésamo e teriyaki.","preco":14,"imagem":"img/uramaki-dragon-8-uni.jpg"},{"id":"uramaki-terizake-8-uni","nome":"Terizake (8 uni.)","descricao":"Salmão braseado, manga, queijo creme, sésamo, cebolinho e teriyaki.","preco":12,"imagem":"img/uramaki-terizake-8-uni.jpg"},{"id":"uramaki-spicy-tuna-8-uni","nome":"Spicy tuna (8 uni.)","descricao":"Tempura de camarão, abacate, atum picante, cebolete e sésamo.","preco":14,"imagem":"img/uramaki-spicy-tuna-8-uni.jpg"},{"id":"uramaki-rainbow-8-uni","nome":"Rainbow (8 uni.)","descricao":"Salmão, atum, peixe branco, tempura de camarão, abacate, ovas e sésamo.","preco":14,"imagem":"img/uramaki-rainbow-8-uni.jpg"},{"id":"uramaki-vegan-ou-vegetariano-8-uni","nome":"Vegan ou vegetariano (8 uni.)","descricao":"","preco":9,"opcoes":{"nome":"Versão","valores":["Vegan","Vegetariano"]},"imagem":"img/uramaki-vegan-ou-vegetariano-8-uni.jpg"}]},{"id":"hosomaki","nome":"Hosomaki","pratos":[{"id":"hosomaki-kappa-maki-8-uni","nome":"Kappa maki (8 uni.)","descricao":"Pepino.","preco":8,"etiquetas":["vegan"],"imagem":"img/hosomaki-kappa-maki-8-uni.jpg"},{"id":"hosomaki-abokado-8-uni","nome":"Abokado (8 uni.)","descricao":"Abacate.","preco":8,"etiquetas":["vegan"],"imagem":"img/hosomaki-abokado-8-uni.jpg"},{"id":"hosomaki-sake-maki-8-uni","nome":"Sake maki (8 uni.)","descricao":"Salmão.","preco":10,"imagem":"img/hosomaki-sake-maki-8-uni.jpg"},{"id":"hosomaki-ebi-maki-8-uni","nome":"Ebi maki (8 uni.)","descricao":"Camarão.","preco":11,"imagem":"img/hosomaki-ebi-maki-8-uni.jpg"},{"id":"hosomaki-teka-maki-8-uni","nome":"Teka maki (8 uni.)","descricao":"Atum.","preco":11,"imagem":"img/hosomaki-teka-maki-8-uni.jpg"},{"id":"hosomaki-toro-maki-8-uni","nome":"Toro maki (8 uni.)","descricao":"Barriga de atum.","preco":15,"imagem":"img/hosomaki-toro-maki-8-uni.jpg"}]},{"id":"combinados","nome":"Combinados","pratos":[{"id":"comb-selecao-vegan-ou-vegetariana-22-uni","nome":"Seleção vegan ou vegetariana (22 uni.)","descricao":"","preco":28,"opcoes":{"nome":"Versão","valores":["Vegan","Vegetariana"]},"imagem":"img/comb-selecao-vegan-ou-vegetariana-22-uni.jpg"},{"id":"comb-selecao-salmao-22-uni","nome":"Seleção salmão (22 uni.)","descricao":"","preco":35,"imagem":"img/comb-selecao-salmao-22-uni.jpg"},{"id":"comb-selecao-salmao-46-uni","nome":"Seleção salmão (46 uni.)","descricao":"","preco":60,"imagem":"img/comb-selecao-salmao-46-uni.jpg"},{"id":"comb-selecao-do-chef-22-uni","nome":"Seleção do chef (22 uni.)","descricao":"","preco":30,"imagem":"img/comb-selecao-do-chef-22-uni.jpg"},{"id":"comb-selecao-do-chef-46-uni","nome":"Seleção do chef (46 uni.)","descricao":"","preco":56,"imagem":"img/comb-selecao-do-chef-46-uni.jpg"},{"id":"comb-selecao-do-chef-70-uni","nome":"Seleção do chef (70 uni.)","descricao":"","preco":85,"imagem":"img/comb-selecao-do-chef-70-uni.jpg"}]},{"id":"katsu-sando","nome":"Katsu sando","pratos":[{"id":"katsu-katsu-sando-frango","nome":"Katsu sando frango","descricao":"Pão tostado, peito de frango panado, salada de couve com maionese japonesa.","preco":13,"imagem":"img/katsu-katsu-sando-frango.jpg"},{"id":"katsu-katsu-sando-porco","nome":"Katsu sando porco","descricao":"Pão tostado, lombo de porco panado, salada de couve com maionese japonesa.","preco":14,"imagem":"img/katsu-katsu-sando-porco.jpg"},{"id":"katsu-katsu-sando-carne-de-vaca","nome":"Katsu sando carne de vaca","descricao":"Pão tostado, bife de alcatra panado, salada de couve com maionese japonesa.","preco":15,"imagem":"img/katsu-katsu-sando-carne-de-vaca.jpg"}]},{"id":"yakisoba","nome":"Yakisoba","pratos":[{"id":"yakisoba-yakisoba-carne-de-vaca","nome":"Yakisoba carne de vaca","descricao":"","preco":19,"imagem":"img/yakisoba-yakisoba-carne-de-vaca.jpg"},{"id":"yakisoba-yakisoba-frango","nome":"Yakisoba frango","descricao":"","preco":16,"imagem":"img/yakisoba-yakisoba-frango.jpg"},{"id":"yakisoba-yakisoba-tofu","nome":"Yakisoba tofu","descricao":"","preco":15,"etiquetas":["vegetariano"],"imagem":"img/yakisoba-yakisoba-tofu.jpg"},{"id":"yakisoba-yakisoba-camarao","nome":"Yakisoba camarão","descricao":"","preco":18,"imagem":"img/yakisoba-yakisoba-camarao.jpg"},{"id":"yakisoba-yakisoba-salmao","nome":"Yakisoba salmão","descricao":"","preco":17,"imagem":"img/yakisoba-yakisoba-salmao.jpg"},{"id":"yakisoba-yakisoba-misto-mar","nome":"Yakisoba misto mar","descricao":"Salmão e camarão.","preco":22,"imagem":"img/yakisoba-yakisoba-misto-mar.jpg"},{"id":"yakisoba-yakisoba-misto-terra","nome":"Yakisoba misto terra","descricao":"Vaca e frango.","preco":22,"imagem":"img/yakisoba-yakisoba-misto-terra.jpg"}]},{"id":"ramen","nome":"Ramen","pratos":[{"id":"ramen-ramen-tofu","nome":"Ramen tofu","descricao":"","preco":15,"etiquetas":["vegetariano"],"imagem":"img/ramen-ramen-tofu.jpg"},{"id":"ramen-ramen-frango","nome":"Ramen frango","descricao":"","preco":16,"imagem":"img/ramen-ramen-frango.jpg"},{"id":"ramen-ramen-barriga-de-porco","nome":"Ramen barriga de porco","descricao":"","preco":18,"imagem":"img/ramen-ramen-barriga-de-porco.jpg"},{"id":"ramen-ramen-carne-de-vaca","nome":"Ramen carne de vaca","descricao":"","preco":19,"imagem":"img/ramen-ramen-carne-de-vaca.jpg"}]},{"id":"padthai","nome":"Padthai","pratos":[{"id":"padthai-padthai-frango","nome":"Padthai frango","descricao":"Massa de arroz, frango, molho, ovo, brotos, sésamo, togarashi, cebola frita e amendoim.","preco":16,"etiquetas":["picante"],"imagem":"img/padthai-padthai-frango.jpg"},{"id":"padthai-padthai-camarao","nome":"Padthai camarão","descricao":"Massa de arroz, camarão, molho, ovo, brotos, sésamo, togarashi, cebola frita e amendoim.","preco":18,"etiquetas":["picante"],"imagem":"img/padthai-padthai-camarao.jpg"},{"id":"padthai-padthai-tofu","nome":"Padthai tofu","descricao":"Massa de arroz, tofu, molho, ovo, brotos, sésamo, togarashi, cebola frita e amendoim.","preco":15,"etiquetas":["picante"],"imagem":"img/padthai-padthai-tofu.jpg"}]},{"id":"poke","nome":"Poke","pratos":[{"id":"poke-poke-de-salmao","nome":"Poke de salmão","descricao":"Arroz, salmão, abacate, manga, alga wakame, sésamo e ikura.","preco":15,"imagem":"img/poke-poke-de-salmao.jpg"},{"id":"poke-poke-de-sacho","nome":"Poke de sacho","descricao":"Arroz, salmão, atum, peixe branco, vieira, abacate, manga, sésamo e alga wakame.","preco":18,"imagem":"img/poke-poke-de-sacho.jpg"},{"id":"poke-poke-vegan","nome":"Poke vegan","descricao":"Freestyle.","preco":12,"etiquetas":["vegan"],"imagem":"img/poke-poke-vegan.jpg"},{"id":"poke-poke-de-salmao-grelhado","nome":"Poke de salmão grelhado","descricao":"Arroz, salmão grelhado, abacate, manga, alga wakame e sésamo.","preco":16,"imagem":"img/poke-poke-de-salmao-grelhado.jpg"}]},{"id":"bao","nome":"Bao","pratos":[{"id":"bao-bao-tempura-de-camarao","nome":"Bao tempura de camarão","descricao":"Pão bao, tempura de camarão, rúcula, maionese picante, sésamo e cebola frita.","preco":9,"imagem":"img/bao-bao-tempura-de-camarao.jpg"},{"id":"bao-bao-california","nome":"Bao California","descricao":"Pão bao, salmão, camarão, pepino, manga, sésamo e molho prime.","preco":9,"imagem":"img/bao-bao-california.jpg"},{"id":"bao-bao-porco","nome":"Bao porco","descricao":"Pão bao, barriga de porco, rúcula, teriyaki, batata doce frita e sésamo.","preco":9,"imagem":"img/bao-bao-porco.jpg"},{"id":"bao-bao-vaca","nome":"Bao vaca","descricao":"Pão bao, carne de vaca, rúcula, maionese picante, cebolinho e sésamo.","preco":10,"imagem":"img/bao-bao-vaca.jpg"},{"id":"bao-bao-tofu","nome":"Bao tofu","descricao":"Pão bao, tofu, legumes salteados, sésamo, amendoim e molho prime.","preco":8,"etiquetas":["vegetariano"],"imagem":"img/bao-bao-tofu.jpg"},{"id":"bao-bao-frango","nome":"Bao frango","descricao":"Pão bao, peito de frango grelhado, sésamo, salada de couve com maionese picante.","preco":9,"imagem":"img/bao-bao-frango.jpg"}]},{"id":"bento-criancas","nome":"Bentō (crianças)","pratos":[{"id":"bento-bento-karaage","nome":"Bentō karaage","descricao":"Frango frito.","preco":12,"opcoes":{"nome":"Acompanhamento","valores":["Batata frita","Arroz","Noodles","Legumes salteados"]},"imagem":"img/bento-bento-karaage.jpg"},{"id":"bento-bento-carne-de-vaca","nome":"Bentō carne de vaca","descricao":"Carne de vaca grelhada.","preco":14,"opcoes":{"nome":"Acompanhamento","valores":["Batata frita","Arroz","Noodles","Legumes salteados"]},"imagem":"img/bento-bento-carne-de-vaca.jpg"},{"id":"bento-bento-tepam","nome":"Bentō tepam","descricao":"Salmão grelhado.","preco":13,"opcoes":{"nome":"Acompanhamento","valores":["Batata frita","Arroz","Noodles","Legumes salteados"]},"imagem":"img/bento-bento-tepam.jpg"}]},{"id":"extras","nome":"Extras","pratos":[{"id":"extra-wasabi","nome":"Wasabi","descricao":"","preco":1,"imagem":"img/extra-wasabi.jpg"},{"id":"extra-gengibre","nome":"Gengibre","descricao":"","preco":1,"imagem":"img/extra-gengibre.jpg"},{"id":"extra-molho-kimchee","nome":"Molho kimchee","descricao":"","preco":1,"imagem":"img/extra-molho-kimchee.jpg"},{"id":"extra-molho-teriyaki","nome":"Molho teriyaki","descricao":"","preco":1,"imagem":"img/extra-molho-teriyaki.jpg"},{"id":"extra-maionese-kimchee","nome":"Maionese kimchee","descricao":"","preco":1,"imagem":"img/extra-maionese-kimchee.jpg"},{"id":"extra-molho-sriracha","nome":"Molho sriracha","descricao":"","preco":1,"imagem":"img/extra-molho-sriracha.jpg"},{"id":"extra-molho-agridoce","nome":"Molho agridoce","descricao":"","preco":1,"imagem":"img/extra-molho-agridoce.jpg"},{"id":"extra-molho-prime","nome":"Molho prime","descricao":"","preco":1,"imagem":"img/extra-molho-prime.jpg"}]},{"id":"sobremesas","nome":"Sobremesas","pratos":[{"id":"sob-bola-de-gelado","nome":"Bola de gelado","descricao":"","preco":2.5,"opcoes":{"nome":"Sabor","valores":["Baunilha","Nata","Limão","Morango","Chocolate","Matcha","Sésamo"]},"imagensOpcoes":{"Baunilha":"img/sob-bola-de-gelado-baunilha.jpg","Nata":"img/sob-bola-de-gelado-nata.jpg","Limão":"img/sob-bola-de-gelado-limao.jpg","Morango":"img/sob-bola-de-gelado-morango.jpg","Chocolate":"img/sob-bola-de-gelado-chocolate.jpg","Matcha":"img/sob-bola-de-gelado-matcha.jpg","Sésamo":"img/sob-bola-de-gelado-sesamo.jpg"},"imagem":"img/sob-bola-de-gelado-baunilha.jpg"},{"id":"sob-fruta-da-epoca","nome":"Fruta da época","descricao":"","preco":4,"imagem":"img/sob-fruta-da-epoca.jpg"},{"id":"sob-mousse-de-chocolate","nome":"Mousse de chocolate","descricao":"","preco":5,"imagem":"img/sob-mousse-de-chocolate.jpg"},{"id":"sob-cheesecake-maracuja","nome":"Cheesecake maracujá","descricao":"","preco":6,"imagem":"img/sob-cheesecake-maracuja.jpg"},{"id":"sob-cheesecake-frutos-silvestres","nome":"Cheesecake frutos silvestres","descricao":"","preco":6,"imagem":"img/sob-cheesecake-frutos-silvestres.jpg"},{"id":"sob-cheesecake-caramelo-salgado","nome":"Cheesecake caramelo salgado","descricao":"","preco":6,"imagem":"img/sob-cheesecake-caramelo-salgado.jpg"},{"id":"sob-mochi","nome":"Mochi","descricao":"","preco":6,"opcoes":{"nome":"Sabor","valores":["Morango","Framboesa-rosa","Sakura","Manga-maracujá","Limão yuzu","Cheesecake de framboesa-mirtilo","Matcha","Baunilha","Tiramisu","Oreo","Chocolate","Chocolate branco"]},"imagensOpcoes":{"Morango":"img/sob-mochi-morango.jpg","Framboesa-rosa":"img/sob-mochi-framboesa-rosa.jpg","Sakura":"img/sob-mochi-sakura.jpg","Manga-maracujá":"img/sob-mochi-manga-maracuja.jpg","Limão yuzu":"img/sob-mochi-limao-yuzu.jpg","Cheesecake de framboesa-mirtilo":"img/sob-mochi-cheesecake-de-framboesa-mirtilo.jpg","Matcha":"img/sob-mochi-matcha.jpg","Baunilha":"img/sob-mochi-baunilha.jpg","Tiramisu":"img/sob-mochi-tiramisu.jpg","Oreo":"img/sob-mochi-oreo.jpg","Chocolate":"img/sob-mochi-chocolate.jpg","Chocolate branco":"img/sob-mochi-chocolate-branco.jpg"},"imagem":"img/sob-mochi-morango.jpg"},{"id":"sob-brownie-matcha","nome":"Brownie matcha","descricao":"Com gelado de matcha.","preco":8,"imagem":"img/sob-brownie-matcha.jpg"},{"id":"sob-petit-gateau-chocolate","nome":"Petit gâteau chocolate","descricao":"Com gelado de baunilha.","preco":8,"imagem":"img/sob-petit-gateau-chocolate.jpg"},{"id":"sob-panna-cotta","nome":"Panna cotta","descricao":"Com calda de frutos silvestres.","preco":6,"imagem":"img/sob-panna-cotta.jpg"},{"id":"sob-panna-cotta-de-matcha","nome":"Panna cotta de matcha","descricao":"Com calda de frutos silvestres.","preco":6,"imagem":"img/sob-panna-cotta-de-matcha.jpg"},{"id":"sob-pudim-de-miso-com-caramelo-de-soja","nome":"Pudim de miso com caramelo de soja","descricao":"Com gelado de sésamo.","preco":8,"imagem":"img/sob-pudim-de-miso-com-caramelo-de-soja.jpg"},{"id":"sob-mochi-prime","nome":"Mochi Prime","descricao":"4 sabores à escolha do chefe.","preco":20,"imagem":"img/sob-mochi-prime.jpg"},{"id":"sob-prime-sweet","nome":"Prime Sweet","descricao":"4 sobremesas à escolha do chefe.","preco":25,"imagem":"img/sob-prime-sweet.jpg"}]}]};
 window.linkPedido = (token, absoluto) => (absoluto ? location.href.split('#')[0] : '') + '#pedido-' + token;
 window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
@@ -485,7 +491,8 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
 
   function memoriaBloqueios() { let b = {}; return { ler: () => b, gravar: (x) => { b = x; } }; }
 
-  function criar({ restaurante, menu, armazem, bloqueios = memoriaBloqueios(), agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token, enviarSms = null }) {
+  function criar({ restaurante, menu, armazem, bloqueios = memoriaBloqueios(), agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token, enviarSms = null, enviarWhatsapp = null, enviarEmail = null }) {
+    const CANAIS = { sms: enviarSms, whatsapp: enviarWhatsapp, email: enviarEmail };
     const pratos = new Map();
     for (const c of menu.categorias) for (const p of c.pratos) pratos.set(p.id, p);
 
@@ -585,25 +592,29 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       const e = obter(lista, campo, valor);
       fn(e, lista);
       e.atualizadaEm = agoraIso();
-      const msg = avisar ? juntarSms(e) : null;
+      const msg = avisar ? juntarMensagem(e) : null;
       armazem.gravar(lista);
       if (msg) despachar(e, msg);
       return e;
     }
 
-    // Regista o SMS automático na encomenda; o envio real é feito por enviarSms (se existir)
-    function juntarSms(e) {
+    // Regista a mensagem automática na encomenda, no canal escolhido pelo cliente.
+    // O envio real é feito pela função do canal (enviarSms / enviarWhatsapp / enviarEmail), se existir.
+    function juntarMensagem(e) {
       const texto = mensagemCliente(e).texto;
-      const m = { em: agoraIso(), canal: 'sms', para: e.telefone, texto, estado: enviarSms ? 'a_enviar' : 'simulado' };
+      const canal = CANAIS.hasOwnProperty(e.contacto) ? e.contacto : 'sms';
+      const m = { em: agoraIso(), canal, para: canal === 'email' ? e.email : e.telefone, texto, estado: CANAIS[canal] ? 'a_enviar' : 'simulado' };
       (e.mensagens = e.mensagens || []).push(m);
       return m;
     }
     function despachar(e, m) {
-      if (!enviarSms) return;
+      const enviar = CANAIS[m.canal];
+      if (!enviar) return;
       const indice = e.mensagens.length - 1;
+      const assunto = `${restaurante.nome}: pedido n.º ${e.numero}`;
       Promise.resolve()
-        .then(() => enviarSms('+' + telefoneInternacional(e.telefone), m.texto))
-        .then(() => 'enviado', (err) => { console.error('Falha no envio de SMS:', err && err.message); return 'erro'; })
+        .then(() => enviar(m.canal === 'email' ? e.email : '+' + telefoneInternacional(e.telefone), m.texto, assunto))
+        .then(() => 'enviado', (err) => { console.error(`Falha no envio (${m.canal}):`, err && err.message); return 'erro'; })
         .then((estado) => {
           const lista = armazem.ler();
           const x = lista.find((y) => y.id === e.id);
@@ -651,12 +662,17 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       }
       const dados = {
         nome: limpar(body.nome, 80), telefone: limpar(body.telefone, 25), email: limpar(body.email, 120),
-        observacoes: limpar(body.observacoes, 500), contacto: body.contacto === 'whatsapp' ? 'whatsapp' : 'sms',
+        observacoes: limpar(body.observacoes, 500), contacto: ['whatsapp', 'sms', 'email'].includes(body.contacto) ? body.contacto : 'whatsapp',
         dataLevantamento: limpar(body.dataLevantamento, 10), horaLevantamento: limpar(body.horaLevantamento, 5),
       };
       if (dados.nome.length < 2) erros.push('Indique o seu nome.');
-      if (!/^\+?[0-9 ]{9,20}$/.test(dados.telefone)) erros.push('Indique um número de telefone válido.');
-      if (dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) erros.push('O email não é válido.');
+      if (dados.contacto === 'email') {
+        dados.telefone = '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) erros.push('Indique um email válido.');
+      } else {
+        dados.email = '';
+        if (!/^\+?[0-9 ]{9,20}$/.test(dados.telefone)) erros.push('Indique um número de telemóvel válido.');
+      }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dados.dataLevantamento) || !/^\d{2}:\d{2}$/.test(dados.horaLevantamento)) erros.push('Escolha o dia e a hora de levantamento.');
       if (erros.length) throw new ErroPedido(400, erros);
 
@@ -674,7 +690,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
         total: Math.round((subtotal + taxaEmbalagem) * 100) / 100, itens,
       }, dados, { horaPedida: dados.horaLevantamento });
       registar(e, 'Pedido feito pelo cliente.');
-      const msg = juntarSms(e);
+      const msg = juntarMensagem(e);
       lista.push(e);
       armazem.gravar(lista);
       despachar(e, msg);
@@ -814,11 +830,12 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       } else {
         texto = `${nome}: pedido n.º ${e.numero} — ${ESTADOS[e.estado]}.` + acompanhar;
       }
-      const tel = telefoneInternacional(e.telefone);
+      const tel = e.telefone ? telefoneInternacional(e.telefone) : '';
       return {
         texto,
-        whatsapp: `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`,
-        sms: `sms:+${tel}?body=${encodeURIComponent(texto)}`,
+        whatsapp: tel ? `https://wa.me/${tel}?text=${encodeURIComponent(texto)}` : '',
+        sms: tel ? `sms:+${tel}?body=${encodeURIComponent(texto)}` : '',
+        email: e.email ? `mailto:${e.email}?subject=${encodeURIComponent(`${nome}: pedido n.º ${e.numero}`)}&body=${encodeURIComponent(texto)}` : '',
       };
     }
 
@@ -1105,7 +1122,9 @@ async function enviar(evento) {
   const erros = [];
   if (!itens.length) erros.push('Adicione pelo menos um prato à encomenda.');
   if (!dados.nome.trim()) erros.push('Indique o seu nome.');
-  if (!/^\+?[0-9 ]{9,20}$/.test(dados.telefone.trim())) erros.push('Indique um número de telefone válido.');
+  if (dados.contacto === 'email') {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((dados.email || '').trim())) erros.push('Indique um email válido.');
+  } else if (!/^\+?[0-9 ]{9,20}$/.test((dados.telefone || '').trim())) erros.push('Indique um número de telemóvel válido.');
   if (!dados.dataLevantamento || !dados.horaLevantamento) erros.push('Escolha o dia e a hora de levantamento.');
   mostrarErros(erros);
   if (erros.length) return;
@@ -1130,6 +1149,7 @@ async function enviar(evento) {
     guardarCarrinho();
     desenharCarrinho();
     form.reset();
+    atualizarContacto();
     carregarHorarios();
   } catch {
     mostrarErros(['Sem ligação ao servidor. Verifique a internet e tente novamente.']);
@@ -1143,7 +1163,7 @@ function mostrarConfirmacao(enc) {
   document.getElementById('conf-numero').textContent = enc.numero;
   document.getElementById('conf-quando').textContent = `${formatarDia(enc.dataLevantamento)} às ${enc.horaLevantamento}`;
   document.getElementById('conf-total').textContent = euro.format(enc.total);
-  document.getElementById('conf-canal').textContent = enc.contacto === 'whatsapp' ? ' (também por WhatsApp)' : '';
+  document.getElementById('conf-canal').textContent = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' }[enc.contacto] || 'SMS';
   const link = typeof window.linkPedido === 'function' ? window.linkPedido(enc.token) : `pedido.html?t=${encodeURIComponent(enc.token)}`;
   document.getElementById('conf-link').href = link;
   try { localStorage.setItem('primesushi-ultimo-pedido', enc.token); } catch { /* sem armazenamento */ }
@@ -1151,6 +1171,19 @@ function mostrarConfirmacao(enc) {
     ...enc.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`)));
   document.getElementById('confirmacao').showModal();
 }
+
+// O campo pedido depende do canal escolhido para receber as mensagens
+function atualizarContacto() {
+  const canal = document.getElementById('contacto').value;
+  const porEmail = canal === 'email';
+  document.getElementById('campo-email').hidden = !porEmail;
+  document.getElementById('campo-telefone').hidden = porEmail;
+  document.getElementById('rotulo-telefone').textContent = canal === 'sms' ? 'Número de telemóvel' : 'Número de WhatsApp';
+  document.getElementById('email').required = porEmail;
+  document.getElementById('telefone').required = !porEmail;
+}
+document.getElementById('contacto').addEventListener('change', atualizarContacto);
+atualizarContacto();
 
 document.getElementById('dia').addEventListener('change', desenharHoras);
 document.getElementById('formulario').addEventListener('submit', enviar);
@@ -1172,6 +1205,7 @@ window.recarregarHorarios = carregarHorarios;
     recusada: 'Recusada', cancelada: 'Cancelada',
   };
   const SEGUINTE = { confirmada: ['em_preparacao', 'Começar a preparar'], em_preparacao: ['pronta', 'Marcar como pronta'], pronta: ['levantada', 'Marcar como levantada'] };
+  const CANAL = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' };
   const COM_MENSAGEM = ['aguarda_pagamento', 'recusada', 'confirmada', 'pronta'];
   const FECHADOS = ['levantada', 'recusada', 'cancelada'];
   const CHAVE = 'primesushi-admin';
@@ -1264,9 +1298,9 @@ window.recarregarHorarios = carregarHorarios;
         el('span', { class: 'hora' }, e.horaLevantamento, el('small', { class: 'dia' }, ` ${dia}`)),
         el('span', { class: `etapa ${e.estado}` }, e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado])),
       e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('div', { class: 'hora-pedida' }, `Pediu as ${e.horaPedida}`) : null,
-      el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `, el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone),
-        el('span', { class: 'nota' }, ` (${e.contacto === 'sms' ? 'SMS' : 'WhatsApp'})`)),
-      e.email ? el('div', { class: 'nota' }, e.email) : null,
+      el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `,
+        e.telefone ? el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone) : el('a', { href: `mailto:${e.email}` }, e.email),
+        el('span', { class: 'nota' }, ` (${CANAL[e.contacto] || 'SMS'})`)),
       el('ul', {}, ...e.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`))),
       e.observacoes ? el('p', { class: 'obs' }, `Obs.: ${e.observacoes}`) : null,
       el('div', {}, 'Total: ', el('strong', {}, euro.format(e.total)), e.taxaEmbalagem ? ` (inclui embalagem ${euro.format(e.taxaEmbalagem)})` : ''),
@@ -1303,8 +1337,8 @@ window.recarregarHorarios = carregarHorarios;
     if (botoes.length) corpo.push(el('div', { class: 'botoes' }, ...botoes));
     if (e.mensagens && e.mensagens.length) {
       const ESTADO_SMS = { simulado: 'simulado', a_enviar: 'a enviar', enviado: 'enviado', erro: 'falhou' };
-      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `SMS automáticos (${e.mensagens.length})${e.smsReal ? '' : ' · modo simulado'}`),
-        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${ESTADO_SMS[m.estado] || m.estado}] ${m.texto}`)))));
+      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens automáticas (${e.mensagens.length})`),
+        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_SMS[m.estado] || m.estado}] ${m.texto}`)))));
     }
     if (e.historico && e.historico.length) {
       corpo.push(el('details', { class: 'historico' }, el('summary', {}, 'Histórico'),
@@ -1331,19 +1365,25 @@ window.recarregarHorarios = carregarHorarios;
   }
 
   function blocoMensagem(e) {
-    const preferido = e.contacto === 'sms' ? 'sms' : 'whatsapp';
+    const canal = CANAL[e.contacto] || 'SMS';
     const copiar = el('button', { type: 'button' }, 'Copiar mensagem');
     copiar.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Não foi possível copiar'; }
     });
-    const botaoWa = el('a', { href: e.mensagem.whatsapp, target: '_blank', rel: 'noopener', class: preferido === 'whatsapp' ? 'whatsapp' : '' }, 'Enviar por WhatsApp');
-    const botaoSms = el('a', { href: e.mensagem.sms, class: preferido === 'sms' ? 'whatsapp' : '' }, 'Enviar por SMS');
+    const ligacoes = [
+      e.mensagem.whatsapp ? el('a', { href: e.mensagem.whatsapp, target: '_blank', rel: 'noopener', class: e.contacto === 'whatsapp' ? 'whatsapp' : '' }, 'Enviar por WhatsApp') : null,
+      e.mensagem.sms ? el('a', { href: e.mensagem.sms, class: e.contacto === 'sms' ? 'whatsapp' : '' }, 'Enviar por SMS') : null,
+      e.mensagem.email ? el('a', { href: e.mensagem.email, class: e.contacto === 'email' ? 'whatsapp' : '' }, 'Enviar por email') : null,
+    ];
     const extra = typeof window.abrirPedidoCliente === 'function'
       ? el('button', { type: 'button', onclick: () => window.abrirPedidoCliente(e.token) }, 'Ver como o cliente (demo)') : null;
+    const ultima = (e.mensagens || []).slice(-1)[0];
+    const estadoEnvio = ultima && ultima.estado === 'enviado' ? `Já foi enviada automaticamente por ${canal}.`
+      : `O cliente escolheu ${canal}. Envio automático ainda não configurado para este canal: use o botão para enviar.`;
     return el('div', { class: 'bloco' },
-      el('div', { class: 'nota' }, `Já seguiu por SMS automático. Pode reenviar por WhatsApp${preferido === 'whatsapp' ? ' (o cliente prefere WhatsApp)' : ''}:`),
+      el('div', { class: 'nota' }, estadoEnvio),
       el('div', { class: 'mensagem' }, e.mensagem.texto),
-      el('div', { class: 'botoes' }, botaoWa, botaoSms, copiar, extra));
+      el('div', { class: 'botoes' }, ...ligacoes, copiar, extra));
   }
 
   async function acao(id, tipo, corpo = {}) {
@@ -1509,7 +1549,7 @@ window.recarregarHorarios = carregarHorarios;
     const h3 = (txt) => { const e = document.createElement('h3'); e.textContent = txt; return e; };
     switch (p.estado) {
       case 'pendente':
-        linhas.push(h3('A aguardar confirmação do restaurante'), t(`Pediu para levantar a ${dia} às ${p.horaPedida}. Vai receber um SMS quando o restaurante confirmar a hora. Pode voltar a esta página quando quiser, pelo link do SMS.`));
+        linhas.push(h3('A aguardar confirmação do restaurante'), t(`Pediu para levantar a ${dia} às ${p.horaPedida}. Vai receber uma mensagem por ${({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' })[p.contacto] || 'SMS'} quando o restaurante confirmar a hora. Pode voltar a esta página quando quiser, pelo link que recebeu.`));
         break;
       case 'aguarda_pagamento':
         linhas.push(...hora(h3(p.horaAjustada ? 'O restaurante propôs uma nova hora' : 'Hora confirmada')));
