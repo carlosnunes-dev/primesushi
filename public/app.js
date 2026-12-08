@@ -46,13 +46,26 @@ function formatarDia(dataIso) {
 async function carregarInfo() {
   const info = await (await fetch('api/info')).json();
   estado.taxaEmbalagem = Number(info.taxaEmbalagemPorEncomenda) || 0;
-  if (info.instagram) {
-    const a = document.getElementById('instagram');
-    a.href = `https://www.instagram.com/${info.instagram}/`;
-    a.textContent = `@${info.instagram}`;
-    a.parentElement.hidden = false;
-  }
   document.querySelectorAll('[data-info]').forEach((n) => { n.textContent = info[n.dataset.info] || ''; });
+  // Telefones clicáveis, redes sociais e campos opcionais
+  document.querySelectorAll('[data-tel]').forEach((a) => {
+    const n = info[a.dataset.tel];
+    if (!n) { a.hidden = true; return; }
+    a.textContent = n;
+    a.href = 'tel:' + n.replace(/[^\d+]/g, '');
+  });
+  document.querySelectorAll('[data-se]').forEach((n) => { n.hidden = !info[n.dataset.se]; });
+  const urls = {
+    instagram: info.instagram ? `https://www.instagram.com/${info.instagram}/` : '',
+    facebook: info.facebook || '',
+    whatsapp: info.whatsapp ? `https://wa.me/${info.whatsapp.replace(/\D/g, '')}` : '',
+  };
+  document.querySelectorAll('[data-rede]').forEach((a) => {
+    const u = urls[a.dataset.rede];
+    a.hidden = !u;
+    if (u) a.href = u;
+  });
+
   const caixa = document.getElementById('horario-texto');
   const linhas = [1, 2, 3, 4, 5, 6, 0].map((d) => {
     const p = info.horario[String(d)] || [];

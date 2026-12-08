@@ -144,6 +144,12 @@
 
   fetch('api/info').then((r) => r.json()).then((info) => {
     document.querySelectorAll('#vista-pedido-conteudo [data-info]').forEach((n) => { n.textContent = info[n.dataset.info] || ''; });
+    document.querySelectorAll('#vista-pedido-conteudo [data-tel]').forEach((a) => {
+      const n = info[a.dataset.tel];
+      if (!n) { a.hidden = true; return; }
+      a.textContent = n;
+      a.href = 'tel:' + n.replace(/[^\d+]/g, '');
+    });
   }).catch(() => {});
 
   window.addEventListener('hashchange', () => { confirmarCancelar = false; $('ped-cancelar').textContent = 'Não me serve, recusar e cancelar o pedido'; carregar(); });

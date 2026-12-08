@@ -40,7 +40,7 @@ ${ler('public/pedido.css')}
 <div id="vista-site">${site}</div>
 <div id="vista-pedido" hidden>${pedido}</div>
 <div id="vista-restaurante" hidden>
-  <header class="topo"><div class="contentor topo-conteudo"><div><h1>Prime Sushi</h1><p class="subtitulo">Backoffice · encomendas take away</p></div>
+  <header class="topo"><div class="contentor topo-conteudo"><div><h1 class="logo"><img src="marca/logo-prime.png" alt="Prime Sushi &amp; Cocktail Bar" width="807" height="303"></h1><p class="subtitulo">Backoffice · encomendas take away</p></div>
   <button type="button" id="sair" class="botao-carrinho" hidden>Sair</button></div></header>
   ${admin}
 </div>

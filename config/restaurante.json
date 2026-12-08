@@ -1,12 +1,12 @@
 {
-  "_nota": "Morada, telefone, email e horário são MARCADORES a confirmar. Substituir pelos dados reais antes de publicar.",
+  "_nota": "Dados confirmados pelo Carlos a 2026-12-08 (morada, telefones, horário). Email e Facebook ainda por indicar; pagamento por confirmar.",
   "nome": "Prime Sushi",
   "subtitulo": "Sushi & Cocktail Bar",
   "instagram": "primesushi_cocktailbar",
   "localidade": "Albufeira",
-  "morada": "[MORADA A CONFIRMAR], Albufeira",
-  "telefone": "[TELEFONE A CONFIRMAR]",
-  "email": "[EMAIL A CONFIRMAR]",
+  "morada": "R. do Movimento das Forças Armadas, 8200-157 Albufeira",
+  "telefone": "+351 966 398 423",
+  "email": "",
   "fusoHorario": "Europe/Lisbon",
   "diasAntecedenciaMaxima": 6,
   "minutosPreparacaoMinima": 30,
@@ -14,66 +14,42 @@
   "encomendasPorIntervalo": 4,
   "taxaEmbalagemPorEncomenda": 0,
   "horario": {
-    "_nota": "0 = domingo, 1 = segunda, ... 6 = sábado. Lista vazia = fechado. Horário de EXEMPLO.",
+    "_nota": "0 = domingo ... 6 = sábado. Restaurante aberto 12h-23h, fechado à quarta. Última hora de levantamento: 22:45.",
     "0": [
       [
         "12:00",
-        "15:00"
-      ],
-      [
-        "19:00",
-        "22:30"
+        "22:45"
       ]
     ],
-    "1": [],
+    "1": [
+      [
+        "12:00",
+        "22:45"
+      ]
+    ],
     "2": [
       [
         "12:00",
-        "15:00"
-      ],
-      [
-        "19:00",
-        "22:30"
+        "22:45"
       ]
     ],
-    "3": [
-      [
-        "12:00",
-        "15:00"
-      ],
-      [
-        "19:00",
-        "22:30"
-      ]
-    ],
+    "3": [],
     "4": [
       [
         "12:00",
-        "15:00"
-      ],
-      [
-        "19:00",
-        "22:30"
+        "22:45"
       ]
     ],
     "5": [
       [
         "12:00",
-        "15:00"
-      ],
-      [
-        "19:00",
-        "23:00"
+        "22:45"
       ]
     ],
     "6": [
       [
         "12:00",
-        "15:00"
-      ],
-      [
-        "19:00",
-        "23:00"
+        "22:45"
       ]
     ]
   },
@@ -84,5 +60,8 @@
     "iban": "[IBAN A CONFIRMAR]",
     "titular": "[TITULAR A CONFIRMAR]",
     "prazoMinutos": 30
-  }
+  },
+  "telefone2": "+351 289 543 992",
+  "whatsapp": "+351 966 398 423",
+  "facebook": ""
 }

@@ -108,3 +108,17 @@ dialog h2 { color: var(--verde); margin-top: 0; }
 .botao-link { display: block; text-align: center; text-decoration: none; }
 .botao-secundario { padding: 9px 12px; border-radius: 6px; border: 1px solid var(--dourado); background: #fff; cursor: pointer; font: inherit; color: var(--texto); text-decoration: none; display: inline-block; }
 .botao-secundario.largo { width: 100%; }
+
+.logo { margin: 0; line-height: 0; }
+.logo img { height: 52px; width: auto; display: block; }
+@media (max-width: 600px) { .logo img { height: 40px; } }
+.info-contacto a, .rodape a[data-tel] { color: inherit; }
+.redes { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.redes a { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--dourado); border: 1px solid rgba(201,169,97,.6); transition: background .15s, color .15s; }
+.redes a:hover, .redes a:focus-visible { background: var(--dourado); color: var(--escuro); }
+.redes svg { width: 20px; height: 20px; }
+.rodape .redes { justify-content: flex-start; margin: 10px 0; }
+label.escolha-contacto { flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+label.escolha-contacto input { margin-top: 3px; flex: none; }
+.logo img { height: 60px; }
+@media (max-width: 600px) { .logo img { height: 44px; } }
