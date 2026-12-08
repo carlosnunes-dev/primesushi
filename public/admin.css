@@ -87,3 +87,23 @@
 .periodo-edit button { border: 0; background: none; padding: 2px 6px; font-size: 1rem; color: var(--vermelho); }
 .fechado { color: var(--suave); font-size: .9rem; }
 @media (max-width: 600px) { .dia-horario { grid-template-columns: minmax(0, 1fr); } }
+
+/* Histórico */
+.barra-historico label.largo { flex: 1; min-width: 220px; }
+.tabela-rolar { overflow-x: auto; background: #fff; border: 1px solid #ece4cf; border-radius: 10px; margin-top: 10px; }
+.tabela-historico { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabela-historico th { text-align: left; background: #f5f1e6; padding: 8px 10px; font-weight: 600; white-space: nowrap; }
+.tabela-historico td { padding: 8px 10px; border-top: 1px solid #f0ead9; vertical-align: top; }
+.tabela-historico .num { text-align: right; white-space: nowrap; }
+.tabela-historico td:first-child { white-space: nowrap; }
+.tabela-historico .itens { max-width: 340px; color: #444; }
+.tabela-historico tr.linha { cursor: pointer; }
+.tabela-historico tr.linha:hover, .tabela-historico tr.linha.aberta { background: #fbf8ef; }
+.tabela-historico tr.linha:focus-visible { outline: 2px solid var(--dourado); outline-offset: -2px; }
+.tabela-historico tr.detalhe td { background: #fbf8ef; border-top: 0; }
+.detalhe-pedido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.detalhe-pedido p { margin: 4px 0; }
+.linha-tempo { margin: 6px 0 0; padding-left: 18px; }
+.linha-tempo li { margin: 3px 0; }
+.linha-tempo small { color: var(--suave); }
+@media (max-width: 700px) { .detalhe-pedido { grid-template-columns: minmax(0, 1fr); } .tabela-historico .itens { min-width: 200px; } }

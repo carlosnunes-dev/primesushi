@@ -42,6 +42,7 @@
     if (p.startsWith('/api/admin/')) {
       if (senha !== SENHA) return [401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' }];
       if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
+      if (p === '/api/admin/historico') return [200, enc.historico({ de: q.get('de'), ate: q.get('ate'), estado: q.get('estado') || '', q: q.get('q') || '' })];
       if (p === '/api/admin/definicoes') return [200, enc.lerDefinicoes()];
       if (p === '/api/admin/horario') return [200, enc.definirHorario(b.horario)];
       if (p === '/api/admin/ferias' && metodo === 'POST') return [200, enc.guardarFerias(b)];

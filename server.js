@@ -130,6 +130,9 @@ app.get('/api/admin/encomendas', exigirAdmin, responder((req) => {
   r.encomendas = r.encomendas.map((e) => comMensagem(req, e));
   return r;
 }));
+app.get('/api/admin/historico', exigirAdmin, responder((req) => enc.historico({
+  de: req.query.de, ate: req.query.ate, estado: String(req.query.estado || ''), q: String(req.query.q || ''),
+})));
 app.get('/api/admin/horas', exigirAdmin, responder((req) => ({ horas: enc.horasDoDia(String(req.query.data || '')) })));
 app.get('/api/admin/definicoes', exigirAdmin, responder(() => enc.lerDefinicoes()));
 app.post('/api/admin/horario', exigirAdmin, responder((req) => enc.definirHorario((req.body || {}).horario)));

@@ -376,8 +376,66 @@
     }
     $('sep-pedidos').hidden = nome !== 'pedidos';
     $('sep-horarios').hidden = nome !== 'horarios';
-    if (nome === 'horarios') { carregarDefinicoes(); carregarGrelha(); } else carregar();
+    $('sep-historico').hidden = nome !== 'historico';
+    if (nome === 'horarios') { carregarDefinicoes(); carregarGrelha(); } else if (nome === 'historico') carregarHistorico(); else carregar();
   }
+  // ---------- Histórico ----------
+  let historicoAtual = [];
+  const dataPt = (d) => d.split('-').reverse().join('/');
+  const quando = (iso) => new Date(iso).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function textoItens(e) { return e.itens.map((i) => `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`).join(', '); }
+
+  async function carregarHistorico() {
+    if (!$('hist-de').value && !$('hist-ate').value) { $('hist-de').value = somarDia(hojeLocal(), -30); $('hist-ate').value = hojeLocal(); }
+    const params = new URLSearchParams({ de: $('hist-de').value, ate: $('hist-ate').value, estado: $('hist-estado').value, q: $('hist-q').value.trim() });
+    $('hist-erro').hidden = true;
+    let dados;
+    try { dados = await api(`api/admin/historico?${params}`); } catch (e) { $('hist-erro').textContent = e.message; $('hist-erro').hidden = false; return; }
+    historicoAtual = dados.encomendas;
+    const r = dados.resumo;
+    $('hist-resumo').replaceChildren(
+      el('span', {}, `Pedidos: ${r.total}`), el('span', {}, `Levantados: ${r.levantadas}`),
+      el('span', {}, `Faturado (levantados): ${euro.format(r.faturado)}`), el('span', {}, `Recusados/cancelados: ${r.canceladas}`));
+    const linhas = [];
+    for (const e of historicoAtual) {
+      const detalhe = el('tr', { class: 'detalhe', hidden: true }, el('td', { colspan: '6' },
+        el('div', { class: 'detalhe-pedido' },
+          el('div', {},
+            el('p', {}, el('strong', {}, 'Contacto: '), e.telefone || e.email, ` (${CANAL[e.contacto] || 'SMS'})`),
+            e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('p', {}, el('strong', {}, 'Hora pedida: '), e.horaPedida) : null,
+            el('p', {}, el('strong', {}, 'Feito em: '), quando(e.criadaEm)),
+            el('ul', {}, ...e.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''} · ${euro.format(i.precoUnitario * i.quantidade)}`))),
+            e.observacoes ? el('p', { class: 'obs' }, `Obs.: ${e.observacoes}`) : null,
+            e.mensagemRestaurante ? el('p', {}, el('strong', {}, 'Nota do restaurante: '), e.mensagemRestaurante) : null,
+            e.comprovativo ? el('button', { type: 'button', class: 'botao-secundario', onclick: () => verComprovativo(e) }, 'Ver comprovativo') : null),
+          el('div', {}, el('strong', {}, 'Histórico'),
+            el('ol', { class: 'linha-tempo' }, ...(e.historico || []).map((h) => el('li', {}, el('small', {}, quando(h.em)), ' ', h.texto)))))));
+      const linha = el('tr', { class: 'linha', tabindex: '0',
+        onclick: () => { detalhe.hidden = !detalhe.hidden; linha.classList.toggle('aberta', !detalhe.hidden); },
+        onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); linha.click(); } } },
+        el('td', {}, `${dataPt(e.dataLevantamento)} ${e.horaLevantamento}`),
+        el('td', {}, e.numero),
+        el('td', {}, e.nome),
+        el('td', { class: 'itens' }, textoItens(e)),
+        el('td', { class: 'num' }, euro.format(e.total)),
+        el('td', {}, el('span', { class: `etapa ${e.estado}` }, e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado])));
+      linhas.push(linha, detalhe);
+    }
+    $('hist-linhas').replaceChildren(...(linhas.length ? linhas : [el('tr', {}, el('td', { colspan: '6', class: 'vazio-lista' }, 'Sem pedidos para estes filtros.'))]));
+  }
+
+  function exportarCsv() {
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const cab = ['Data', 'Hora', 'N.º', 'Nome', 'Telefone', 'Email', 'Canal', 'Pedido', 'Total', 'Estado', 'Feito em'];
+    const linhas = historicoAtual.map((e) => [dataPt(e.dataLevantamento), e.horaLevantamento, e.numero, e.nome, e.telefone, e.email, CANAL[e.contacto] || '', textoItens(e), String(e.total).replace('.', ','), e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado], quando(e.criadaEm)]);
+    const csv = '\ufeff' + [cab, ...linhas].map((l) => l.map(esc).join(';')).join('\r\n');
+    const a = el('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: `pedidos-${$('hist-de').value || 'inicio'}-a-${$('hist-ate').value || 'hoje'}.csv` });
+    document.body.append(a); a.click(); a.remove();
+  }
+  $('form-historico').addEventListener('submit', (ev) => { ev.preventDefault(); carregarHistorico(); });
+  for (const id of ['hist-de', 'hist-ate', 'hist-estado']) $(id).addEventListener('change', carregarHistorico);
+  $('hist-csv').addEventListener('click', exportarCsv);
+
   for (const b of document.querySelectorAll('.separador')) b.addEventListener('click', () => mostrarSeparador(b.dataset.sep));
   $('grelha-data').addEventListener('change', carregarGrelha);
   $('grelha-anterior').addEventListener('click', () => { $('grelha-data').value = somarDia($('grelha-data').value || hojeLocal(), -1); carregarGrelha(); });

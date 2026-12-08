@@ -32,6 +32,7 @@
     <section id="painel" hidden>
       <nav class="separadores" aria-label="Secções do backoffice">
         <button type="button" class="separador ativo" data-sep="pedidos" aria-pressed="true">Pedidos</button>
+        <button type="button" class="separador" data-sep="historico" aria-pressed="false">Histórico</button>
         <button type="button" class="separador" data-sep="horarios" aria-pressed="false">Horários</button>
       </nav>
       <div id="sep-pedidos">
@@ -46,6 +47,38 @@
       <div id="resumo" class="resumo"></div>
       <div id="aviso" class="erros" hidden></div>
       <div id="lista" class="lista-encomendas"></div>
+      </div>
+      <div id="sep-historico" hidden>
+        <form id="form-historico" class="barra barra-historico">
+          <label>De <input type="date" id="hist-de"></label>
+          <label>Até <input type="date" id="hist-ate"></label>
+          <label>Estado
+            <select id="hist-estado">
+              <option value="">Todos</option>
+              <option value="levantada">Levantada</option>
+              <option value="cancelada">Cancelada</option>
+              <option value="recusada">Recusada</option>
+              <option value="pendente">Por aceitar</option>
+              <option value="aguarda_pagamento">A aguardar pagamento</option>
+              <option value="pagamento_enviado">Verificar pagamento</option>
+              <option value="confirmada">Confirmada</option>
+              <option value="em_preparacao">Em preparação</option>
+              <option value="pronta">Pronta</option>
+            </select>
+          </label>
+          <label class="largo">Procurar <input type="search" id="hist-q" placeholder="Nome, telefone, n.º do pedido ou prato"></label>
+          <button type="submit" class="botao-secundario">Procurar</button>
+          <button type="button" id="hist-csv" class="botao-secundario">Exportar CSV</button>
+        </form>
+        <div id="hist-resumo" class="resumo"></div>
+        <div id="hist-erro" class="erros" hidden></div>
+        <div class="tabela-rolar">
+          <table class="tabela-historico">
+            <thead><tr><th>Levantamento</th><th>N.º</th><th>Cliente</th><th>Pedido</th><th class="num">Total</th><th>Estado</th></tr></thead>
+            <tbody id="hist-linhas"></tbody>
+          </table>
+        </div>
+        <p class="nota">Todos os pedidos ficam guardados. Clique numa linha para ver o detalhe e o histórico do pedido.</p>
       </div>
       <div id="sep-horarios" hidden>
         <section class="caixa-admin">
