@@ -101,3 +101,10 @@ dialog h2 { color: var(--verde); margin-top: 0; }
   .prato.com-foto .adicionar { margin-left: auto; }
   .adicionar { margin-left: 0; }
 }
+
+.escolha-contacto { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: .9rem; margin-bottom: 8px; }
+.escolha-contacto label { display: flex; gap: 6px; align-items: center; margin: 0; }
+.escolha-contacto input { width: auto; margin: 0; }
+.botao-link { display: block; text-align: center; text-decoration: none; }
+.botao-secundario { padding: 9px 12px; border-radius: 6px; border: 1px solid var(--dourado); background: #fff; cursor: pointer; font: inherit; color: var(--texto); text-decoration: none; display: inline-block; }
+.botao-secundario.largo { width: 100%; }

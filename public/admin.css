@@ -22,3 +22,27 @@
 .vazio-lista { color: var(--suave); }
 .encomenda .dia { font-size: .9rem; font-weight: 600; color: var(--suave); }
 .botao-secundario { padding: 9px 12px; border-radius: 6px; border: 1px solid var(--dourado); background: #fff; cursor: pointer; font: inherit; }
+.encomenda.pendente { border-left-color: var(--vermelho); box-shadow: 0 0 0 2px #f3c9c5; }
+.encomenda.aguarda_pagamento { border-left-color: #d98e04; }
+.encomenda.pagamento_enviado { border-left-color: #2f6fb0; box-shadow: 0 0 0 2px #cfe0f3; }
+.encomenda.confirmada { border-left-color: var(--verde); }
+.encomenda.recusada { opacity: .6; }
+.hora-pedida { font-size: .85rem; color: var(--suave); }
+.bloco { border-top: 1px dashed #e5dcc4; margin-top: 10px; padding-top: 10px; }
+.bloco label { font-size: .85rem; margin-bottom: 6px; }
+.bloco input, .bloco select, .bloco textarea { padding: 7px; font-size: .9rem; }
+.mensagem { background: #f5f1e6; border-radius: 6px; padding: 8px; font-size: .85rem; white-space: pre-wrap; margin: 6px 0; }
+.botoes a { padding: 6px 10px; border-radius: 6px; border: 1px solid #ccc; background: #fff; font-size: .85rem; text-decoration: none; color: var(--texto); }
+.botoes a.whatsapp { background: #1f8f4e; border-color: #1f8f4e; color: #fff; }
+.botoes button.perigo { color: var(--vermelho); border-color: #e6b1ab; }
+.historico { font-size: .78rem; color: var(--suave); margin-top: 8px; }
+.historico summary { cursor: pointer; }
+.historico ul { margin: 4px 0; padding-left: 16px; }
+.dlg-conteudo img { max-width: 100%; max-height: 70vh; display: block; margin: 0 auto 12px; }
+.dlg-conteudo iframe { width: 100%; height: 70vh; border: 0; margin-bottom: 12px; }
+#dlg-comprovativo { max-width: 720px; }
+.etapa { font-size: .78rem; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #eee; }
+.etapa.pendente { background: #f6dcd9; color: var(--vermelho); }
+.etapa.pagamento_enviado { background: #dbe8f6; color: #1f4f80; }
+.etapa.aguarda_pagamento { background: #fbe9c6; color: #7a4f00; }
+.etapa.confirmada, .etapa.em_preparacao, .etapa.pronta { background: #e5eedc; color: var(--verde); }

@@ -218,7 +218,7 @@ async function enviar(evento) {
     mostrarErros(['Sem ligação ao servidor. Verifique a internet e tente novamente.']);
   } finally {
     botao.disabled = estado.dias.length === 0;
-    botao.textContent = 'Confirmar encomenda';
+    botao.textContent = 'Enviar pedido';
   }
 }
 
@@ -226,6 +226,10 @@ function mostrarConfirmacao(enc) {
   document.getElementById('conf-numero').textContent = enc.numero;
   document.getElementById('conf-quando').textContent = `${formatarDia(enc.dataLevantamento)} às ${enc.horaLevantamento}`;
   document.getElementById('conf-total').textContent = euro.format(enc.total);
+  document.getElementById('conf-canal').textContent = enc.contacto === 'whatsapp' ? ' (também por WhatsApp)' : '';
+  const link = typeof window.linkPedido === 'function' ? window.linkPedido(enc.token) : `pedido.html?t=${encodeURIComponent(enc.token)}`;
+  document.getElementById('conf-link').href = link;
+  try { localStorage.setItem('primesushi-ultimo-pedido', enc.token); } catch { /* sem armazenamento */ }
   document.getElementById('conf-itens').replaceChildren(
     ...enc.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`)));
   document.getElementById('confirmacao').showModal();

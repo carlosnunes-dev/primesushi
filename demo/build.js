@@ -11,6 +11,7 @@ delete restaurante._nota; delete restaurante.horario._nota;
 const menu = JSON.parse(ler('config/menu.json'));
 
 const site = corpo(ler('public/index.html'));
+const pedido = corpo(ler('public/pedido.html')).replace('href="index.html"', 'href="#encomendar"');
 const admin = corpo(ler('public/admin.html')).replace(/<header class="topo">[\s\S]*?<\/header>/, '');
 const adminJs = ler('public/admin.js')
   .replace(/window\.confirm\([^)]*\)/g, 'true')
@@ -27,6 +28,7 @@ const html = `<!DOCTYPE html>
 <style>
 ${ler('public/styles.css')}
 ${ler('public/admin.css')}
+${ler('public/pedido.css')}
 .faixa-demo { background: #fff3cd; color: #5c4400; font-size: .9rem; padding: 8px 16px; text-align: center; }
 .faixa-demo a { color: #5c4400; font-weight: 700; margin-left: 6px; }
 #vista-restaurante .topo-conteudo h1 { font-size: 1.3rem; }
@@ -34,31 +36,35 @@ ${ler('public/admin.css')}
 </head>
 <body>
 <div class="faixa-demo">Versão de demonstração: as encomendas ficam guardadas só neste browser.
-  <a href="#encomendar">Site do cliente</a> · <a href="#restaurante">Área do restaurante</a> (palavra-passe: demo)</div>
+  <a href="#encomendar">Site do cliente</a> · <a href="#restaurante">Backoffice</a> (palavra-passe: demo)</div>
 <div id="vista-site">${site}</div>
+<div id="vista-pedido" hidden>${pedido}</div>
 <div id="vista-restaurante" hidden>
-  <header class="topo"><div class="contentor topo-conteudo"><div><h1>Prime Sushi</h1><p class="subtitulo">Encomendas take away · área do restaurante</p></div>
+  <header class="topo"><div class="contentor topo-conteudo"><div><h1>Prime Sushi</h1><p class="subtitulo">Backoffice · encomendas take away</p></div>
   <button type="button" id="sair" class="botao-carrinho" hidden>Sair</button></div></header>
   ${admin}
 </div>
 <script>
 window.__RESTAURANTE__ = ${json(restaurante)};
 window.__MENU__ = ${json(menu)};
+window.linkPedido = (token, absoluto) => (absoluto ? location.href.split('#')[0] : '') + '#pedido-' + token;
+window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
+${ler('lib/encomendas.js')}
 ${ler('demo/mock-api.js')}
 {
 ${ler('public/app.js')}
 }
-{
 ${adminJs}
-}
+${ler('public/pedido.js')}
 {
   let anterior = null;
   const mostrar = () => {
-    const r = location.hash === '#restaurante';
-    if (r === anterior) return;
-    anterior = r;
-    document.getElementById('vista-site').hidden = r;
-    document.getElementById('vista-restaurante').hidden = !r;
+    const v = location.hash === '#restaurante' ? 'restaurante' : location.hash.startsWith('#pedido-') ? 'pedido' : 'site';
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    if (v === anterior) return;
+    anterior = v;
+    for (const n of ['site', 'pedido', 'restaurante']) document.getElementById('vista-' + n).hidden = n !== v;
+    if (v === 'restaurante' && window.recarregarBackoffice) window.recarregarBackoffice();
     window.scrollTo(0, 0);
   };
   window.addEventListener('hashchange', mostrar);

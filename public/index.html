@@ -23,7 +23,7 @@
   <section class="destaque">
     <div class="contentor">
       <h2>Encomende online e levante no restaurante</h2>
-      <p>Escolha os pratos, a hora de levantamento e pague no restaurante quando vier buscar.</p>
+      <p>Escolha os pratos e a hora de levantamento. O restaurante confirma a hora por SMS e indica como pagar. Acompanhe tudo pelo link que recebe, sem criar conta.</p>
       <p class="info-contacto">
         <span data-info="morada"></span> · <span data-info="telefone"></span>
       </p>
@@ -64,6 +64,8 @@
           <label>Telemóvel
             <input name="telefone" type="tel" autocomplete="tel" required maxlength="25" placeholder="9xx xxx xxx">
           </label>
+          <p class="nota">Vai receber um SMS com um link para acompanhar o pedido, sem precisar de criar conta.</p>
+          <label class="escolha-contacto"><input type="checkbox" name="contacto" value="whatsapp"> Também quero receber as mensagens no WhatsApp</label>
           <label>Email <span class="opcional">(opcional)</span>
             <input name="email" type="email" autocomplete="email" maxlength="120">
           </label>
@@ -72,20 +74,21 @@
           </label>
         </fieldset>
         <div class="erros" id="erros" role="alert" hidden></div>
-        <button type="submit" class="botao-principal" id="enviar">Confirmar encomenda</button>
-        <p class="nota">O pagamento é feito no restaurante, no momento do levantamento.</p>
+        <button type="submit" class="botao-principal" id="enviar">Enviar pedido</button>
+        <p class="nota">Depois de enviar, o restaurante confirma a hora. A encomenda só fica garantida depois de pagar e enviar o comprovativo.</p>
       </form>
     </aside>
   </main>
 
   <dialog id="confirmacao" aria-labelledby="titulo-confirmacao">
-    <h2 id="titulo-confirmacao">Encomenda recebida!</h2>
-    <p>Número da encomenda: <strong id="conf-numero"></strong></p>
-    <p>Levantamento: <strong id="conf-quando"></strong></p>
+    <h2 id="titulo-confirmacao">Pedido enviado!</h2>
+    <p>Número do pedido: <strong id="conf-numero"></strong></p>
+    <p>Hora pedida: <strong id="conf-quando"></strong></p>
     <ul id="conf-itens"></ul>
-    <p>Total a pagar no restaurante: <strong id="conf-total"></strong></p>
-    <p class="nota">Guarde o número da encomenda e indique-o quando chegar. Se precisar de alterar alguma coisa, ligue para <span data-info="telefone"></span>.</p>
-    <button type="button" class="botao-principal" id="fechar-confirmacao">Fechar</button>
+    <p>Total: <strong id="conf-total"></strong></p>
+    <p>Enviámos-lhe um SMS com o link para acompanhar o pedido. O restaurante vai confirmar a hora e indicar como pagar<span id="conf-canal"></span>.</p>
+    <p><a id="conf-link" class="botao-principal botao-link">Acompanhar o pedido</a></p>
+    <button type="button" class="botao-secundario largo" id="fechar-confirmacao">Fechar</button>
   </dialog>
 
   <footer class="rodape">

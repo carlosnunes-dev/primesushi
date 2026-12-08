@@ -1,118 +1,238 @@
 'use strict';
+{
+  const euro = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+  const NOMES = {
+    pendente: 'Por aceitar', aguarda_pagamento: 'A aguardar pagamento', pagamento_enviado: 'Verificar pagamento',
+    confirmada: 'Confirmada', em_preparacao: 'Em preparação', pronta: 'Pronta', levantada: 'Levantada',
+    recusada: 'Recusada', cancelada: 'Cancelada',
+  };
+  const SEGUINTE = { confirmada: ['em_preparacao', 'Começar a preparar'], em_preparacao: ['pronta', 'Marcar como pronta'], pronta: ['levantada', 'Marcar como levantada'] };
+  const COM_MENSAGEM = ['aguarda_pagamento', 'recusada', 'confirmada', 'pronta'];
+  const FECHADOS = ['levantada', 'recusada', 'cancelada'];
+  const CHAVE = 'primesushi-admin';
+  const $ = (id) => document.getElementById(id);
 
-const euro = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
-const NOMES = { nova: 'Nova', em_preparacao: 'Em preparação', pronta: 'Pronta', levantada: 'Levantada', cancelada: 'Cancelada' };
-const SEGUINTE = { nova: ['em_preparacao', 'Começar a preparar'], em_preparacao: ['pronta', 'Marcar como pronta'], pronta: ['levantada', 'Marcar como levantada'] };
-const CHAVE = 'primesushi-admin';
+  let palavraPasse = '';
+  try { palavraPasse = sessionStorage.getItem(CHAVE) || ''; } catch { /* sem armazenamento */ }
+  let conhecidas = null;
+  const tituloOriginal = document.title;
+  const horasCache = {};
+  const aCancelar = new Set();
 
-let palavraPasse = sessionStorage.getItem(CHAVE) || '';
-let conhecidas = null;
-let tituloOriginal = document.title;
-
-function el(tag, props = {}, ...filhos) {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === 'class') n.className = v;
-    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-    else n.setAttribute(k, v);
+  function el(tag, props = {}, ...filhos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const f of filhos) if (f != null && f !== false) n.append(f);
+    return n;
   }
-  for (const f of filhos) if (f != null) n.append(f);
-  return n;
-}
 
-async function api(url, opcoes = {}) {
-  const resp = await fetch(url, { ...opcoes, headers: { 'Content-Type': 'application/json', 'x-admin-password': palavraPasse, ...(opcoes.headers || {}) } });
-  const corpo = await resp.json().catch(() => ({}));
-  if (!resp.ok) { const e = new Error(corpo.erro || 'Erro'); e.status = resp.status; throw e; }
-  return corpo;
-}
-
-function mostrarPainel(sim) {
-  document.getElementById('entrar').hidden = sim;
-  document.getElementById('painel').hidden = !sim;
-  document.getElementById('sair').hidden = !sim;
-}
-
-async function carregar() {
-  const filtro = document.getElementById('filtro-data');
-  let dados;
-  try {
-    dados = await api('/api/admin/encomendas' + (filtro.value ? `?data=${filtro.value}` : ''));
-  } catch (e) {
-    if (e.status === 401 || e.status === 503) { sessionStorage.removeItem(CHAVE); mostrarPainel(false); erroEntrar(e.message); }
-    return;
+  async function api(url, opcoes = {}) {
+    const resp = await fetch(url, { ...opcoes, headers: { 'Content-Type': 'application/json', 'x-admin-password': palavraPasse } });
+    const corpo = await resp.json().catch(() => ({}));
+    if (!resp.ok) { const e = new Error(corpo.erro || 'Erro'); e.status = resp.status; throw e; }
+    return corpo;
   }
-  mostrarPainel(true);
 
-  const ids = new Set(dados.encomendas.map((e) => e.id));
-  if (conhecidas) {
-    const novas = [...ids].filter((id) => !conhecidas.has(id));
-    if (novas.length) { document.title = `(${novas.length}) Nova encomenda! · ${tituloOriginal}`; apitar(); }
+  function aviso(msg) { $('aviso').textContent = msg || ''; $('aviso').hidden = !msg; }
+
+  function mostrarPainel(sim) {
+    $('entrar').hidden = sim;
+    $('painel').hidden = !sim;
+    $('sair').hidden = !sim;
   }
-  conhecidas = new Set([...(conhecidas || []), ...ids]);
 
-  const mostrarFechadas = document.getElementById('mostrar-fechadas').checked;
-  const lista = dados.encomendas.filter((e) => mostrarFechadas || !['levantada', 'cancelada'].includes(e.estado));
-  const contagem = {};
-  for (const e of dados.encomendas) contagem[e.estado] = (contagem[e.estado] || 0) + 1;
-  document.getElementById('resumo').replaceChildren(...Object.keys(NOMES).filter((k) => contagem[k]).map((k) => el('span', {}, `${NOMES[k]}: ${contagem[k]}`)));
-  document.getElementById('lista').replaceChildren(...(lista.length ? lista.map(cartao) : [el('p', { class: 'vazio-lista' }, document.getElementById('filtro-data').value ? 'Sem encomendas para mostrar neste dia.' : 'Sem encomendas para hoje nem para os próximos dias.')]));
-  document.getElementById('atualizado').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
-}
-
-function cartao(e) {
-  const botoes = [];
-  if (SEGUINTE[e.estado]) botoes.push(el('button', { type: 'button', class: 'principal', onclick: () => mudar(e.id, SEGUINTE[e.estado][0]) }, SEGUINTE[e.estado][1]));
-  if (!['levantada', 'cancelada'].includes(e.estado)) {
-    botoes.push(el('button', { type: 'button', onclick: () => { if (window.confirm(`Cancelar a encomenda ${e.numero}?`)) mudar(e.id, 'cancelada'); } }, 'Cancelar'));
-  } else {
-    botoes.push(el('button', { type: 'button', onclick: () => mudar(e.id, 'nova') }, 'Reabrir'));
+  async function horasDe(data) {
+    if (!horasCache[data]) horasCache[data] = (await api(`/api/admin/horas?data=${data}`)).horas;
+    return horasCache[data];
   }
-  return el('article', { class: `encomenda ${e.estado}` },
-    el('header', {}, el('span', { class: 'hora' }, e.horaLevantamento, el('small', { class: 'dia' }, ` ${e.dataLevantamento.split('-').reverse().slice(0, 2).join('/')}`)), el('span', { class: 'estado' }, NOMES[e.estado])),
-    el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `, el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone)),
-    e.email ? el('div', { class: 'nota' }, e.email) : null,
-    el('ul', {}, ...e.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`))),
-    e.observacoes ? el('p', { class: 'obs' }, `Obs.: ${e.observacoes}`) : null,
-    el('div', {}, 'Total: ', el('strong', {}, euro.format(e.total)), e.taxaEmbalagem ? ` (inclui embalagem ${euro.format(e.taxaEmbalagem)})` : ''),
-    el('div', { class: 'botoes' }, ...botoes));
+
+  let aDesenhar = false;
+  async function carregar() {
+    // Não redesenha enquanto alguém está a escrever num campo do painel
+    const ativo = document.activeElement;
+    if (ativo && $('lista').contains(ativo) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ativo.tagName)) return;
+    if (aDesenhar) return;
+    aDesenhar = true;
+    try {
+      const filtro = $('filtro-data');
+      let dados;
+      try {
+        dados = await api('/api/admin/encomendas' + (filtro.value ? `?data=${filtro.value}` : ''));
+      } catch (e) {
+        if (e.status === 401 || e.status === 503) {
+          try { sessionStorage.removeItem(CHAVE); } catch { /* */ }
+          palavraPasse = ''; mostrarPainel(false); erroEntrar(e.message);
+        }
+        return;
+      }
+      mostrarPainel(true);
+
+      const pendentes = dados.encomendas.filter((e) => e.estado === 'pendente' || e.estado === 'pagamento_enviado');
+      const chaves = new Set(pendentes.map((e) => e.id + e.estado));
+      if (conhecidas && [...chaves].some((k) => !conhecidas.has(k))) { document.title = `(${pendentes.length}) Novo pedido! · ${tituloOriginal}`; apitar(); }
+      conhecidas = chaves;
+
+      const mostrarFechadas = $('mostrar-fechadas').checked;
+      const recente = (e) => e.recusadaPeloCliente && Date.now() - Date.parse(e.atualizadaEm || 0) < 2 * 3600 * 1000;
+      const lista = dados.encomendas.filter((e) => mostrarFechadas || !FECHADOS.includes(e.estado) || recente(e));
+      const ordem = ['pendente', 'pagamento_enviado', 'aguarda_pagamento', 'confirmada', 'em_preparacao', 'pronta', 'levantada', 'recusada', 'cancelada'];
+      lista.sort((a, b) => ordem.indexOf(a.estado) - ordem.indexOf(b.estado) || (a.dataLevantamento + a.horaLevantamento).localeCompare(b.dataLevantamento + b.horaLevantamento));
+
+      const contagem = {};
+      for (const e of dados.encomendas) contagem[e.estado] = (contagem[e.estado] || 0) + 1;
+      $('resumo').replaceChildren(...ordem.filter((k) => contagem[k]).map((k) => el('span', {}, `${NOMES[k]}: ${contagem[k]}`)));
+      const cartoes = await Promise.all(lista.map(cartao));
+      $('lista').replaceChildren(...(cartoes.length ? cartoes : [el('p', { class: 'vazio-lista' }, filtro.value ? 'Sem encomendas para mostrar neste dia.' : 'Sem encomendas para hoje nem para os próximos dias.')]));
+      $('atualizado').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
+    } finally { aDesenhar = false; }
+  }
+
+  async function cartao(e) {
+    const dia = e.dataLevantamento.split('-').reverse().slice(0, 2).join('/');
+    const corpo = [
+      el('header', {},
+        el('span', { class: 'hora' }, e.horaLevantamento, el('small', { class: 'dia' }, ` ${dia}`)),
+        el('span', { class: `etapa ${e.estado}` }, e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado])),
+      e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('div', { class: 'hora-pedida' }, `Pediu as ${e.horaPedida}`) : null,
+      el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `, el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone),
+        el('span', { class: 'nota' }, ` (${e.contacto === 'sms' ? 'SMS' : 'WhatsApp'})`)),
+      e.email ? el('div', { class: 'nota' }, e.email) : null,
+      el('ul', {}, ...e.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`))),
+      e.observacoes ? el('p', { class: 'obs' }, `Obs.: ${e.observacoes}`) : null,
+      el('div', {}, 'Total: ', el('strong', {}, euro.format(e.total)), e.taxaEmbalagem ? ` (inclui embalagem ${euro.format(e.taxaEmbalagem)})` : ''),
+    ];
+
+    if (e.estado === 'pendente') corpo.push(await blocoAceitar(e));
+    if (e.estado === 'pagamento_enviado') {
+      let horas = [];
+      try { horas = await horasDe(e.dataLevantamento); } catch { /* */ }
+      if (!horas.includes(e.horaLevantamento)) horas = [e.horaLevantamento, ...horas];
+      const selHora = el('select', {}, ...horas.map((h) => el('option', { value: h, selected: h === e.horaLevantamento }, h)));
+      corpo.push(el('div', { class: 'bloco' },
+        el('div', {}, 'Comprovativo: ', el('strong', {}, e.comprovativo ? e.comprovativo.nomeFicheiro : '—')),
+        el('label', {}, 'Hora de entrega a confirmar', selHora),
+        el('div', { class: 'botoes' },
+          el('button', { type: 'button', onclick: () => verComprovativo(e) }, 'Ver comprovativo'),
+          el('button', { type: 'button', class: 'principal', onclick: () => acao(e.id, 'confirmar-pagamento', { hora: selHora.value }) }, 'Confirmar pagamento e hora'),
+          el('button', { type: 'button', class: 'perigo', onclick: () => acao(e.id, 'rejeitar-comprovativo') }, 'Pedir novo comprovativo'))));
+    }
+    if (COM_MENSAGEM.includes(e.estado) && e.mensagem) corpo.push(blocoMensagem(e));
+
+    const botoes = [];
+    if (SEGUINTE[e.estado]) botoes.push(el('button', { type: 'button', class: 'principal', onclick: () => acao(e.id, 'estado', { estado: SEGUINTE[e.estado][0] }) }, SEGUINTE[e.estado][1]));
+    if (['aguarda_pagamento', 'pagamento_enviado', 'confirmada', 'em_preparacao', 'pronta'].includes(e.estado)) {
+      const confirmar = aCancelar.has(e.id);
+      botoes.push(el('button', {
+        type: 'button', class: 'perigo',
+        onclick: () => {
+          if (!confirmar) { aCancelar.add(e.id); carregar(); return; }
+          aCancelar.delete(e.id); acao(e.id, 'estado', { estado: 'cancelada' });
+        },
+      }, confirmar ? 'Confirmar cancelamento' : 'Cancelar'));
+    }
+    if (botoes.length) corpo.push(el('div', { class: 'botoes' }, ...botoes));
+    if (e.mensagens && e.mensagens.length) {
+      const ESTADO_SMS = { simulado: 'simulado', a_enviar: 'a enviar', enviado: 'enviado', erro: 'falhou' };
+      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `SMS automáticos (${e.mensagens.length})${e.smsReal ? '' : ' · modo simulado'}`),
+        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${ESTADO_SMS[m.estado] || m.estado}] ${m.texto}`)))));
+    }
+    if (e.historico && e.historico.length) {
+      corpo.push(el('details', { class: 'historico' }, el('summary', {}, 'Histórico'),
+        el('ul', {}, ...e.historico.map((h) => el('li', {}, `${new Date(h.em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}: ${h.texto}`)))));
+    }
+    return el('article', { class: `encomenda ${e.estado}` }, ...corpo);
+  }
+
+  async function blocoAceitar(e) {
+    let horas = [];
+    try { horas = await horasDe(e.dataLevantamento); } catch { /* */ }
+    if (!horas.includes(e.horaPedida)) horas = [e.horaPedida, ...horas];
+    const sel = el('select', {}, ...horas.map((h) => el('option', { value: h, selected: h === e.horaPedida }, h === e.horaPedida ? `${h} (pedida)` : h)));
+    const msg = el('input', { type: 'text', maxlength: '300', placeholder: 'Opcional, ex.: "Às 20:00 estamos cheios"' });
+    const motivo = el('input', { type: 'text', maxlength: '300', placeholder: 'Opcional, ex.: "Esgotámos o salmão"' });
+    return el('div', { class: 'bloco' },
+      el('label', {}, 'Hora de levantamento a confirmar', sel),
+      el('label', {}, 'Nota para o cliente', msg),
+      el('div', { class: 'botoes' },
+        el('button', { type: 'button', class: 'principal', onclick: () => acao(e.id, 'aceitar', { hora: sel.value, mensagem: msg.value }) }, 'Aceitar e confirmar hora')),
+      el('details', {}, el('summary', { class: 'nota' }, 'Recusar pedido'),
+        el('label', {}, 'Motivo', motivo),
+        el('div', { class: 'botoes' }, el('button', { type: 'button', class: 'perigo', onclick: () => acao(e.id, 'recusar', { motivo: motivo.value }) }, 'Recusar'))));
+  }
+
+  function blocoMensagem(e) {
+    const preferido = e.contacto === 'sms' ? 'sms' : 'whatsapp';
+    const copiar = el('button', { type: 'button' }, 'Copiar mensagem');
+    copiar.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Não foi possível copiar'; }
+    });
+    const botaoWa = el('a', { href: e.mensagem.whatsapp, target: '_blank', rel: 'noopener', class: preferido === 'whatsapp' ? 'whatsapp' : '' }, 'Enviar por WhatsApp');
+    const botaoSms = el('a', { href: e.mensagem.sms, class: preferido === 'sms' ? 'whatsapp' : '' }, 'Enviar por SMS');
+    const extra = typeof window.abrirPedidoCliente === 'function'
+      ? el('button', { type: 'button', onclick: () => window.abrirPedidoCliente(e.token) }, 'Ver como o cliente (demo)') : null;
+    return el('div', { class: 'bloco' },
+      el('div', { class: 'nota' }, `Já seguiu por SMS automático. Pode reenviar por WhatsApp${preferido === 'whatsapp' ? ' (o cliente prefere WhatsApp)' : ''}:`),
+      el('div', { class: 'mensagem' }, e.mensagem.texto),
+      el('div', { class: 'botoes' }, botaoWa, botaoSms, copiar, extra));
+  }
+
+  async function acao(id, tipo, corpo = {}) {
+    aviso('');
+    try {
+      await api(`/api/admin/encomendas/${id}/${tipo}`, { method: 'POST', body: JSON.stringify(corpo) });
+    } catch (e) { aviso(e.message); }
+    if (document.activeElement) document.activeElement.blur();
+    carregar();
+  }
+
+  async function verComprovativo(e) {
+    const caixa = $('dlg-conteudo');
+    caixa.replaceChildren(el('p', {}, 'A carregar…'));
+    $('dlg-comprovativo').showModal();
+    try {
+      const c = await api(`/api/admin/encomendas/${e.id}/comprovativo`);
+      const bytes = Uint8Array.from(atob(c.base64), (ch) => ch.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: c.tipo }));
+      caixa.replaceChildren(
+        el('p', {}, `Encomenda ${e.numero} · ${euro.format(e.total)} · ${c.nomeFicheiro}`),
+        c.tipo === 'application/pdf' ? el('iframe', { src: url, title: 'Comprovativo em PDF' }) : el('img', { src: url, alt: 'Comprovativo de pagamento' }),
+        el('a', { href: url, target: '_blank', rel: 'noopener', class: 'nota' }, 'Abrir numa janela nova'));
+    } catch (err) { caixa.replaceChildren(el('p', {}, err.message)); }
+  }
+
+  function apitar() {
+    try {
+      const ctx = new AudioContext();
+      const o = ctx.createOscillator();
+      o.frequency.value = 880;
+      o.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + 0.4);
+    } catch { /* sem som */ }
+  }
+
+  function erroEntrar(msg) { $('erro-entrar').textContent = msg; $('erro-entrar').hidden = !msg; }
+
+  $('entrar').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    palavraPasse = $('palavra-passe').value;
+    try { sessionStorage.setItem(CHAVE, palavraPasse); } catch { /* */ }
+    erroEntrar('');
+    carregar();
+  });
+  $('sair').addEventListener('click', () => { try { sessionStorage.removeItem(CHAVE); } catch { /* */ } palavraPasse = ''; conhecidas = null; mostrarPainel(false); });
+  $('filtro-data').addEventListener('change', carregar);
+  $('ver-proximas').addEventListener('click', () => { $('filtro-data').value = ''; carregar(); });
+  $('mostrar-fechadas').addEventListener('change', carregar);
+  $('dlg-fechar').addEventListener('click', () => $('dlg-comprovativo').close());
+  window.addEventListener('focus', () => { document.title = tituloOriginal; });
+  window.recarregarBackoffice = carregar;
+
+  if (palavraPasse) carregar();
+  setInterval(() => { if (palavraPasse) carregar(); }, 15000);
 }
-
-async function mudar(id, estado) {
-  try { await api(`/api/admin/encomendas/${id}`, { method: 'PATCH', body: JSON.stringify({ estado }) }); }
-  catch (e) { window.alert(e.message); }
-  carregar();
-}
-
-function apitar() {
-  try {
-    const ctx = new AudioContext();
-    const o = ctx.createOscillator();
-    o.frequency.value = 880;
-    o.connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.4);
-  } catch { /* sem som */ }
-}
-
-function erroEntrar(msg) {
-  const caixa = document.getElementById('erro-entrar');
-  caixa.textContent = msg;
-  caixa.hidden = !msg;
-}
-
-document.getElementById('entrar').addEventListener('submit', (ev) => {
-  ev.preventDefault();
-  palavraPasse = document.getElementById('palavra-passe').value;
-  sessionStorage.setItem(CHAVE, palavraPasse);
-  erroEntrar('');
-  carregar();
-});
-document.getElementById('sair').addEventListener('click', () => { sessionStorage.removeItem(CHAVE); palavraPasse = ''; conhecidas = null; mostrarPainel(false); });
-document.getElementById('filtro-data').addEventListener('change', carregar);
-document.getElementById('ver-proximas').addEventListener('click', () => { document.getElementById('filtro-data').value = ''; carregar(); });
-document.getElementById('mostrar-fechadas').addEventListener('change', carregar);
-window.addEventListener('focus', () => { document.title = tituloOriginal; });
-
-if (palavraPasse) carregar();
-setInterval(() => { if (palavraPasse) carregar(); }, 20000);

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Prime Sushi · O seu pedido</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pedido.css">
+</head>
+<body>
+  <div id="vista-pedido-conteudo">
+  <header class="topo">
+    <div class="contentor topo-conteudo">
+      <div>
+        <h1>Prime Sushi</h1>
+        <p class="subtitulo">O seu pedido take away</p>
+      </div>
+      <a href="index.html" class="botao-carrinho" id="voltar-menu">Menu</a>
+    </div>
+  </header>
+  <main class="contentor pagina-pedido">
+    <p id="ped-carregar" class="a-carregar">A carregar o pedido…</p>
+    <div id="ped-erro" class="erros" hidden></div>
+    <section id="ped" hidden>
+      <h2>Pedido n.º <span id="ped-numero"></span></h2>
+      <ol class="passos" id="ped-passos"></ol>
+      <div class="cartao-estado" id="ped-estado"></div>
+
+      <section id="ped-pagar" class="caixa" hidden>
+        <h3>Confirmar com pagamento</h3>
+        <p>Para garantir a encomenda, pague <strong id="ped-valor"></strong> por um destes meios e envie o comprovativo.</p>
+        <ul class="meios">
+          <li><strong>MB WAY</strong> para <span id="ped-mbway"></span></li>
+          <li><strong>Transferência</strong> para o IBAN <span id="ped-iban"></span> (<span id="ped-titular"></span>)</li>
+        </ul>
+        <p class="nota">Indique o número do pedido na descrição do pagamento. <span id="ped-prazo"></span></p>
+        <form id="ped-form">
+          <label>Comprovativo de pagamento (imagem ou PDF, até 5 MB)
+            <input type="file" id="ped-ficheiro" accept="image/*,application/pdf" required>
+          </label>
+          <div class="erros" id="ped-form-erro" hidden></div>
+          <button class="botao-principal" type="submit" id="ped-enviar">Enviar comprovativo</button>
+        </form>
+        <button type="button" class="ligacao-cancelar" id="ped-cancelar">Não me serve, recusar e cancelar o pedido</button>
+      </section>
+
+      <section class="caixa">
+        <h3>Resumo</h3>
+        <ul id="ped-itens" class="itens"></ul>
+        <p class="total">Total <strong id="ped-total"></strong></p>
+      </section>
+      <p class="nota">Dúvidas? Contacte o restaurante: <span data-info="telefone"></span>.</p>
+    </section>
+  </main>
+  </div>
+  <script src="pedido.js"></script>
+</body>
+</html>

@@ -1,98 +1,58 @@
-// Versão de demonstração: simula a API do servidor no browser, com as encomendas guardadas em localStorage.
+// Versão de demonstração: simula a API do servidor no browser.
+// Usa as mesmas regras do servidor (lib/encomendas.js) e guarda as encomendas em localStorage.
 (() => {
-  const R = window.__RESTAURANTE__;
-  const M = window.__MENU__;
   const SENHA = 'demo';
-  const CHAVE = 'primesushi-demo-encomendas';
-  const pratos = new Map();
-  for (const c of M.categorias) for (const p of c.pratos) pratos.set(p.id, p);
-
-  const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { return []; } };
-  const gravar = (l) => { try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch { /* sem armazenamento */ } };
-
-  function agora() {
-    const v = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: R.fusoHorario, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
-    return { data: `${v.year}-${v.month}-${v.day}`, minutos: +v.hour * 60 + +v.minute };
-  }
-  const somar = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-  const min = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
-  const hora = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-  const ATIVOS = ['nova', 'em_preparacao', 'pronta'];
-
-  function horas(data, encs) {
-    const a = agora();
-    if (data < a.data || data > somar(a.data, R.diasAntecedenciaMaxima) || (R.diasFechados || []).includes(data)) return [];
-    const per = R.horario[String(new Date(data + 'T12:00:00Z').getUTCDay())] || [];
-    const limite = data === a.data ? a.minutos + R.minutosPreparacaoMinima : -1;
-    const oc = {};
-    for (const e of encs) if (e.dataLevantamento === data && ATIVOS.includes(e.estado)) oc[e.horaLevantamento] = (oc[e.horaLevantamento] || 0) + 1;
-    const out = [];
-    for (const [i, f] of per) for (let m = min(i); m <= min(f); m += R.intervaloMinutos) {
-      if (m >= limite && (oc[hora(m)] || 0) < R.encomendasPorIntervalo) out.push(hora(m));
-    }
-    return out;
-  }
+  const CHAVE = 'primesushi-demo-v2';
+  let memoria = [];
+  const armazem = {
+    ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { return JSON.parse(JSON.stringify(memoria)); } },
+    gravar(l) {
+      try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch (e) { if (e && e.name === 'QuotaExceededError') throw e; }
+      memoria = l;
+    },
+  };
+  const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
+  const link = (e) => window.linkPedido(e.token, true);
+  const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e), smsReal: false });
 
   const resp = (status, corpo) => new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
 
-  function criar(b) {
-    const erros = [];
-    const itens = [];
-    for (const it of b.itens || []) {
-      const p = pratos.get(it.id);
-      if (!p) continue;
-      if (p.opcoes && !p.opcoes.valores.includes(it.opcao)) { erros.push(`Escolha ${p.opcoes.nome.toLowerCase()} para "${p.nome}".`); continue; }
-      itens.push({ id: p.id, nome: p.nome, ...(p.opcoes ? { opcao: it.opcao } : {}), precoUnitario: p.preco, quantidade: it.quantidade });
+  function rota(metodo, p, q, b, senha) {
+    let m;
+    if (p === '/api/info') { const { _nota, ...r } = window.__RESTAURANTE__; return [200, r]; }
+    if (p === '/api/menu') return [200, window.__MENU__];
+    if (p === '/api/horarios') return [200, { dias: enc.diasDisponiveis() }];
+    if (p === '/api/encomendas' && metodo === 'POST') { const e = enc.novaEncomenda(b); return [201, Object.assign(enc.pedidoDoCliente(e.token), { token: e.token })]; }
+    if ((m = p.match(/^\/api\/pedido\/([^/]+)$/))) return [200, enc.pedidoDoCliente(m[1])];
+    if ((m = p.match(/^\/api\/pedido\/([^/]+)\/comprovativo$/))) return [200, enc.enviarComprovativo(m[1], b)];
+    if ((m = p.match(/^\/api\/pedido\/([^/]+)\/cancelar$/))) return [200, enc.cancelarPeloCliente(m[1])];
+    if (p.startsWith('/api/admin/')) {
+      if (senha !== SENHA) return [401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' }];
+      if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
+      if (p === '/api/admin/horas') return [200, { horas: enc.horasDoDia(q.get('data') || '') }];
+      if ((m = p.match(/^\/api\/admin\/encomendas\/([^/]+)\/comprovativo$/))) {
+        const c = enc.comprovativo(m[1]);
+        return [200, { nomeFicheiro: c.nomeFicheiro, tipo: c.tipo, base64: c.base64 }];
+      }
+      if ((m = p.match(/^\/api\/admin\/encomendas\/([^/]+)\/([a-z-]+)$/))) {
+        const fn = { aceitar: () => enc.aceitar(m[1], b), recusar: () => enc.recusar(m[1], b), 'confirmar-pagamento': () => enc.confirmarPagamento(m[1], b), 'rejeitar-comprovativo': () => enc.pedirNovoComprovativo(m[1]), estado: () => enc.mudarEstado(m[1], b.estado) }[m[2]];
+        if (fn) return [200, comMensagem(fn())];
+      }
     }
-    if (!itens.length) erros.push('O carrinho está vazio.');
-    if (!b.nome || b.nome.trim().length < 2) erros.push('Indique o seu nome.');
-    if (!/^\+?[0-9 ]{9,20}$/.test((b.telefone || '').trim())) erros.push('Indique um número de telefone válido.');
-    if (erros.length) return resp(400, { erros });
-    const encs = ler();
-    if (!horas(b.dataLevantamento, encs).includes(b.horaLevantamento)) return resp(409, { erros: ['Essa hora de levantamento já não está disponível. Escolha outra, por favor.'] });
-    const taxa = Number(R.taxaEmbalagemPorEncomenda) || 0;
-    const total = Math.round((itens.reduce((s, i) => s + i.precoUnitario * i.quantidade, 0) + taxa) * 100) / 100;
-    const hoje = agora().data.replace(/-/g, '').slice(2);
-    const nova = {
-      id: String(Date.now()) + Math.random().toString(36).slice(2, 7),
-      numero: `${hoje}-${String(encs.filter((e) => e.numero.startsWith(hoje)).length + 1).padStart(3, '0')}`,
-      criadaEm: new Date().toISOString(), estado: 'nova', taxaEmbalagem: taxa, total, itens,
-      nome: b.nome.trim(), telefone: b.telefone.trim(), email: (b.email || '').trim(), observacoes: (b.observacoes || '').trim(),
-      dataLevantamento: b.dataLevantamento, horaLevantamento: b.horaLevantamento,
-    };
-    encs.push(nova);
-    gravar(encs);
-    return resp(201, nova);
+    return [404, { erro: 'Não encontrado' }];
   }
 
   window.fetch = async (url, op = {}) => {
     const u = new URL(url, 'https://demo.local');
-    const metodo = (op.method || 'GET').toUpperCase();
-    const corpo = op.body ? JSON.parse(op.body) : {};
-    const p = u.pathname;
-    if (p === '/api/info') return resp(200, R);
-    if (p === '/api/menu') return resp(200, M);
-    if (p === '/api/horarios') {
-      const encs = ler(); const a = agora(); const dias = [];
-      for (let i = 0; i <= R.diasAntecedenciaMaxima; i++) { const d = somar(a.data, i); const h = horas(d, encs); if (h.length) dias.push({ data: d, horas: h }); }
-      return resp(200, { dias });
+    try {
+      const [status, corpo] = rota((op.method || 'GET').toUpperCase(), u.pathname, u.searchParams, op.body ? JSON.parse(op.body) : {}, (op.headers || {})['x-admin-password']);
+      return resp(status, corpo);
+    } catch (e) {
+      if (e instanceof window.Encomendas.ErroPedido) return resp(e.status, { erros: e.erros, erro: e.erros.join(' ') });
+      if (e && e.name === 'QuotaExceededError') return resp(400, { erros: ['Na demonstração, o comprovativo tem de ser mais pequeno.'] });
+      console.error(e);
+      return resp(500, { erros: ['Ocorreu um erro na demonstração.'] });
     }
-    if (p === '/api/encomendas' && metodo === 'POST') return criar(corpo);
-    if (p.startsWith('/api/admin/')) {
-      if ((op.headers || {})['x-admin-password'] !== SENHA) return resp(401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' });
-      const hoje = agora().data;
-      if (metodo === 'GET') {
-        const data = u.searchParams.get('data');
-        const l = ler().filter((e) => (data ? e.dataLevantamento === data : e.dataLevantamento >= hoje))
-          .sort((a, b) => (a.dataLevantamento + a.horaLevantamento).localeCompare(b.dataLevantamento + b.horaLevantamento));
-        return resp(200, { encomendas: l, hoje });
-      }
-      const id = p.split('/').pop();
-      const l = ler(); const e = l.find((x) => x.id === id);
-      if (!e) return resp(404, { erro: 'Encomenda não encontrada.' });
-      e.estado = corpo.estado; gravar(l);
-      return resp(200, e);
-    }
-    return resp(404, { erro: 'Não encontrado' });
   };
 })();

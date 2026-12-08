@@ -1,0 +1,21 @@
+.pagina-pedido { max-width: 640px; padding-top: 20px; padding-bottom: 40px; }
+.pagina-pedido h2 { margin-top: 0; }
+.caixa { background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 16px; margin: 14px 0; }
+.caixa h3 { margin-top: 0; }
+.passos { list-style: none; padding: 0; margin: 10px 0 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; counter-reset: passo; }
+.passos li { font-size: .8rem; text-align: center; color: var(--suave); padding-top: 34px; position: relative; }
+.passos li::before { counter-increment: passo; content: counter(passo); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: #e7e0cc; color: var(--texto); font-weight: 700; }
+.passos li.feito::before { content: "✓"; background: var(--verde); color: #fff; }
+.passos li.atual { color: var(--texto); font-weight: 700; }
+.passos li.atual::before { background: var(--dourado); }
+.cartao-estado { background: var(--escuro); color: #fff; border-radius: 10px; padding: 16px; }
+.cartao-estado h3 { margin: 0 0 6px; color: var(--dourado); }
+.cartao-estado p { margin: 4px 0; }
+.cartao-estado .hora-grande { font-size: 2rem; font-weight: 800; }
+.cartao-estado .riscado { text-decoration: line-through; opacity: .7; margin-right: 8px; }
+.cartao-estado.mau { background: #5c1d18; }
+.cartao-estado.bom { background: #284a1c; }
+.meios { padding-left: 18px; }
+.meios li { margin: 4px 0; }
+.itens { padding-left: 18px; }
+.ligacao-cancelar { background: none; border: 0; color: var(--vermelho); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; margin-top: 12px; padding: 0; }
