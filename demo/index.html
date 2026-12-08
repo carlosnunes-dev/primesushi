@@ -1150,6 +1150,15 @@ async function carregarMenu() {
           el('option', { value: '' }, `${p.opcoes.nome}…`),
           ...p.opcoes.valores.map((v) => el('option', { value: v }, v)));
       }
+      if (seletor) {
+        seletor.addEventListener('change', () => {
+          if (seletor.value) seletor.classList.remove('falta');
+          if (seletor.dataset.adicionarAoEscolher && seletor.value) {
+            delete seletor.dataset.adicionarAoEscolher;
+            alterar(p.id + SEP + seletor.value, 1);
+          }
+        });
+      }
       const foto = p.imagem ? el('img', { class: 'foto', src: p.imagem, alt: p.nome, loading: 'lazy', width: '600', height: '600' }) : null;
       // Sem fotografia disponível (ficheiro em falta): mostra o prato sem imagem
       if (foto) foto.addEventListener('error', () => { foto.closest('.prato')?.classList.remove('com-foto'); foto.remove(); }, { once: true });
@@ -1168,7 +1177,14 @@ async function carregarMenu() {
           el('button', {
             type: 'button', class: 'adicionar', 'aria-label': `Adicionar ${p.nome}`,
             onclick: () => {
-              if (seletor && !seletor.value) { seletor.focus(); seletor.classList.add('falta'); return; }
+              if (seletor && !seletor.value) {
+                // Sem opção escolhida: abre a lista e adiciona assim que o cliente escolher
+                seletor.dataset.adicionarAoEscolher = '1';
+                seletor.classList.add('falta');
+                seletor.focus();
+                try { seletor.showPicker(); } catch { /* navegador sem showPicker: fica só o foco */ }
+                return;
+              }
               if (seletor) seletor.classList.remove('falta');
               alterar(seletor ? p.id + SEP + seletor.value : p.id, 1);
             },
