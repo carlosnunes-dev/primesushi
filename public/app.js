@@ -243,3 +243,4 @@ carregarInfo().then(desenharCarrinho);
 carregarMenu();
 carregarHorarios();
 setInterval(carregarHorarios, 60000);
+window.recarregarHorarios = carregarHorarios;

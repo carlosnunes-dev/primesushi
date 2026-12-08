@@ -11,8 +11,14 @@
       memoria = l;
     },
   };
+  const CHAVE_BLOQ = 'primesushi-demo-bloqueios';
+  let memBloq = {};
+  const bloqueios = {
+    ler() { try { return JSON.parse(localStorage.getItem(CHAVE_BLOQ)) || {}; } catch { return memBloq; } },
+    gravar(b) { memBloq = b; try { localStorage.setItem(CHAVE_BLOQ, JSON.stringify(b)); } catch { /* */ } },
+  };
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
+  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
   const link = (e) => window.linkPedido(e.token, true);
   const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e), smsReal: false });
 
@@ -30,6 +36,8 @@
     if (p.startsWith('/api/admin/')) {
       if (senha !== SENHA) return [401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' }];
       if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
+      if (p === '/api/admin/grelha') return [200, enc.grelhaDia(q.get('data') || '')];
+      if (p === '/api/admin/bloqueios') return [200, enc.definirBloqueio(b)];
       if (p === '/api/admin/horas') return [200, { horas: enc.horasDoDia(q.get('data') || '') }];
       if ((m = p.match(/^\/api\/admin\/encomendas\/([^/]+)\/comprovativo$/))) {
         const c = enc.comprovativo(m[1]);

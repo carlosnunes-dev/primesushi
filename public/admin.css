@@ -46,3 +46,22 @@
 .etapa.pagamento_enviado { background: #dbe8f6; color: #1f4f80; }
 .etapa.aguarda_pagamento { background: #fbe9c6; color: #7a4f00; }
 .etapa.confirmada, .etapa.em_preparacao, .etapa.pronta { background: #e5eedc; color: var(--verde); }
+
+.separadores { display: flex; gap: 6px; margin-top: 18px; border-bottom: 2px solid #e5dcc4; }
+.separador { padding: 10px 18px; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; color: var(--suave); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.separador.ativo { color: var(--texto); border-bottom-color: var(--dourado); }
+.grelha-horas { display: grid; gap: 14px; padding-bottom: 40px; }
+.periodo h3 { margin: 0 0 8px; font-size: 1rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.periodo h3 button { font-size: .8rem; font-weight: 400; padding: 4px 8px; }
+.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.bloco-hora { min-height: 56px; border-radius: 8px; border: 1px solid #cfe1c4; background: #f1f8ec; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
+.bloco-hora strong { font-size: 1.05rem; }
+.bloco-hora small { font-size: .72rem; color: var(--suave); }
+.bloco-hora.bloqueada { background: repeating-linear-gradient(135deg, #f6dcd9, #f6dcd9 6px, #fbeceb 6px, #fbeceb 12px); border-color: #e6b1ab; color: #7a1f17; }
+.bloco-hora.cheia { background: #fbe9c6; border-color: #e8c983; }
+.bloco-hora.passada { opacity: .45; cursor: default; }
+.bloco-hora:focus-visible { outline: 3px solid var(--dourado); }
+.legenda { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; font-size: .85rem; margin-bottom: 12px; }
+.amostra { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #cfe1c4; background: #f1f8ec; margin-right: -8px; }
+.amostra.bloqueada { background: repeating-linear-gradient(135deg, #f6dcd9, #f6dcd9 3px, #fbeceb 3px, #fbeceb 6px); border-color: #e6b1ab; }
+.amostra.cheia { background: #fbe9c6; border-color: #e8c983; }

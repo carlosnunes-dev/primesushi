@@ -166,6 +166,25 @@ dialog h2 { color: var(--verde); margin-top: 0; }
 .etapa.aguarda_pagamento { background: #fbe9c6; color: #7a4f00; }
 .etapa.confirmada, .etapa.em_preparacao, .etapa.pronta { background: #e5eedc; color: var(--verde); }
 
+.separadores { display: flex; gap: 6px; margin-top: 18px; border-bottom: 2px solid #e5dcc4; }
+.separador { padding: 10px 18px; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; color: var(--suave); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.separador.ativo { color: var(--texto); border-bottom-color: var(--dourado); }
+.grelha-horas { display: grid; gap: 14px; padding-bottom: 40px; }
+.periodo h3 { margin: 0 0 8px; font-size: 1rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.periodo h3 button { font-size: .8rem; font-weight: 400; padding: 4px 8px; }
+.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.bloco-hora { min-height: 56px; border-radius: 8px; border: 1px solid #cfe1c4; background: #f1f8ec; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
+.bloco-hora strong { font-size: 1.05rem; }
+.bloco-hora small { font-size: .72rem; color: var(--suave); }
+.bloco-hora.bloqueada { background: repeating-linear-gradient(135deg, #f6dcd9, #f6dcd9 6px, #fbeceb 6px, #fbeceb 12px); border-color: #e6b1ab; color: #7a1f17; }
+.bloco-hora.cheia { background: #fbe9c6; border-color: #e8c983; }
+.bloco-hora.passada { opacity: .45; cursor: default; }
+.bloco-hora:focus-visible { outline: 3px solid var(--dourado); }
+.legenda { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; font-size: .85rem; margin-bottom: 12px; }
+.amostra { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #cfe1c4; background: #f1f8ec; margin-right: -8px; }
+.amostra.bloqueada { background: repeating-linear-gradient(135deg, #f6dcd9, #f6dcd9 3px, #fbeceb 3px, #fbeceb 6px); border-color: #e6b1ab; }
+.amostra.cheia { background: #fbe9c6; border-color: #e8c983; }
+
 .pagina-pedido { max-width: 640px; padding-top: 20px; padding-bottom: 40px; }
 .pagina-pedido h2 { margin-top: 0; }
 .caixa { background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 16px; margin: 14px 0; }
@@ -357,6 +376,11 @@ dialog h2 { color: var(--verde); margin-top: 0; }
     </form>
 
     <section id="painel" hidden>
+      <nav class="separadores" aria-label="Secções do backoffice">
+        <button type="button" class="separador ativo" data-sep="pedidos" aria-pressed="true">Pedidos</button>
+        <button type="button" class="separador" data-sep="horarios" aria-pressed="false">Horários</button>
+      </nav>
+      <div id="sep-pedidos">
       <div class="barra">
         <label>Dia de levantamento
           <input type="date" id="filtro-data">
@@ -368,6 +392,22 @@ dialog h2 { color: var(--verde); margin-top: 0; }
       <div id="resumo" class="resumo"></div>
       <div id="aviso" class="erros" hidden></div>
       <div id="lista" class="lista-encomendas"></div>
+      </div>
+      <div id="sep-horarios" hidden>
+        <p class="nota">Toque numa hora para a bloquear ou desbloquear. As horas bloqueadas deixam de aparecer aos clientes. Cada bloco tem 15 minutos.</p>
+        <div class="barra">
+          <label>Dia
+            <input type="date" id="grelha-data">
+          </label>
+          <button type="button" class="botao-secundario" id="grelha-anterior" aria-label="Dia anterior">‹</button>
+          <button type="button" class="botao-secundario" id="grelha-seguinte" aria-label="Dia seguinte">›</button>
+          <button type="button" class="botao-secundario" id="grelha-bloquear-tudo">Bloquear o dia todo</button>
+          <button type="button" class="botao-secundario" id="grelha-desbloquear-tudo">Desbloquear o dia todo</button>
+        </div>
+        <div class="legenda"><span class="amostra livre"></span> Disponível <span class="amostra bloqueada"></span> Bloqueada <span class="amostra cheia"></span> Lotada</div>
+        <div id="grelha" class="grelha-horas"></div>
+        <div id="grelha-erro" class="erros" hidden></div>
+      </div>
     </section>
   </main>
   <dialog id="dlg-comprovativo" aria-labelledby="dlg-titulo">
@@ -428,7 +468,9 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
     }
   }
 
-  function criar({ restaurante, menu, armazem, agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token, enviarSms = null }) {
+  function memoriaBloqueios() { let b = {}; return { ler: () => b, gravar: (x) => { b = x; } }; }
+
+  function criar({ restaurante, menu, armazem, bloqueios = memoriaBloqueios(), agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token, enviarSms = null }) {
     const pratos = new Map();
     for (const c of menu.categorias) for (const p of c.pratos) pratos.set(p.id, p);
 
@@ -462,7 +504,44 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       const minimo = data === a.data ? a.minutos + restaurante.minutosPreparacaoMinima : -1;
       const ocup = {};
       for (const e of lista) if (e.dataLevantamento === data && OCUPAM.includes(e.estado)) ocup[e.horaLevantamento] = (ocup[e.horaLevantamento] || 0) + 1;
-      return horasDoDia(data).filter((h) => paraMin(h) >= minimo && (ocup[h] || 0) < restaurante.encomendasPorIntervalo);
+      const bloqueadas = new Set(bloqueios.ler()[data] || []);
+      return horasDoDia(data).filter((h) => paraMin(h) >= minimo && !bloqueadas.has(h) && (ocup[h] || 0) < restaurante.encomendasPorIntervalo);
+    }
+
+    // ---------- Bloqueio de horários (backoffice) ----------
+    function grelhaDia(data) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new ErroPedido(400, 'Data inválida.');
+      const a = agoraLocal();
+      const bloqueadas = new Set(bloqueios.ler()[data] || []);
+      const ocup = {};
+      for (const e of armazem.ler()) if (e.dataLevantamento === data && OCUPAM.includes(e.estado)) ocup[e.horaLevantamento] = (ocup[e.horaLevantamento] || 0) + 1;
+      return {
+        data,
+        lotacao: restaurante.encomendasPorIntervalo,
+        horas: horasDoDia(data).map((hora) => ({
+          hora,
+          bloqueada: bloqueadas.has(hora),
+          pedidos: ocup[hora] || 0,
+          passada: data < a.data || (data === a.data && paraMin(hora) < a.minutos),
+        })),
+      };
+    }
+
+    function definirBloqueio({ data, horas, bloquear }) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data))) throw new ErroPedido(400, 'Data inválida.');
+      const validas = new Set(horasDoDia(data));
+      const todos = Object.assign({}, bloqueios.ler());
+      const atual = new Set(todos[data] || []);
+      for (const h of Array.isArray(horas) ? horas : []) {
+        if (!validas.has(h)) continue;
+        if (bloquear) atual.add(h); else atual.delete(h);
+      }
+      if (atual.size) todos[data] = [...atual].sort(); else delete todos[data];
+      // Esquece bloqueios de dias que já passaram
+      const hoje = agoraLocal().data;
+      for (const d of Object.keys(todos)) if (d < hoje) delete todos[d];
+      bloqueios.gravar(todos);
+      return grelhaDia(data);
     }
 
     function diasDisponiveis() {
@@ -731,7 +810,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
     return {
       ESTADOS, ErroPedido, diasDisponiveis, novaEncomenda, pedidoDoCliente, enviarComprovativo, cancelarPeloCliente,
       listar, comprovativo, aceitar, recusar, confirmarPagamento, pedirNovoComprovativo, mudarEstado,
-      mensagemCliente, horasDoDia, agoraLocal,
+      mensagemCliente, horasDoDia, agoraLocal, grelhaDia, definirBloqueio,
     };
   }
 
@@ -751,8 +830,14 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       memoria = l;
     },
   };
+  const CHAVE_BLOQ = 'primesushi-demo-bloqueios';
+  let memBloq = {};
+  const bloqueios = {
+    ler() { try { return JSON.parse(localStorage.getItem(CHAVE_BLOQ)) || {}; } catch { return memBloq; } },
+    gravar(b) { memBloq = b; try { localStorage.setItem(CHAVE_BLOQ, JSON.stringify(b)); } catch { /* */ } },
+  };
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
+  const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
   const link = (e) => window.linkPedido(e.token, true);
   const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e), smsReal: false });
 
@@ -770,6 +855,8 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
     if (p.startsWith('/api/admin/')) {
       if (senha !== SENHA) return [401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' }];
       if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
+      if (p === '/api/admin/grelha') return [200, enc.grelhaDia(q.get('data') || '')];
+      if (p === '/api/admin/bloqueios') return [200, enc.definirBloqueio(b)];
       if (p === '/api/admin/horas') return [200, { horas: enc.horasDoDia(q.get('data') || '') }];
       if ((m = p.match(/^\/api\/admin\/encomendas\/([^/]+)\/comprovativo$/))) {
         const c = enc.comprovativo(m[1]);
@@ -1043,6 +1130,7 @@ carregarInfo().then(desenharCarrinho);
 carregarMenu();
 carregarHorarios();
 setInterval(carregarHorarios, 60000);
+window.recarregarHorarios = carregarHorarios;
 
 }
 'use strict';
@@ -1278,7 +1366,74 @@ setInterval(carregarHorarios, 60000);
   $('mostrar-fechadas').addEventListener('change', carregar);
   $('dlg-fechar').addEventListener('click', () => $('dlg-comprovativo').close());
   window.addEventListener('focus', () => { document.title = tituloOriginal; });
-  window.recarregarBackoffice = carregar;
+  window.recarregarBackoffice = () => { carregar(); if (!$('sep-horarios').hidden) carregarGrelha(); };
+
+  // ---------- Horários: bloquear blocos de 15 minutos ----------
+  let grelhaAtual = null;
+  const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const somarDia = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+  async function carregarGrelha() {
+    if (!$('grelha-data').value) $('grelha-data').value = hojeLocal();
+    $('grelha-erro').hidden = true;
+    try { desenharGrelha(await api(`/api/admin/grelha?data=${$('grelha-data').value}`)); }
+    catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
+  }
+
+  async function bloquear(horas, sim) {
+    try {
+      desenharGrelha(await api('/api/admin/bloqueios', { method: 'POST', body: JSON.stringify({ data: $('grelha-data').value, horas, bloquear: sim }) }));
+    } catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
+  }
+
+  function desenharGrelha(g) {
+    grelhaAtual = g;
+    if (!g.horas.length) { $('grelha').replaceChildren(el('p', { class: 'vazio-lista' }, 'O restaurante está fechado neste dia (sem take away).')); return; }
+    // Separa em períodos (almoço, jantar) quando há um intervalo entre horas
+    const periodos = [];
+    let anterior = null;
+    for (const h of g.horas) {
+      const [hh, mm] = h.hora.split(':').map(Number);
+      const m = hh * 60 + mm;
+      if (anterior === null || m - anterior > 15) periodos.push([]);
+      periodos[periodos.length - 1].push(h);
+      anterior = m;
+    }
+    $('grelha').replaceChildren(...periodos.map((p) => {
+      const futuras = p.filter((h) => !h.passada).map((h) => h.hora);
+      return el('section', { class: 'periodo' },
+        el('h3', {}, `${p[0].hora} – ${p[p.length - 1].hora}`,
+          futuras.length ? el('button', { type: 'button', class: 'botao-secundario', onclick: () => bloquear(futuras, true) }, 'Bloquear período') : null,
+          futuras.length ? el('button', { type: 'button', class: 'botao-secundario', onclick: () => bloquear(futuras, false) }, 'Desbloquear período') : null),
+        el('div', { class: 'horas' }, ...p.map((h) => {
+          const cheia = !h.bloqueada && h.pedidos >= g.lotacao;
+          const classe = ['bloco-hora', h.bloqueada ? 'bloqueada' : '', cheia ? 'cheia' : '', h.passada ? 'passada' : ''].join(' ').trim();
+          const info = h.bloqueada ? 'Bloqueada' : cheia ? 'Lotada' : `${h.pedidos}/${g.lotacao} pedidos`;
+          return el('button', {
+            type: 'button', class: classe, disabled: h.passada, 'aria-pressed': String(h.bloqueada),
+            'aria-label': `${h.hora}, ${info}. ${h.bloqueada ? 'Desbloquear' : 'Bloquear'}`,
+            onclick: () => bloquear([h.hora], !h.bloqueada),
+          }, el('strong', {}, h.hora), el('small', {}, info));
+        })));
+    }));
+  }
+
+  function mostrarSeparador(nome) {
+    for (const b of document.querySelectorAll('.separador')) {
+      const ativo = b.dataset.sep === nome;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-pressed', String(ativo));
+    }
+    $('sep-pedidos').hidden = nome !== 'pedidos';
+    $('sep-horarios').hidden = nome !== 'horarios';
+    if (nome === 'horarios') carregarGrelha(); else carregar();
+  }
+  for (const b of document.querySelectorAll('.separador')) b.addEventListener('click', () => mostrarSeparador(b.dataset.sep));
+  $('grelha-data').addEventListener('change', carregarGrelha);
+  $('grelha-anterior').addEventListener('click', () => { $('grelha-data').value = somarDia($('grelha-data').value || hojeLocal(), -1); carregarGrelha(); });
+  $('grelha-seguinte').addEventListener('click', () => { $('grelha-data').value = somarDia($('grelha-data').value || hojeLocal(), 1); carregarGrelha(); });
+  $('grelha-bloquear-tudo').addEventListener('click', () => grelhaAtual && bloquear(grelhaAtual.horas.filter((h) => !h.passada).map((h) => h.hora), true));
+  $('grelha-desbloquear-tudo').addEventListener('click', () => grelhaAtual && bloquear(grelhaAtual.horas.filter((h) => !h.passada).map((h) => h.hora), false));
 
   if (palavraPasse) carregar();
   setInterval(() => { if (palavraPasse) carregar(); }, 15000);
@@ -1446,6 +1601,7 @@ setInterval(carregarHorarios, 60000);
     anterior = v;
     for (const n of ['site', 'pedido', 'restaurante']) document.getElementById('vista-' + n).hidden = n !== v;
     if (v === 'restaurante' && window.recarregarBackoffice) window.recarregarBackoffice();
+    if (v === 'site' && window.recarregarHorarios) window.recarregarHorarios();
     window.scrollTo(0, 0);
   };
   window.addEventListener('hashchange', mostrar);

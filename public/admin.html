@@ -30,6 +30,11 @@
     </form>
 
     <section id="painel" hidden>
+      <nav class="separadores" aria-label="Secções do backoffice">
+        <button type="button" class="separador ativo" data-sep="pedidos" aria-pressed="true">Pedidos</button>
+        <button type="button" class="separador" data-sep="horarios" aria-pressed="false">Horários</button>
+      </nav>
+      <div id="sep-pedidos">
       <div class="barra">
         <label>Dia de levantamento
           <input type="date" id="filtro-data">
@@ -41,6 +46,22 @@
       <div id="resumo" class="resumo"></div>
       <div id="aviso" class="erros" hidden></div>
       <div id="lista" class="lista-encomendas"></div>
+      </div>
+      <div id="sep-horarios" hidden>
+        <p class="nota">Toque numa hora para a bloquear ou desbloquear. As horas bloqueadas deixam de aparecer aos clientes. Cada bloco tem 15 minutos.</p>
+        <div class="barra">
+          <label>Dia
+            <input type="date" id="grelha-data">
+          </label>
+          <button type="button" class="botao-secundario" id="grelha-anterior" aria-label="Dia anterior">‹</button>
+          <button type="button" class="botao-secundario" id="grelha-seguinte" aria-label="Dia seguinte">›</button>
+          <button type="button" class="botao-secundario" id="grelha-bloquear-tudo">Bloquear o dia todo</button>
+          <button type="button" class="botao-secundario" id="grelha-desbloquear-tudo">Desbloquear o dia todo</button>
+        </div>
+        <div class="legenda"><span class="amostra livre"></span> Disponível <span class="amostra bloqueada"></span> Bloqueada <span class="amostra cheia"></span> Lotada</div>
+        <div id="grelha" class="grelha-horas"></div>
+        <div id="grelha-erro" class="erros" hidden></div>
+      </div>
     </section>
   </main>
   <dialog id="dlg-comprovativo" aria-labelledby="dlg-titulo">

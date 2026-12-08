@@ -65,6 +65,7 @@ ${ler('public/pedido.js')}
     anterior = v;
     for (const n of ['site', 'pedido', 'restaurante']) document.getElementById('vista-' + n).hidden = n !== v;
     if (v === 'restaurante' && window.recarregarBackoffice) window.recarregarBackoffice();
+    if (v === 'site' && window.recarregarHorarios) window.recarregarHorarios();
     window.scrollTo(0, 0);
   };
   window.addEventListener('hashchange', mostrar);

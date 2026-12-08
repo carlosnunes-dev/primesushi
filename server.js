@@ -53,9 +53,15 @@ if (process.env.SMS_PROVIDER === 'twilio') {
   };
 }
 
+const FICHEIRO_BLOQUEIOS = path.join(path.dirname(DATA_FILE), 'bloqueios.json');
+const bloqueios = {
+  ler() { try { return JSON.parse(fs.readFileSync(FICHEIRO_BLOQUEIOS, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; } },
+  gravar(b) { fs.mkdirSync(path.dirname(FICHEIRO_BLOQUEIOS), { recursive: true }); fs.writeFileSync(FICHEIRO_BLOQUEIOS, JSON.stringify(b, null, 2)); },
+};
+
 const BASE_URL = PUBLIC_URL || `http://localhost:${PORT}`;
 const linkDoPedido = (e) => `${BASE_URL}/pedido.html?t=${e.token}`;
-const enc = Encomendas.criar({ restaurante, menu, armazem, novoId: () => crypto.randomUUID(), linkPedido: linkDoPedido, enviarSms });
+const enc = Encomendas.criar({ restaurante, menu, armazem, bloqueios, novoId: () => crypto.randomUUID(), linkPedido: linkDoPedido, enviarSms });
 
 // Corre a função e responde com JSON; converte erros de regra em respostas 4xx
 const responder = (fn) => (req, res) => {
@@ -112,6 +118,8 @@ app.get('/api/admin/encomendas', exigirAdmin, responder((req) => {
   return r;
 }));
 app.get('/api/admin/horas', exigirAdmin, responder((req) => ({ horas: enc.horasDoDia(String(req.query.data || '')) })));
+app.get('/api/admin/grelha', exigirAdmin, responder((req) => enc.grelhaDia(String(req.query.data || ''))));
+app.post('/api/admin/bloqueios', exigirAdmin, responder((req) => enc.definirBloqueio(req.body || {})));
 app.post('/api/admin/encomendas/:id/aceitar', exigirAdmin, responder((req) => comMensagem(req, enc.aceitar(req.params.id, req.body || {}))));
 app.post('/api/admin/encomendas/:id/recusar', exigirAdmin, responder((req) => comMensagem(req, enc.recusar(req.params.id, req.body || {}))));
 app.post('/api/admin/encomendas/:id/confirmar-pagamento', exigirAdmin, responder((req) => comMensagem(req, enc.confirmarPagamento(req.params.id, req.body || {}))));

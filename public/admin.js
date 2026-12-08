@@ -231,7 +231,74 @@
   $('mostrar-fechadas').addEventListener('change', carregar);
   $('dlg-fechar').addEventListener('click', () => $('dlg-comprovativo').close());
   window.addEventListener('focus', () => { document.title = tituloOriginal; });
-  window.recarregarBackoffice = carregar;
+  window.recarregarBackoffice = () => { carregar(); if (!$('sep-horarios').hidden) carregarGrelha(); };
+
+  // ---------- Horários: bloquear blocos de 15 minutos ----------
+  let grelhaAtual = null;
+  const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const somarDia = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+  async function carregarGrelha() {
+    if (!$('grelha-data').value) $('grelha-data').value = hojeLocal();
+    $('grelha-erro').hidden = true;
+    try { desenharGrelha(await api(`/api/admin/grelha?data=${$('grelha-data').value}`)); }
+    catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
+  }
+
+  async function bloquear(horas, sim) {
+    try {
+      desenharGrelha(await api('/api/admin/bloqueios', { method: 'POST', body: JSON.stringify({ data: $('grelha-data').value, horas, bloquear: sim }) }));
+    } catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
+  }
+
+  function desenharGrelha(g) {
+    grelhaAtual = g;
+    if (!g.horas.length) { $('grelha').replaceChildren(el('p', { class: 'vazio-lista' }, 'O restaurante está fechado neste dia (sem take away).')); return; }
+    // Separa em períodos (almoço, jantar) quando há um intervalo entre horas
+    const periodos = [];
+    let anterior = null;
+    for (const h of g.horas) {
+      const [hh, mm] = h.hora.split(':').map(Number);
+      const m = hh * 60 + mm;
+      if (anterior === null || m - anterior > 15) periodos.push([]);
+      periodos[periodos.length - 1].push(h);
+      anterior = m;
+    }
+    $('grelha').replaceChildren(...periodos.map((p) => {
+      const futuras = p.filter((h) => !h.passada).map((h) => h.hora);
+      return el('section', { class: 'periodo' },
+        el('h3', {}, `${p[0].hora} – ${p[p.length - 1].hora}`,
+          futuras.length ? el('button', { type: 'button', class: 'botao-secundario', onclick: () => bloquear(futuras, true) }, 'Bloquear período') : null,
+          futuras.length ? el('button', { type: 'button', class: 'botao-secundario', onclick: () => bloquear(futuras, false) }, 'Desbloquear período') : null),
+        el('div', { class: 'horas' }, ...p.map((h) => {
+          const cheia = !h.bloqueada && h.pedidos >= g.lotacao;
+          const classe = ['bloco-hora', h.bloqueada ? 'bloqueada' : '', cheia ? 'cheia' : '', h.passada ? 'passada' : ''].join(' ').trim();
+          const info = h.bloqueada ? 'Bloqueada' : cheia ? 'Lotada' : `${h.pedidos}/${g.lotacao} pedidos`;
+          return el('button', {
+            type: 'button', class: classe, disabled: h.passada, 'aria-pressed': String(h.bloqueada),
+            'aria-label': `${h.hora}, ${info}. ${h.bloqueada ? 'Desbloquear' : 'Bloquear'}`,
+            onclick: () => bloquear([h.hora], !h.bloqueada),
+          }, el('strong', {}, h.hora), el('small', {}, info));
+        })));
+    }));
+  }
+
+  function mostrarSeparador(nome) {
+    for (const b of document.querySelectorAll('.separador')) {
+      const ativo = b.dataset.sep === nome;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-pressed', String(ativo));
+    }
+    $('sep-pedidos').hidden = nome !== 'pedidos';
+    $('sep-horarios').hidden = nome !== 'horarios';
+    if (nome === 'horarios') carregarGrelha(); else carregar();
+  }
+  for (const b of document.querySelectorAll('.separador')) b.addEventListener('click', () => mostrarSeparador(b.dataset.sep));
+  $('grelha-data').addEventListener('change', carregarGrelha);
+  $('grelha-anterior').addEventListener('click', () => { $('grelha-data').value = somarDia($('grelha-data').value || hojeLocal(), -1); carregarGrelha(); });
+  $('grelha-seguinte').addEventListener('click', () => { $('grelha-data').value = somarDia($('grelha-data').value || hojeLocal(), 1); carregarGrelha(); });
+  $('grelha-bloquear-tudo').addEventListener('click', () => grelhaAtual && bloquear(grelhaAtual.horas.filter((h) => !h.passada).map((h) => h.hora), true));
+  $('grelha-desbloquear-tudo').addEventListener('click', () => grelhaAtual && bloquear(grelhaAtual.horas.filter((h) => !h.passada).map((h) => h.hora), false));
 
   if (palavraPasse) carregar();
   setInterval(() => { if (palavraPasse) carregar(); }, 15000);
