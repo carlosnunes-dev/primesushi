@@ -38,22 +38,6 @@ const armazem = {
   },
 };
 
-// ---------- SMS ----------
-// SMS_PROVIDER=twilio envia SMS reais (precisa de TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN e TWILIO_FROM).
-// Sem isso, as mensagens ficam só registadas na encomenda e visíveis no backoffice (modo simulado).
-let enviarSms = null;
-if (process.env.SMS_PROVIDER === 'twilio') {
-  const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: token, TWILIO_FROM: de } = process.env;
-  enviarSms = async (para, texto) => {
-    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: 'POST',
-      headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ To: para, From: de, Body: texto }),
-    });
-    if (!r.ok) throw new Error(`Twilio respondeu ${r.status}: ${await r.text()}`);
-  };
-}
-
 const FICHEIRO_BLOQUEIOS = path.join(path.dirname(DATA_FILE), 'bloqueios.json');
 const bloqueios = {
   ler() { try { return JSON.parse(fs.readFileSync(FICHEIRO_BLOQUEIOS, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; } },
@@ -68,7 +52,7 @@ const definicoes = {
 
 const BASE_URL = PUBLIC_URL || `http://localhost:${PORT}`;
 const linkDoPedido = (e) => `${BASE_URL}/pedido.html?t=${e.token}`;
-const enc = Encomendas.criar({ restaurante, menu, armazem, bloqueios, definicoes, novoId: () => crypto.randomUUID(), linkPedido: linkDoPedido, enviarSms });
+const enc = Encomendas.criar({ restaurante, menu, armazem, bloqueios, definicoes, novoId: () => crypto.randomUUID(), linkPedido: linkDoPedido });
 
 // Corre a função e responde com JSON; converte erros de regra em respostas 4xx
 const responder = (fn) => (req, res) => {
@@ -166,7 +150,7 @@ function exigirAdmin(req, res, next) {
   next();
 }
 
-const comMensagem = (req, e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: linkDoPedido(e), smsReal: Boolean(enviarSms) });
+const comMensagem = (req, e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: linkDoPedido(e) });
 
 app.get('/api/admin/encomendas', exigirAdmin, responder((req) => {
   const r = enc.listar(String(req.query.data || '').slice(0, 10));
@@ -205,6 +189,7 @@ app.post('/api/admin/encomendas/:id/aceitar', exigirAdmin, responder((req) => co
 app.post('/api/admin/encomendas/:id/recusar', exigirAdmin, responder((req) => comMensagem(req, enc.recusar(req.params.id, req.body || {}))));
 app.post('/api/admin/encomendas/:id/confirmar-pagamento', exigirAdmin, responder((req) => comMensagem(req, enc.confirmarPagamento(req.params.id, req.body || {}))));
 app.post('/api/admin/encomendas/:id/rejeitar-comprovativo', exigirAdmin, responder((req) => comMensagem(req, enc.pedirNovoComprovativo(req.params.id))));
+app.post('/api/admin/encomendas/:id/mensagem-enviada', exigirAdmin, responder((req) => comMensagem(req, enc.marcarMensagemEnviada(req.params.id, (req.body || {}).enviada !== false))));
 app.post('/api/admin/encomendas/:id/estado', exigirAdmin, responder((req) => comMensagem(req, enc.mudarEstado(req.params.id, (req.body || {}).estado))));
 app.get('/api/admin/encomendas/:id/comprovativo', exigirAdmin, responder((req, res) => {
   const c = enc.comprovativo(req.params.id);
@@ -214,7 +199,6 @@ app.get('/api/admin/encomendas/:id/comprovativo', exigirAdmin, responder((req, r
 
 app.listen(PORT, () => {
   console.log(`Prime Sushi take away a correr em http://localhost:${PORT}`);
-  if (!enviarSms) console.warn('Aviso: SMS em modo simulado (as mensagens ficam registadas no backoffice). Defina SMS_PROVIDER=twilio para enviar SMS reais.');
-  if (!PUBLIC_URL) console.warn(`Aviso: PUBLIC_URL não definida; os links nos SMS usam ${BASE_URL}.`);
+  if (!PUBLIC_URL) console.warn(`Aviso: PUBLIC_URL não definida; os links nas mensagens usam ${BASE_URL}.`);
   if (!ADMIN_PASSWORD) console.warn('Aviso: ADMIN_PASSWORD não definida, o backoffice (/admin.html) está desativado.');
 });

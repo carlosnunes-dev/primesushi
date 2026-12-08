@@ -88,12 +88,16 @@
 
       const contagem = {};
       for (const e of dados.encomendas) contagem[e.estado] = (contagem[e.estado] || 0) + 1;
-      $('resumo').replaceChildren(...ordem.filter((k) => contagem[k]).map((k) => el('span', {}, `${NOMES[k]}: ${contagem[k]}`)));
+      const nPorEnviar = dados.encomendas.filter(porEnviar).length;
+      $('resumo').replaceChildren(...ordem.filter((k) => contagem[k]).map((k) => el('span', {}, `${NOMES[k]}: ${contagem[k]}`)),
+        nPorEnviar ? el('span', { class: 'resumo-por-enviar' }, `✉ Mensagens por enviar: ${nPorEnviar}`) : null);
       const cartoes = await Promise.all(lista.map(cartao));
       $('lista').replaceChildren(...(cartoes.length ? cartoes : [el('p', { class: 'vazio-lista' }, filtro.value ? 'Sem encomendas para mostrar neste dia.' : 'Sem encomendas para hoje nem para os próximos dias.')]));
       $('atualizado').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
     } finally { aDesenhar = false; }
   }
+
+  const porEnviar = (e) => COM_MENSAGEM.includes(e.estado) && e.mensagem && ((e.mensagens || []).slice(-1)[0] || {}).estado !== 'enviada';
 
   async function cartao(e) {
     const dia = e.dataLevantamento.split('-').reverse().slice(0, 2).join('/');
@@ -101,6 +105,7 @@
       el('header', {},
         el('span', { class: 'hora' }, e.horaLevantamento, el('small', { class: 'dia' }, ` ${dia}`)),
         el('span', { class: `etapa ${e.estado}` }, e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado])),
+      porEnviar(e) ? el('div', { class: 'selo-por-enviar' }, '✉ Mensagem por enviar ao cliente') : null,
       e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('div', { class: 'hora-pedida' }, `Pediu as ${e.horaPedida}`) : null,
       el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `,
         e.telefone ? el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone) : el('a', { href: `mailto:${e.email}` }, e.email),
@@ -140,9 +145,9 @@
     }
     if (botoes.length) corpo.push(el('div', { class: 'botoes' }, ...botoes));
     if (e.mensagens && e.mensagens.length) {
-      const ESTADO_SMS = { simulado: 'simulado', a_enviar: 'a enviar', enviado: 'enviado', erro: 'falhou' };
-      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens automáticas (${e.mensagens.length})`),
-        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_SMS[m.estado] || m.estado}] ${m.texto}`)))));
+      const ESTADO_MSG = { por_enviar: 'por enviar', enviada: 'enviada', simulado: 'por enviar', a_enviar: 'por enviar', enviado: 'enviada', erro: 'por enviar' };
+      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens ao cliente (${e.mensagens.length})`),
+        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_MSG[m.estado] || m.estado}] ${m.texto}`)))));
     }
     if (e.historico && e.historico.length) {
       corpo.push(el('details', { class: 'historico' }, el('summary', {}, 'Histórico'),
@@ -168,8 +173,12 @@
         el('div', { class: 'botoes' }, el('button', { type: 'button', class: 'perigo', onclick: () => acao(e.id, 'recusar', { motivo: motivo.value }) }, 'Recusar'))));
   }
 
+  // Envio manual: mostra a mensagem e o botão do canal que o cliente escolheu
   function blocoMensagem(e) {
     const canal = CANAL[e.contacto] || 'SMS';
+    const ultima = (e.mensagens || []).slice(-1)[0];
+    const enviada = ultima && ultima.estado === 'enviada';
+    const marcar = (sim) => api(`api/admin/encomendas/${e.id}/mensagem-enviada`, { method: 'POST', body: JSON.stringify({ enviada: sim }) }).then(() => carregar(), (err) => aviso(err.message));
     const copiar = el('button', { type: 'button' }, 'Copiar mensagem');
     copiar.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Não foi possível copiar'; }
@@ -178,16 +187,20 @@
     const escolhido = CANAL[e.contacto] ? e.contacto : 'sms';
     const ROTULO = { whatsapp: 'Enviar por WhatsApp', sms: 'Enviar por SMS', email: 'Enviar por email' };
     const href = e.mensagem[escolhido];
-    const ligacoes = [href ? el('a', Object.assign({ href, class: 'whatsapp' }, escolhido === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {}), ROTULO[escolhido]) : null];
+    const enviar = href ? el('a', Object.assign({ href, class: 'whatsapp' }, escolhido === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {}), ROTULO[escolhido]) : null;
+    // Ao abrir o WhatsApp/SMS/email, regista que a mensagem foi enviada (sem impedir a abertura)
+    if (enviar && !enviada) enviar.addEventListener('click', () => { setTimeout(() => marcar(true), 300); });
     const extra = typeof window.abrirPedidoCliente === 'function'
       ? el('button', { type: 'button', onclick: () => window.abrirPedidoCliente(e.token) }, 'Ver como o cliente (demo)') : null;
-    const ultima = (e.mensagens || []).slice(-1)[0];
-    const estadoEnvio = ultima && ultima.estado === 'enviado' ? `Já foi enviada automaticamente por ${canal}.`
-      : `O cliente escolheu ${canal}. Envio automático ainda não configurado para este canal: use o botão para enviar.`;
-    return el('div', { class: 'bloco' },
-      el('div', { class: 'nota' }, estadoEnvio),
+    const hora = (iso) => new Date(iso).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    const estadoEnvio = enviada
+      ? el('div', { class: 'envio ok' }, `✓ Mensagem enviada por ${canal} às ${hora(ultima.enviadaEm)}.`, ' ', el('button', { type: 'button', class: 'ligacao', onclick: () => marcar(false) }, 'Desfazer'))
+      : el('div', { class: 'envio por-enviar' }, `Envie esta mensagem ao cliente por ${canal}:`);
+    return el('div', { class: 'bloco' + (enviada ? '' : ' a-enviar') },
+      estadoEnvio,
       el('div', { class: 'mensagem' }, e.mensagem.texto),
-      el('div', { class: 'botoes' }, ...ligacoes, copiar, extra));
+      el('div', { class: 'botoes' }, enviar, copiar,
+        enviada ? null : el('button', { type: 'button', onclick: () => marcar(true) }, 'Já enviei'), extra));
   }
 
   async function acao(id, tipo, corpo = {}) {

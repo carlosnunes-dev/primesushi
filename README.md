@@ -4,14 +4,14 @@ Site para os clientes do Prime Sushi (Albufeira) pedirem take away, com um backo
 
 ## Como funciona
 
-1. **O cliente faz o pedido** no site: escolhe os pratos, o dia e a hora de levantamento, e deixa o nome e o telemóvel. Recebe logo um **SMS com um link** para acompanhar o pedido, sem criar conta.
+1. **O cliente faz o pedido** no site: escolhe os pratos, o dia e a hora de levantamento, e deixa o nome e o telemóvel. Fica logo com o link para acompanhar o pedido, sem criar conta, e escolhe por onde quer receber as mensagens (WhatsApp, SMS ou email).
 2. **O restaurante aceita ou recusa** no backoffice (`/admin.html`). Ao aceitar, confirma a hora pedida ou propõe outra, e pode juntar uma nota.
-3. **O cliente recebe um SMS** com a hora e o link. Na página do pedido escolhe: **paga** (MB WAY ou transferência) e **envia o comprovativo**, ou **recusa** e cancela o pedido.
-4. **O restaurante verifica o comprovativo**, confirma o pagamento e a hora de entrega (pode ainda ajustá-la). O cliente recebe o SMS de confirmação.
+3. **O restaurante envia ao cliente a mensagem** com a hora e o link (pelo canal que o cliente escolheu). Na página do pedido escolhe: **paga** (MB WAY ou transferência) e **envia o comprovativo**, ou **recusa** e cancela o pedido.
+4. **O restaurante verifica o comprovativo**, confirma o pagamento e a hora de entrega (pode ainda ajustá-la). O restaurante envia a mensagem de confirmação.
 5. No separador **Horários** do backoffice, o restaurante altera o horário de funcionamento, marca períodos de férias (que desaparecem sozinhos depois de passarem) e bloqueia blocos de 15 minutos (um a um, por período ou o dia todo). Os clientes só veem as horas livres. A lotação por bloco define-se em `encomendasPorIntervalo`.
-6. No backoffice, a encomenda passa por *em preparação*, *pronta* (com SMS ao cliente) e *levantada*.
+6. No backoffice, a encomenda passa por *em preparação*, *pronta* (com mensagem ao cliente) e *levantada*.
 
-Cada SMS leva o link do pedido. O backoffice também tem botões para reenviar a mensagem por WhatsApp (abre o WhatsApp com o texto pronto) e mostra o histórico de cada encomenda e os SMS enviados.
+**As mensagens são enviadas à mão** (não há envio automático). Sempre que há uma mensagem para o cliente, o backoffice mostra-a com o botão do canal que o cliente escolheu (abre o WhatsApp, a app de SMS ou o email com o texto pronto) e marca-a como enviada; os pedidos com mensagem por enviar ficam assinalados. Cada mensagem leva o link do pedido.
 
 ## Como pôr a correr
 
@@ -31,9 +31,7 @@ Variáveis de ambiente:
 | `ADMIN_PASSWORD` | Palavra-passe da área do restaurante. Sem ela, a área fica desativada. | (nenhuma) |
 | `PORT` | Porta do servidor | `3000` |
 | `DATA_FILE` | Ficheiro onde as encomendas são guardadas (os comprovativos ficam na pasta `comprovativos` ao lado) | `data/encomendas.json` |
-| `PUBLIC_URL` | Endereço público do site, usado nos links dos SMS | `http://localhost:PORT` |
-| `SMS_PROVIDER` | `twilio` para enviar SMS reais. Sem isto, os SMS ficam só registados no backoffice (modo simulado). | (simulado) |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Credenciais e remetente da conta Twilio | |
+| `PUBLIC_URL` | Endereço público do site, usado nos links das mensagens | `http://localhost:PORT` |
 
 ## O que se configura
 
@@ -56,6 +54,6 @@ No backoffice, o botão "Ativar notificações" regista o dispositivo para notif
 
 ## Demonstração sem servidor
 
-`node demo/build.js` gera `demo/index.html`: o site, a página do pedido e o backoffice numa só página, com os dados guardados no browser e SMS simulados. A palavra-passe do backoffice na demonstração é `demo`.
+`node demo/build.js` gera `demo/index.html`: o site, a página do pedido e o backoffice numa só página, com os dados guardados no browser. A palavra-passe do backoffice na demonstração é `demo`.
 
 As fotografias dos pratos (`public/img/`) não estão no repositório: são ilustrativas e vêm de sites de terceiros. `demo/importar_fotos.py` volta a gerá-las a partir da pasta original.

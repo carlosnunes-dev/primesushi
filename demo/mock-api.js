@@ -26,7 +26,7 @@
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
   const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, definicoes, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
   const link = (e) => window.linkPedido(e.token, true);
-  const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e), smsReal: false });
+  const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e) });
 
   const resp = (status, corpo) => new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -55,7 +55,7 @@
         return [200, { nomeFicheiro: c.nomeFicheiro, tipo: c.tipo, base64: c.base64 }];
       }
       if ((m = p.match(/^\/api\/admin\/encomendas\/([^/]+)\/([a-z-]+)$/))) {
-        const fn = { aceitar: () => enc.aceitar(m[1], b), recusar: () => enc.recusar(m[1], b), 'confirmar-pagamento': () => enc.confirmarPagamento(m[1], b), 'rejeitar-comprovativo': () => enc.pedirNovoComprovativo(m[1]), estado: () => enc.mudarEstado(m[1], b.estado) }[m[2]];
+        const fn = { aceitar: () => enc.aceitar(m[1], b), recusar: () => enc.recusar(m[1], b), 'confirmar-pagamento': () => enc.confirmarPagamento(m[1], b), 'rejeitar-comprovativo': () => enc.pedirNovoComprovativo(m[1]), 'mensagem-enviada': () => enc.marcarMensagemEnviada(m[1], b.enviada !== false), estado: () => enc.mudarEstado(m[1], b.estado) }[m[2]];
         if (fn) return [200, comMensagem(fn())];
       }
     }

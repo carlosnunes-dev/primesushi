@@ -264,6 +264,15 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
 .caixa-notificacoes.ativas { background: #eef7ea; border-color: #cfe1c4; }
 .caixa-notificacoes button { padding: 6px 12px; font-size: .85rem; }
 
+/* Envio manual das mensagens */
+.selo-por-enviar { display: inline-block; margin: 4px 0; padding: 3px 10px; border-radius: 999px; background: #fff3cd; color: #7a4f00; font-size: .8rem; font-weight: 700; }
+.resumo .resumo-por-enviar { background: #fff3cd; border-color: #e8c983; color: #7a4f00; font-weight: 600; }
+.bloco.a-enviar { border-left: 4px solid #e0a800; }
+.envio { font-size: .9rem; margin-bottom: 6px; }
+.envio.por-enviar { font-weight: 600; color: #7a4f00; }
+.envio.ok { color: #2e7d4f; font-weight: 600; }
+.envio .ligacao { background: none; border: 0; padding: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 400; }
+
 .pagina-pedido { max-width: 640px; padding-top: 20px; padding-bottom: 40px; }
 .pagina-pedido h2 { margin-top: 0; }
 .caixa { background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 16px; margin: 14px 0; }
@@ -627,8 +636,10 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
 
   function memoriaBloqueios() { let b = {}; return { ler: () => b, gravar: (x) => { b = x; } }; }
 
-  function criar({ restaurante, menu, armazem, bloqueios = memoriaBloqueios(), definicoes = memoriaBloqueios(), agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token, enviarSms = null, enviarWhatsapp = null, enviarEmail = null }) {
-    const CANAIS = { sms: enviarSms, whatsapp: enviarWhatsapp, email: enviarEmail };
+  function criar({ restaurante, menu, armazem, bloqueios = memoriaBloqueios(), definicoes = memoriaBloqueios(), agora = () => new Date(), novoId, linkPedido = (e) => '#pedido-' + e.token }) {
+    const CANAIS = ['whatsapp', 'sms', 'email'];
+    // Estados em que o restaurante deve enviar uma mensagem ao cliente (envio manual, no backoffice)
+    const COM_MENSAGEM = ['aguarda_pagamento', 'recusada', 'confirmada', 'pronta'];
     const pratos = new Map();
     for (const c of menu.categorias) for (const p of c.pratos) pratos.set(p.id, p);
 
@@ -797,34 +808,20 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       const e = obter(lista, campo, valor);
       fn(e, lista);
       e.atualizadaEm = agoraIso();
-      const msg = avisar ? juntarMensagem(e) : null;
+      if (avisar) juntarMensagem(e);
       armazem.gravar(lista);
-      if (msg) despachar(e, msg);
       return e;
     }
 
-    // Regista a mensagem automática na encomenda, no canal escolhido pelo cliente.
-    // O envio real é feito pela função do canal (enviarSms / enviarWhatsapp / enviarEmail), se existir.
+    // Regista a mensagem que o restaurante tem de enviar ao cliente, no canal que o cliente escolheu.
+    // Não há envio automático: o backoffice mostra a mensagem e o botão para a enviar à mão.
     function juntarMensagem(e) {
+      if (!COM_MENSAGEM.includes(e.estado)) return null;
       const texto = mensagemCliente(e).texto;
-      const canal = CANAIS.hasOwnProperty(e.contacto) ? e.contacto : 'sms';
-      const m = { em: agoraIso(), canal, para: canal === 'email' ? e.email : e.telefone, texto, estado: CANAIS[canal] ? 'a_enviar' : 'simulado' };
+      const canal = CANAIS.includes(e.contacto) ? e.contacto : 'sms';
+      const m = { em: agoraIso(), canal, para: canal === 'email' ? e.email : e.telefone, texto, estado: 'por_enviar' };
       (e.mensagens = e.mensagens || []).push(m);
       return m;
-    }
-    function despachar(e, m) {
-      const enviar = CANAIS[m.canal];
-      if (!enviar) return;
-      const indice = e.mensagens.length - 1;
-      const assunto = `${restaurante.nome}: pedido n.º ${e.numero}`;
-      Promise.resolve()
-        .then(() => enviar(m.canal === 'email' ? e.email : '+' + telefoneInternacional(e.telefone), m.texto, assunto))
-        .then(() => 'enviado', (err) => { console.error(`Falha no envio (${m.canal}):`, err && err.message); return 'erro'; })
-        .then((estado) => {
-          const lista = armazem.ler();
-          const x = lista.find((y) => y.id === e.id);
-          if (x && x.mensagens && x.mensagens[indice]) { x.mensagens[indice].estado = estado; armazem.gravar(lista); }
-        });
     }
 
     // Telefone em formato internacional, só dígitos (para WhatsApp e SMS)
@@ -895,10 +892,8 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
         total: Math.round((subtotal + taxaEmbalagem) * 100) / 100, itens,
       }, dados, { horaPedida: dados.horaLevantamento });
       registar(e, 'Pedido feito pelo cliente.');
-      const msg = juntarMensagem(e);
       lista.push(e);
       armazem.gravar(lista);
-      despachar(e, msg);
       return e;
     }
 
@@ -972,6 +967,17 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
           canceladas: encomendas.filter((e) => e.estado === 'recusada' || e.estado === 'cancelada').length,
         },
       };
+    }
+
+    // O restaurante enviou à mão a última mensagem (ou desfaz a marcação)
+    function marcarMensagemEnviada(id, enviada = true) {
+      return alterar('id', id, (e) => {
+        const m = (e.mensagens || []).slice(-1)[0];
+        if (!m) throw new ErroPedido(409, 'Não há mensagem para enviar neste pedido.');
+        m.estado = enviada ? 'enviada' : 'por_enviar';
+        m.enviadaEm = enviada ? agoraIso() : undefined;
+        if (enviada) registar(e, `Mensagem enviada ao cliente por ${{ whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' }[m.canal] || m.canal}.`);
+      }, false);
     }
 
     function comprovativo(id) {
@@ -1075,7 +1081,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
 
     return {
       ESTADOS, ErroPedido, diasDisponiveis, novaEncomenda, pedidoDoCliente, enviarComprovativo, cancelarPeloCliente,
-      listar, historico, comprovativo, aceitar, recusar, confirmarPagamento, pedirNovoComprovativo, mudarEstado,
+      listar, historico, marcarMensagemEnviada, comprovativo, aceitar, recusar, confirmarPagamento, pedirNovoComprovativo, mudarEstado,
       mensagemCliente, horasDoDia, agoraLocal, grelhaDia, definirBloqueio,
       infoPublica, lerDefinicoes, definirHorario, guardarFerias, apagarFerias,
     };
@@ -1112,7 +1118,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
   const enc = window.Encomendas.criar({ restaurante: window.__RESTAURANTE__, menu: window.__MENU__, armazem, bloqueios, definicoes, novoId, linkPedido: (e) => window.linkPedido(e.token, true) });
   const link = (e) => window.linkPedido(e.token, true);
-  const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e), smsReal: false });
+  const comMensagem = (e) => Object.assign({}, e, { mensagem: enc.mensagemCliente(e), linkPedido: link(e) });
 
   const resp = (status, corpo) => new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -1141,7 +1147,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
         return [200, { nomeFicheiro: c.nomeFicheiro, tipo: c.tipo, base64: c.base64 }];
       }
       if ((m = p.match(/^\/api\/admin\/encomendas\/([^/]+)\/([a-z-]+)$/))) {
-        const fn = { aceitar: () => enc.aceitar(m[1], b), recusar: () => enc.recusar(m[1], b), 'confirmar-pagamento': () => enc.confirmarPagamento(m[1], b), 'rejeitar-comprovativo': () => enc.pedirNovoComprovativo(m[1]), estado: () => enc.mudarEstado(m[1], b.estado) }[m[2]];
+        const fn = { aceitar: () => enc.aceitar(m[1], b), recusar: () => enc.recusar(m[1], b), 'confirmar-pagamento': () => enc.confirmarPagamento(m[1], b), 'rejeitar-comprovativo': () => enc.pedirNovoComprovativo(m[1]), 'mensagem-enviada': () => enc.marcarMensagemEnviada(m[1], b.enviada !== false), estado: () => enc.mudarEstado(m[1], b.estado) }[m[2]];
         if (fn) return [200, comMensagem(fn())];
       }
     }
@@ -1609,12 +1615,16 @@ window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
 
       const contagem = {};
       for (const e of dados.encomendas) contagem[e.estado] = (contagem[e.estado] || 0) + 1;
-      $('resumo').replaceChildren(...ordem.filter((k) => contagem[k]).map((k) => el('span', {}, `${NOMES[k]}: ${contagem[k]}`)));
+      const nPorEnviar = dados.encomendas.filter(porEnviar).length;
+      $('resumo').replaceChildren(...ordem.filter((k) => contagem[k]).map((k) => el('span', {}, `${NOMES[k]}: ${contagem[k]}`)),
+        nPorEnviar ? el('span', { class: 'resumo-por-enviar' }, `✉ Mensagens por enviar: ${nPorEnviar}`) : null);
       const cartoes = await Promise.all(lista.map(cartao));
       $('lista').replaceChildren(...(cartoes.length ? cartoes : [el('p', { class: 'vazio-lista' }, filtro.value ? 'Sem encomendas para mostrar neste dia.' : 'Sem encomendas para hoje nem para os próximos dias.')]));
       $('atualizado').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
     } finally { aDesenhar = false; }
   }
+
+  const porEnviar = (e) => COM_MENSAGEM.includes(e.estado) && e.mensagem && ((e.mensagens || []).slice(-1)[0] || {}).estado !== 'enviada';
 
   async function cartao(e) {
     const dia = e.dataLevantamento.split('-').reverse().slice(0, 2).join('/');
@@ -1622,6 +1632,7 @@ window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
       el('header', {},
         el('span', { class: 'hora' }, e.horaLevantamento, el('small', { class: 'dia' }, ` ${dia}`)),
         el('span', { class: `etapa ${e.estado}` }, e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado])),
+      porEnviar(e) ? el('div', { class: 'selo-por-enviar' }, '✉ Mensagem por enviar ao cliente') : null,
       e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('div', { class: 'hora-pedida' }, `Pediu as ${e.horaPedida}`) : null,
       el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `,
         e.telefone ? el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone) : el('a', { href: `mailto:${e.email}` }, e.email),
@@ -1661,9 +1672,9 @@ window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
     }
     if (botoes.length) corpo.push(el('div', { class: 'botoes' }, ...botoes));
     if (e.mensagens && e.mensagens.length) {
-      const ESTADO_SMS = { simulado: 'simulado', a_enviar: 'a enviar', enviado: 'enviado', erro: 'falhou' };
-      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens automáticas (${e.mensagens.length})`),
-        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_SMS[m.estado] || m.estado}] ${m.texto}`)))));
+      const ESTADO_MSG = { por_enviar: 'por enviar', enviada: 'enviada', simulado: 'por enviar', a_enviar: 'por enviar', enviado: 'enviada', erro: 'por enviar' };
+      corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens ao cliente (${e.mensagens.length})`),
+        el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_MSG[m.estado] || m.estado}] ${m.texto}`)))));
     }
     if (e.historico && e.historico.length) {
       corpo.push(el('details', { class: 'historico' }, el('summary', {}, 'Histórico'),
@@ -1689,8 +1700,12 @@ window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
         el('div', { class: 'botoes' }, el('button', { type: 'button', class: 'perigo', onclick: () => acao(e.id, 'recusar', { motivo: motivo.value }) }, 'Recusar'))));
   }
 
+  // Envio manual: mostra a mensagem e o botão do canal que o cliente escolheu
   function blocoMensagem(e) {
     const canal = CANAL[e.contacto] || 'SMS';
+    const ultima = (e.mensagens || []).slice(-1)[0];
+    const enviada = ultima && ultima.estado === 'enviada';
+    const marcar = (sim) => api(`api/admin/encomendas/${e.id}/mensagem-enviada`, { method: 'POST', body: JSON.stringify({ enviada: sim }) }).then(() => carregar(), (err) => aviso(err.message));
     const copiar = el('button', { type: 'button' }, 'Copiar mensagem');
     copiar.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Não foi possível copiar'; }
@@ -1699,16 +1714,20 @@ window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
     const escolhido = CANAL[e.contacto] ? e.contacto : 'sms';
     const ROTULO = { whatsapp: 'Enviar por WhatsApp', sms: 'Enviar por SMS', email: 'Enviar por email' };
     const href = e.mensagem[escolhido];
-    const ligacoes = [href ? el('a', Object.assign({ href, class: 'whatsapp' }, escolhido === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {}), ROTULO[escolhido]) : null];
+    const enviar = href ? el('a', Object.assign({ href, class: 'whatsapp' }, escolhido === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {}), ROTULO[escolhido]) : null;
+    // Ao abrir o WhatsApp/SMS/email, regista que a mensagem foi enviada (sem impedir a abertura)
+    if (enviar && !enviada) enviar.addEventListener('click', () => { setTimeout(() => marcar(true), 300); });
     const extra = typeof window.abrirPedidoCliente === 'function'
       ? el('button', { type: 'button', onclick: () => window.abrirPedidoCliente(e.token) }, 'Ver como o cliente (demo)') : null;
-    const ultima = (e.mensagens || []).slice(-1)[0];
-    const estadoEnvio = ultima && ultima.estado === 'enviado' ? `Já foi enviada automaticamente por ${canal}.`
-      : `O cliente escolheu ${canal}. Envio automático ainda não configurado para este canal: use o botão para enviar.`;
-    return el('div', { class: 'bloco' },
-      el('div', { class: 'nota' }, estadoEnvio),
+    const hora = (iso) => new Date(iso).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    const estadoEnvio = enviada
+      ? el('div', { class: 'envio ok' }, `✓ Mensagem enviada por ${canal} às ${hora(ultima.enviadaEm)}.`, ' ', el('button', { type: 'button', class: 'ligacao', onclick: () => marcar(false) }, 'Desfazer'))
+      : el('div', { class: 'envio por-enviar' }, `Envie esta mensagem ao cliente por ${canal}:`);
+    return el('div', { class: 'bloco' + (enviada ? '' : ' a-enviar') },
+      estadoEnvio,
       el('div', { class: 'mensagem' }, e.mensagem.texto),
-      el('div', { class: 'botoes' }, ...ligacoes, copiar, extra));
+      el('div', { class: 'botoes' }, enviar, copiar,
+        enviada ? null : el('button', { type: 'button', onclick: () => marcar(true) }, 'Já enviei'), extra));
   }
 
   async function acao(id, tipo, corpo = {}) {
@@ -2089,7 +2108,7 @@ window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
     const h3 = (txt) => { const e = document.createElement('h3'); e.textContent = txt; return e; };
     switch (p.estado) {
       case 'pendente':
-        linhas.push(h3('A aguardar confirmação do restaurante'), t(`Pediu para levantar a ${dia} às ${p.horaPedida}. Vai receber uma mensagem por ${({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' })[p.contacto] || 'SMS'} quando o restaurante confirmar a hora. Pode voltar a esta página quando quiser, pelo link que recebeu.`));
+        linhas.push(h3('A aguardar confirmação do restaurante'), t(`Pediu para levantar a ${dia} às ${p.horaPedida}. Vai receber uma mensagem por ${({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' })[p.contacto] || 'SMS'} quando o restaurante confirmar a hora, com o link desta página. Também pode guardar esta página para voltar quando quiser.`));
         break;
       case 'aguarda_pagamento':
         linhas.push(...hora(h3(p.horaAjustada ? 'O restaurante propôs uma nova hora' : 'Hora confirmada')));

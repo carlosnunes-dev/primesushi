@@ -38,7 +38,7 @@
     const h3 = (txt) => { const e = document.createElement('h3'); e.textContent = txt; return e; };
     switch (p.estado) {
       case 'pendente':
-        linhas.push(h3('A aguardar confirmação do restaurante'), t(`Pediu para levantar a ${dia} às ${p.horaPedida}. Vai receber uma mensagem por ${({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' })[p.contacto] || 'SMS'} quando o restaurante confirmar a hora. Pode voltar a esta página quando quiser, pelo link que recebeu.`));
+        linhas.push(h3('A aguardar confirmação do restaurante'), t(`Pediu para levantar a ${dia} às ${p.horaPedida}. Vai receber uma mensagem por ${({ whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' })[p.contacto] || 'SMS'} quando o restaurante confirmar a hora, com o link desta página. Também pode guardar esta página para voltar quando quiser.`));
         break;
       case 'aguarda_pagamento':
         linhas.push(...hora(h3(p.horaAjustada ? 'O restaurante propôs uma nova hora' : 'Hora confirmada')));
