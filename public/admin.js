@@ -47,7 +47,7 @@
   }
 
   async function horasDe(data) {
-    if (!horasCache[data]) horasCache[data] = (await api(`/api/admin/horas?data=${data}`)).horas;
+    if (!horasCache[data]) horasCache[data] = (await api(`api/admin/horas?data=${data}`)).horas;
     return horasCache[data];
   }
 
@@ -62,7 +62,7 @@
       const filtro = $('filtro-data');
       let dados;
       try {
-        dados = await api('/api/admin/encomendas' + (filtro.value ? `?data=${filtro.value}` : ''));
+        dados = await api('api/admin/encomendas' + (filtro.value ? `?data=${filtro.value}` : ''));
       } catch (e) {
         if (e.status === 401 || e.status === 503) {
           try { sessionStorage.removeItem(CHAVE); } catch { /* */ }
@@ -184,7 +184,7 @@
   async function acao(id, tipo, corpo = {}) {
     aviso('');
     try {
-      await api(`/api/admin/encomendas/${id}/${tipo}`, { method: 'POST', body: JSON.stringify(corpo) });
+      await api(`api/admin/encomendas/${id}/${tipo}`, { method: 'POST', body: JSON.stringify(corpo) });
     } catch (e) { aviso(e.message); }
     if (document.activeElement) document.activeElement.blur();
     carregar();
@@ -195,7 +195,7 @@
     caixa.replaceChildren(el('p', {}, 'A carregar…'));
     $('dlg-comprovativo').showModal();
     try {
-      const c = await api(`/api/admin/encomendas/${e.id}/comprovativo`);
+      const c = await api(`api/admin/encomendas/${e.id}/comprovativo`);
       const bytes = Uint8Array.from(atob(c.base64), (ch) => ch.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: c.tipo }));
       caixa.replaceChildren(
@@ -241,13 +241,13 @@
   async function carregarGrelha() {
     if (!$('grelha-data').value) $('grelha-data').value = hojeLocal();
     $('grelha-erro').hidden = true;
-    try { desenharGrelha(await api(`/api/admin/grelha?data=${$('grelha-data').value}`)); }
+    try { desenharGrelha(await api(`api/admin/grelha?data=${$('grelha-data').value}`)); }
     catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
   }
 
   async function bloquear(horas, sim) {
     try {
-      desenharGrelha(await api('/api/admin/bloqueios', { method: 'POST', body: JSON.stringify({ data: $('grelha-data').value, horas, bloquear: sim }) }));
+      desenharGrelha(await api('api/admin/bloqueios', { method: 'POST', body: JSON.stringify({ data: $('grelha-data').value, horas, bloquear: sim }) }));
     } catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
   }
 

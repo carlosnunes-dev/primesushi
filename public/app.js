@@ -44,7 +44,7 @@ function formatarDia(dataIso) {
 // ---------- Informação do restaurante ----------
 
 async function carregarInfo() {
-  const info = await (await fetch('/api/info')).json();
+  const info = await (await fetch('api/info')).json();
   estado.taxaEmbalagem = Number(info.taxaEmbalagemPorEncomenda) || 0;
   if (info.instagram) {
     const a = document.getElementById('instagram');
@@ -64,7 +64,7 @@ async function carregarInfo() {
 // ---------- Menu ----------
 
 async function carregarMenu() {
-  const menu = await (await fetch('/api/menu')).json();
+  const menu = await (await fetch('api/menu')).json();
   const contentor = document.getElementById('menu');
   const nav = document.getElementById('categorias');
   contentor.replaceChildren();
@@ -149,7 +149,7 @@ function desenharCarrinho() {
 // ---------- Horários ----------
 
 async function carregarHorarios() {
-  const { dias } = await (await fetch('/api/horarios')).json();
+  const { dias } = await (await fetch('api/horarios')).json();
   estado.dias = dias;
   const selDia = document.getElementById('dia');
   const anterior = selDia.value;
@@ -197,7 +197,7 @@ async function enviar(evento) {
   botao.disabled = true;
   botao.textContent = 'A enviar…';
   try {
-    const resp = await fetch('/api/encomendas', {
+    const resp = await fetch('api/encomendas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...dados, itens }),

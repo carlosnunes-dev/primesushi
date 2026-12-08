@@ -101,7 +101,7 @@
     const token = tokenAtual();
     if (!token) return;
     try {
-      desenhar(await pedir(`/api/pedido/${encodeURIComponent(token)}`));
+      desenhar(await pedir(`api/pedido/${encodeURIComponent(token)}`));
       $('ped-erro').hidden = true;
     } catch (e) {
       $('ped-carregar').hidden = true;
@@ -128,7 +128,7 @@
     botao.disabled = true; botao.textContent = 'A enviar…';
     try {
       const base64 = await lerFicheiro(f);
-      desenhar(await pedir(`/api/pedido/${encodeURIComponent(tokenAtual())}/comprovativo`, { method: 'POST', body: JSON.stringify({ nomeFicheiro: f.name, tipo: f.type || 'application/octet-stream', base64 }) }));
+      desenhar(await pedir(`api/pedido/${encodeURIComponent(tokenAtual())}/comprovativo`, { method: 'POST', body: JSON.stringify({ nomeFicheiro: f.name, tipo: f.type || 'application/octet-stream', base64 }) }));
       $('ped-form').reset();
     } catch (e) { erro.textContent = e.message; erro.hidden = false; }
     finally { botao.disabled = false; botao.textContent = 'Enviar comprovativo'; }
@@ -138,11 +138,11 @@
   $('ped-cancelar').addEventListener('click', async () => {
     const b = $('ped-cancelar');
     if (!confirmarCancelar) { confirmarCancelar = true; b.textContent = 'Tem a certeza? Carregue de novo para cancelar o pedido.'; return; }
-    try { desenhar(await pedir(`/api/pedido/${encodeURIComponent(tokenAtual())}/cancelar`, { method: 'POST', body: '{}' })); }
+    try { desenhar(await pedir(`api/pedido/${encodeURIComponent(tokenAtual())}/cancelar`, { method: 'POST', body: '{}' })); }
     catch (e) { $('ped-form-erro').textContent = e.message; $('ped-form-erro').hidden = false; }
   });
 
-  fetch('/api/info').then((r) => r.json()).then((info) => {
+  fetch('api/info').then((r) => r.json()).then((info) => {
     document.querySelectorAll('#vista-pedido-conteudo [data-info]').forEach((n) => { n.textContent = info[n.dataset.info] || ''; });
   }).catch(() => {});
 

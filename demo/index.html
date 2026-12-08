@@ -931,7 +931,7 @@ function formatarDia(dataIso) {
 // ---------- Informação do restaurante ----------
 
 async function carregarInfo() {
-  const info = await (await fetch('/api/info')).json();
+  const info = await (await fetch('api/info')).json();
   estado.taxaEmbalagem = Number(info.taxaEmbalagemPorEncomenda) || 0;
   if (info.instagram) {
     const a = document.getElementById('instagram');
@@ -951,7 +951,7 @@ async function carregarInfo() {
 // ---------- Menu ----------
 
 async function carregarMenu() {
-  const menu = await (await fetch('/api/menu')).json();
+  const menu = await (await fetch('api/menu')).json();
   const contentor = document.getElementById('menu');
   const nav = document.getElementById('categorias');
   contentor.replaceChildren();
@@ -1036,7 +1036,7 @@ function desenharCarrinho() {
 // ---------- Horários ----------
 
 async function carregarHorarios() {
-  const { dias } = await (await fetch('/api/horarios')).json();
+  const { dias } = await (await fetch('api/horarios')).json();
   estado.dias = dias;
   const selDia = document.getElementById('dia');
   const anterior = selDia.value;
@@ -1084,7 +1084,7 @@ async function enviar(evento) {
   botao.disabled = true;
   botao.textContent = 'A enviar…';
   try {
-    const resp = await fetch('/api/encomendas', {
+    const resp = await fetch('api/encomendas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...dados, itens }),
@@ -1182,7 +1182,7 @@ window.recarregarHorarios = carregarHorarios;
   }
 
   async function horasDe(data) {
-    if (!horasCache[data]) horasCache[data] = (await api(`/api/admin/horas?data=${data}`)).horas;
+    if (!horasCache[data]) horasCache[data] = (await api(`api/admin/horas?data=${data}`)).horas;
     return horasCache[data];
   }
 
@@ -1197,7 +1197,7 @@ window.recarregarHorarios = carregarHorarios;
       const filtro = $('filtro-data');
       let dados;
       try {
-        dados = await api('/api/admin/encomendas' + (filtro.value ? `?data=${filtro.value}` : ''));
+        dados = await api('api/admin/encomendas' + (filtro.value ? `?data=${filtro.value}` : ''));
       } catch (e) {
         if (e.status === 401 || e.status === 503) {
           try { sessionStorage.removeItem(CHAVE); } catch { /* */ }
@@ -1319,7 +1319,7 @@ window.recarregarHorarios = carregarHorarios;
   async function acao(id, tipo, corpo = {}) {
     aviso('');
     try {
-      await api(`/api/admin/encomendas/${id}/${tipo}`, { method: 'POST', body: JSON.stringify(corpo) });
+      await api(`api/admin/encomendas/${id}/${tipo}`, { method: 'POST', body: JSON.stringify(corpo) });
     } catch (e) { aviso(e.message); }
     if (document.activeElement) document.activeElement.blur();
     carregar();
@@ -1330,7 +1330,7 @@ window.recarregarHorarios = carregarHorarios;
     caixa.replaceChildren(el('p', {}, 'A carregar…'));
     $('dlg-comprovativo').showModal();
     try {
-      const c = await api(`/api/admin/encomendas/${e.id}/comprovativo`);
+      const c = await api(`api/admin/encomendas/${e.id}/comprovativo`);
       const bytes = Uint8Array.from(atob(c.base64), (ch) => ch.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: c.tipo }));
       caixa.replaceChildren(
@@ -1376,13 +1376,13 @@ window.recarregarHorarios = carregarHorarios;
   async function carregarGrelha() {
     if (!$('grelha-data').value) $('grelha-data').value = hojeLocal();
     $('grelha-erro').hidden = true;
-    try { desenharGrelha(await api(`/api/admin/grelha?data=${$('grelha-data').value}`)); }
+    try { desenharGrelha(await api(`api/admin/grelha?data=${$('grelha-data').value}`)); }
     catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
   }
 
   async function bloquear(horas, sim) {
     try {
-      desenharGrelha(await api('/api/admin/bloqueios', { method: 'POST', body: JSON.stringify({ data: $('grelha-data').value, horas, bloquear: sim }) }));
+      desenharGrelha(await api('api/admin/bloqueios', { method: 'POST', body: JSON.stringify({ data: $('grelha-data').value, horas, bloquear: sim }) }));
     } catch (e) { $('grelha-erro').textContent = e.message; $('grelha-erro').hidden = false; }
   }
 
@@ -1542,7 +1542,7 @@ window.recarregarHorarios = carregarHorarios;
     const token = tokenAtual();
     if (!token) return;
     try {
-      desenhar(await pedir(`/api/pedido/${encodeURIComponent(token)}`));
+      desenhar(await pedir(`api/pedido/${encodeURIComponent(token)}`));
       $('ped-erro').hidden = true;
     } catch (e) {
       $('ped-carregar').hidden = true;
@@ -1569,7 +1569,7 @@ window.recarregarHorarios = carregarHorarios;
     botao.disabled = true; botao.textContent = 'A enviar…';
     try {
       const base64 = await lerFicheiro(f);
-      desenhar(await pedir(`/api/pedido/${encodeURIComponent(tokenAtual())}/comprovativo`, { method: 'POST', body: JSON.stringify({ nomeFicheiro: f.name, tipo: f.type || 'application/octet-stream', base64 }) }));
+      desenhar(await pedir(`api/pedido/${encodeURIComponent(tokenAtual())}/comprovativo`, { method: 'POST', body: JSON.stringify({ nomeFicheiro: f.name, tipo: f.type || 'application/octet-stream', base64 }) }));
       $('ped-form').reset();
     } catch (e) { erro.textContent = e.message; erro.hidden = false; }
     finally { botao.disabled = false; botao.textContent = 'Enviar comprovativo'; }
@@ -1579,11 +1579,11 @@ window.recarregarHorarios = carregarHorarios;
   $('ped-cancelar').addEventListener('click', async () => {
     const b = $('ped-cancelar');
     if (!confirmarCancelar) { confirmarCancelar = true; b.textContent = 'Tem a certeza? Carregue de novo para cancelar o pedido.'; return; }
-    try { desenhar(await pedir(`/api/pedido/${encodeURIComponent(tokenAtual())}/cancelar`, { method: 'POST', body: '{}' })); }
+    try { desenhar(await pedir(`api/pedido/${encodeURIComponent(tokenAtual())}/cancelar`, { method: 'POST', body: '{}' })); }
     catch (e) { $('ped-form-erro').textContent = e.message; $('ped-form-erro').hidden = false; }
   });
 
-  fetch('/api/info').then((r) => r.json()).then((info) => {
+  fetch('api/info').then((r) => r.json()).then((info) => {
     document.querySelectorAll('#vista-pedido-conteudo [data-info]').forEach((n) => { n.textContent = info[n.dataset.info] || ''; });
   }).catch(() => {});
 
