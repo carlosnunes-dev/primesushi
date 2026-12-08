@@ -80,6 +80,8 @@ async function carregarMenu() {
           ...p.opcoes.valores.map((v) => el('option', { value: v }, v)));
       }
       const foto = p.imagem ? el('img', { class: 'foto', src: p.imagem, alt: p.nome, loading: 'lazy', width: '600', height: '600' }) : null;
+      // Sem fotografia disponível (ficheiro em falta): mostra o prato sem imagem
+      if (foto) foto.addEventListener('error', () => { foto.closest('.prato')?.classList.remove('com-foto'); foto.remove(); }, { once: true });
       if (seletor && foto && p.imagensOpcoes) {
         seletor.addEventListener('change', () => { if (p.imagensOpcoes[seletor.value]) foto.src = p.imagensOpcoes[seletor.value]; });
       }
