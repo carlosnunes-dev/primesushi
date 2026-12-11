@@ -14,46 +14,46 @@
     <div class="contentor topo-conteudo">
       <div>
         <h1 class="logo"><img src="marca/logo-prime.png" alt="Prime Sushi &amp; Cocktail Bar" width="807" height="303"></h1>
-        <p class="subtitulo">O seu pedido take away</p>
+        <p class="subtitulo" data-i18n="seuPedido">O seu pedido take away</p>
       </div>
-      <a href="index.html" class="botao-carrinho" id="voltar-menu">Menu</a>
+      <div class="topo-acoes">
+        <div class="idiomas" data-idiomas role="group" aria-label="Idioma / Language"></div>
+        <a href="index.html" class="botao-carrinho" id="voltar-menu" data-i18n="menu">Menu</a>
+      </div>
     </div>
   </header>
   <main class="contentor pagina-pedido">
-    <p id="ped-carregar" class="a-carregar">A carregar o pedido…</p>
+    <p id="ped-carregar" class="a-carregar" data-i18n="aCarregarPedido">A carregar o pedido…</p>
     <div id="ped-erro" class="erros" hidden></div>
     <section id="ped" hidden>
-      <h2>Pedido n.º <span id="ped-numero"></span></h2>
+      <h2><span data-i18n="pedidoN">Pedido n.º</span> <span id="ped-numero"></span></h2>
       <ol class="passos" id="ped-passos"></ol>
       <div class="cartao-estado" id="ped-estado"></div>
 
       <section id="ped-pagar" class="caixa" hidden>
-        <h3>Confirmar com pagamento</h3>
-        <p>Para garantir a encomenda, pague <strong id="ped-valor"></strong> por um destes meios e envie o comprovativo.</p>
-        <ul class="meios">
-          <li><strong>MB WAY</strong> para <span id="ped-mbway"></span></li>
-          <li><strong>Transferência</strong> para o IBAN <span id="ped-iban"></span> (<span id="ped-titular"></span>)</li>
-        </ul>
-        <p class="nota">Indique o número do pedido na descrição do pagamento. <span id="ped-prazo"></span></p>
+        <h3 data-i18n="confirmarPagamento">Confirmar com pagamento</h3>
+        <p id="ped-instrucoes"></p>
+        <p class="nota"><span data-i18n="notaPagamento">Indique o número do pedido na descrição do pagamento.</span> <span id="ped-prazo"></span></p>
         <form id="ped-form">
-          <label>Comprovativo de pagamento (imagem ou PDF, até 5 MB)
+          <label><span data-i18n="comprovativo">Comprovativo de pagamento (imagem ou PDF, até 5 MB)</span>
             <input type="file" id="ped-ficheiro" accept="image/*,application/pdf" required>
           </label>
           <div class="erros" id="ped-form-erro" hidden></div>
-          <button class="botao-principal" type="submit" id="ped-enviar">Enviar comprovativo</button>
+          <button class="botao-principal" type="submit" id="ped-enviar" data-i18n="enviarComprovativo">Enviar comprovativo</button>
         </form>
         <button type="button" class="ligacao-cancelar" id="ped-cancelar">Não me serve, recusar e cancelar o pedido</button>
       </section>
 
       <section class="caixa">
-        <h3>Resumo</h3>
+        <h3 data-i18n="resumo">Resumo</h3>
         <ul id="ped-itens" class="itens"></ul>
-        <p class="total">Total <strong id="ped-total"></strong></p>
+        <p class="total"><span data-i18n="total">Total</span> <strong id="ped-total"></strong></p>
       </section>
-      <p class="nota">Dúvidas? Contacte o restaurante: <a data-tel="telefone"></a> ou <a data-tel="telefone2"></a>.</p>
+      <p class="nota"><span data-i18n="duvidas">Dúvidas? Contacte o restaurante:</span> <a data-tel="telefone"></a> <span data-i18n="ou">ou</span> <a data-tel="telefone2"></a>.</p>
     </section>
   </main>
   </div>
+  <script src="i18n.js"></script>
   <script src="pedido.js"></script>
 </body>
 </html>

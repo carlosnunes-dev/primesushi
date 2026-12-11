@@ -46,11 +46,12 @@ ${ler('public/pedido.css')}
 </div>
 <script>
 window.__RESTAURANTE__ = ${json(restaurante)};
-window.__MENU__ = ${json(menu)};
+window.__MENU__ = ${json(Object.assign({}, menu, { traducoes: JSON.parse(ler('config/menu-traducoes.json')) }))};
 window.linkPedido = (token, absoluto) => (absoluto ? location.href.split('#')[0] : '') + '#pedido-' + token;
 window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
 ${ler('lib/encomendas.js')}
 ${ler('demo/mock-api.js')}
+${ler('public/i18n.js')}
 {
 ${ler('public/app.js')}
 }

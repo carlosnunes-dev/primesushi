@@ -44,6 +44,8 @@
       if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
       if (p === '/api/admin/historico') return [200, enc.historico({ de: q.get('de'), ate: q.get('ate'), estado: q.get('estado') || '', q: q.get('q') || '' })];
       if (p === '/api/admin/definicoes') return [200, enc.lerDefinicoes()];
+      if (p === '/api/admin/mbway') return [200, enc.guardarMbway(b.mbway)];
+      if (p === '/api/admin/mensagens') return [200, enc.guardarMensagens(b)];
       if (p === '/api/admin/horario') return [200, enc.definirHorario(b.horario)];
       if (p === '/api/admin/ferias' && metodo === 'POST') return [200, enc.guardarFerias(b)];
       if ((m = p.match(/^\/api\/admin\/ferias\/([^/]+)$/)) && metodo === 'DELETE') return [200, enc.apagarFerias(m[1])];

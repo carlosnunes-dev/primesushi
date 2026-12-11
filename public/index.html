@@ -12,21 +12,24 @@
     <div class="contentor topo-conteudo">
       <div>
         <h1 class="logo"><img src="marca/logo-prime.png" alt="Prime Sushi &amp; Cocktail Bar" width="807" height="303"></h1>
-        <p class="subtitulo">Take away em <span data-info="localidade">Albufeira</span></p>
+        <p class="subtitulo" id="subtitulo-local">Take away em Albufeira</p>
       </div>
-      <a href="#carrinho" class="botao-carrinho" aria-label="Ver pedido">
-        Pedido <span class="contador" id="contador">0</span>
-      </a>
+      <div class="topo-acoes">
+        <div class="idiomas" data-idiomas role="group" aria-label="Idioma / Language"></div>
+        <a href="#carrinho" class="botao-carrinho" data-i18n-aria="verPedido" aria-label="Ver pedido">
+          <span data-i18n="pedido">Pedido</span> <span class="contador" id="contador">0</span>
+        </a>
+      </div>
     </div>
   </header>
 
   <section class="destaque">
     <div class="contentor">
-      <h2>Encomende online e levante no restaurante</h2>
-      <ol class="passos">
-        <li><span class="num">1</span>Escolha os pratos e a hora de levantamento.</li>
-        <li><span class="num">2</span>O restaurante confirma a hora por WhatsApp, SMS ou email e indica como pagar.</li>
-        <li><span class="num">3</span>Acompanhe tudo pelo link que recebe.</li>
+      <h2 data-i18n="destaque">Encomende online e levante no restaurante</h2>
+      <ol class="passos-inicio">
+        <li><span class="num">1</span><span data-i18n="passo1">Escolha os pratos e a hora de levantamento.</span></li>
+        <li><span class="num">2</span><span data-i18n="passo2">O restaurante confirma a hora por WhatsApp ou email e indica como pagar.</span></li>
+        <li><span class="num">3</span><span data-i18n="passo3">Acompanhe tudo pelo link que recebe.</span></li>
       </ol>
       <p class="aviso-ferias" id="aviso-ferias" hidden></p>
       <p class="info-contacto">
@@ -39,80 +42,80 @@
   <main class="contentor grelha" id="principal">
     <section aria-labelledby="titulo-menu">
       <h2 id="titulo-menu" class="visualmente-oculto">Menu</h2>
-      <nav class="categorias" id="categorias" aria-label="Categorias do menu"></nav>
-      <p class="nota nota-fotos">As fotografias são meramente ilustrativas.</p>
-      <div id="menu"><p class="a-carregar">A carregar o menu…</p></div>
+      <nav class="categorias" id="categorias" data-i18n-aria="categoriasMenu" aria-label="Categorias do menu"></nav>
+      <p class="nota nota-fotos" data-i18n="notaFotos">As fotografias são meramente ilustrativas.</p>
+      <div id="menu"><p class="a-carregar" data-i18n="aCarregarMenu">A carregar o menu…</p></div>
     </section>
 
     <aside class="painel" id="carrinho" aria-labelledby="titulo-carrinho">
-      <h2 id="titulo-carrinho">A sua encomenda</h2>
+      <h2 id="titulo-carrinho" data-i18n="aSuaEncomenda">A sua encomenda</h2>
       <ul class="linhas" id="linhas"></ul>
-      <p class="vazio" id="vazio">Ainda não adicionou pratos.</p>
-      <p class="linha-taxa" id="linha-taxa" hidden>Embalagem <span id="taxa"></span></p>
-      <p class="total">Total <strong id="total">0,00 €</strong></p>
+      <p class="vazio" id="vazio" data-i18n="vazio">Ainda não adicionou pratos.</p>
+      <p class="linha-taxa" id="linha-taxa" hidden><span data-i18n="embalagem">Embalagem</span> <span id="taxa"></span></p>
+      <p class="total"><span data-i18n="total">Total</span> <strong id="total">0,00 €</strong></p>
 
       <form id="formulario" novalidate>
         <fieldset>
-          <legend>Levantamento</legend>
-          <label>Dia
+          <legend data-i18n="levantamento">Levantamento</legend>
+          <label><span data-i18n="dia">Dia</span>
             <select id="dia" name="dataLevantamento" required></select>
           </label>
-          <label>Hora
+          <label><span data-i18n="hora">Hora</span>
             <select id="hora" name="horaLevantamento" required></select>
           </label>
-          <p class="nota" id="sem-horarios" hidden>De momento não há horários disponíveis para encomendas online. Contacte o restaurante por telefone.</p>
+          <p class="nota" id="sem-horarios" data-i18n="semHorarios" hidden>De momento não há horários disponíveis para encomendas online. Contacte o restaurante por telefone.</p>
         </fieldset>
         <fieldset>
-          <legend>Os seus dados</legend>
-          <label>Nome
+          <legend data-i18n="seusDados">Os seus dados</legend>
+          <label><span data-i18n="nome">Nome</span>
             <input name="nome" autocomplete="name" required maxlength="80">
           </label>
-          <label>Receber as mensagens do pedido por
+          <label><span data-i18n="receberPor">Receber as mensagens do pedido por</span>
             <select name="contacto" id="contacto">
               <option value="whatsapp" selected>WhatsApp</option>
-              <option value="sms">SMS</option>
-              <option value="email">Email</option>
+              <option value="email" data-i18n="email">Email</option>
             </select>
           </label>
-          <label id="campo-telefone"><span id="rotulo-telefone">Número de WhatsApp</span>
+          <label id="campo-telefone"><span id="rotulo-telefone" data-i18n="numeroWhatsapp">Número de WhatsApp</span>
             <input name="telefone" id="telefone" type="tel" autocomplete="tel" maxlength="25" placeholder="9xx xxx xxx">
           </label>
-          <label id="campo-email" hidden>Email
-            <input name="email" id="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@exemplo.pt">
+          <label id="campo-email" hidden><span data-i18n="email">Email</span>
+            <input name="email" id="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@exemplo.pt" data-i18n-placeholder="emailPlaceholder">
           </label>
-          <p class="nota" id="nota-contacto">Vai receber as mensagens com um link para acompanhar o pedido.</p>
-          <label>Observações <span class="opcional">(opcional)</span>
-            <textarea name="observacoes" rows="3" maxlength="500" placeholder="Alergias, pauzinhos, molhos extra…"></textarea>
+          <p class="nota" id="nota-contacto" data-i18n="notaContacto">Vai receber as mensagens com um link para acompanhar o pedido.</p>
+          <label><span data-i18n="observacoes">Observações</span> <span class="opcional" data-i18n="opcional">(opcional)</span>
+            <textarea name="observacoes" rows="3" maxlength="500" placeholder="Alergias, pauzinhos, molhos extra…" data-i18n-placeholder="obsPlaceholder"></textarea>
           </label>
         </fieldset>
         <div class="erros" id="erros" role="alert" hidden></div>
-        <button type="submit" class="botao-principal" id="enviar">Enviar pedido</button>
-        <p class="nota">Depois de enviar, o restaurante confirma a hora. A encomenda só fica garantida depois de pagar e enviar o comprovativo.</p>
+        <button type="submit" class="botao-principal" id="enviar" data-i18n="enviarPedido">Enviar pedido</button>
+        <p class="nota" data-i18n="notaEnviar">Depois de enviar, o restaurante confirma a hora. A encomenda só fica garantida depois de pagar e enviar o comprovativo.</p>
       </form>
     </aside>
   </main>
 
   <dialog id="confirmacao" aria-labelledby="titulo-confirmacao">
-    <h2 id="titulo-confirmacao">Pedido enviado!</h2>
-    <p>Número do pedido: <strong id="conf-numero"></strong></p>
-    <p>Hora pedida: <strong id="conf-quando"></strong></p>
+    <h2 id="titulo-confirmacao" data-i18n="pedidoEnviado">Pedido enviado!</h2>
+    <p><span data-i18n="numeroPedido">Número do pedido:</span> <strong id="conf-numero"></strong></p>
+    <p><span data-i18n="horaPedida">Hora pedida:</span> <strong id="conf-quando"></strong></p>
     <ul id="conf-itens"></ul>
-    <p>Total: <strong id="conf-total"></strong></p>
-    <p>O restaurante vai confirmar a hora e indicar como pagar, bem como um link para acompanhar o pedido.</p>
-    <p><a id="conf-link" class="botao-principal botao-link">Acompanhar o pedido</a></p>
-    <button type="button" class="botao-secundario largo" id="fechar-confirmacao">Fechar</button>
+    <p><span data-i18n="totalDois">Total:</span> <strong id="conf-total"></strong></p>
+    <p data-i18n="confTexto">O restaurante vai confirmar a hora e indicar como pagar, bem como um link para acompanhar o pedido.</p>
+    <p><a id="conf-link" class="botao-principal botao-link" data-i18n="acompanhar">Acompanhar o pedido</a></p>
+    <button type="button" class="botao-secundario largo" id="fechar-confirmacao" data-i18n="fechar">Fechar</button>
   </dialog>
 
   <footer class="rodape">
     <div class="contentor">
       <p><strong>Prime Sushi</strong> · <span data-info="morada"></span></p>
-      <p>Telefone: <a data-tel="telefone"></a> · <a data-tel="telefone2"></a><span data-se="email"> · Email: <span data-info="email"></span></span></p>
+      <p><span data-i18n="telefone">Telefone:</span> <a data-tel="telefone"></a> · <a data-tel="telefone2"></a><span data-se="email"> · Email: <span data-info="email"></span></span></p>
       <nav class="redes" aria-label="Redes sociais e contacto"><a data-rede="instagram" target="_blank" rel="noopener" hidden aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a data-rede="facebook" target="_blank" rel="noopener" hidden aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3z"/></svg></a><a data-rede="whatsapp" target="_blank" rel="noopener" hidden aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.5l4.9-1.3A9.4 9.4 0 1 0 12 2.5zm0 17.1c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 1 1 12 19.6zm4.2-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.3 6.3 0 0 1-3.1-2.7c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1l-.6-.4z"/></svg></a></nav>
       <div id="horario-texto"></div>
-      <p class="legal">Preços com IVA incluído. Temos livro de reclamações. Se tem alergia a algum ingrediente, indique-o nas observações ou contacte o restaurante antes de encomendar.</p>
+      <p class="legal" data-i18n="legal">Preços com IVA incluído. Temos livro de reclamações. Se tem alergia a algum ingrediente, indique-o nas observações ou contacte o restaurante antes de encomendar.</p>
     </div>
   </footer>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

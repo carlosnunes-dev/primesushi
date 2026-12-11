@@ -14,51 +14,73 @@
   "encomendasPorIntervalo": 4,
   "taxaEmbalagemPorEncomenda": 0,
   "horario": {
-    "_nota": "0 = domingo ... 6 = sábado. Restaurante aberto 12h-23h, fechado à quarta. Última hora de levantamento: 22:45.",
+    "_nota": "0 = domingo ... 6 = sábado. Levantamentos 12:30-14:30 e 19:00-22:30 (Carlos, 2026-12-11); fechado à quarta.",
     "0": [
       [
-        "12:00",
-        "22:45"
+        "12:30",
+        "14:30"
+      ],
+      [
+        "19:00",
+        "22:30"
       ]
     ],
     "1": [
       [
-        "12:00",
-        "22:45"
+        "12:30",
+        "14:30"
+      ],
+      [
+        "19:00",
+        "22:30"
       ]
     ],
     "2": [
       [
-        "12:00",
-        "22:45"
+        "12:30",
+        "14:30"
+      ],
+      [
+        "19:00",
+        "22:30"
       ]
     ],
     "3": [],
     "4": [
       [
-        "12:00",
-        "22:45"
+        "12:30",
+        "14:30"
+      ],
+      [
+        "19:00",
+        "22:30"
       ]
     ],
     "5": [
       [
-        "12:00",
-        "22:45"
+        "12:30",
+        "14:30"
+      ],
+      [
+        "19:00",
+        "22:30"
       ]
     ],
     "6": [
       [
-        "12:00",
-        "22:45"
+        "12:30",
+        "14:30"
+      ],
+      [
+        "19:00",
+        "22:30"
       ]
     ]
   },
   "diasFechados": [],
   "pagamento": {
-    "_nota": "Dados de pagamento a CONFIRMAR com o restaurante.",
-    "mbway": "[NÚMERO MB WAY A CONFIRMAR]",
-    "iban": "[IBAN A CONFIRMAR]",
-    "titular": "[TITULAR A CONFIRMAR]",
+    "_nota": "Só MB WAY. O número define-se no backoffice > Definições.",
+    "mbway": "",
     "prazoMinutos": 30
   },
   "telefone2": "+351 289 543 992",

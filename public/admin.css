@@ -122,3 +122,36 @@
 .envio.por-enviar { font-weight: 600; color: #7a4f00; }
 .envio.ok { color: #2e7d4f; font-weight: 600; }
 .envio .ligacao { background: none; border: 0; padding: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 400; }
+
+/* Secções da lista de pedidos */
+.seccao-pedidos { margin: 18px 0 26px; }
+.cabeca-seccao { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; border-bottom: 2px solid #e5dcc4; padding-bottom: 6px; margin-bottom: 10px; }
+.cabeca-seccao h2 { margin: 0; font-size: 1.15rem; }
+.cabeca-seccao .contagem { color: var(--suave); font-weight: 400; }
+.cabeca-seccao label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .85rem; }
+.cabeca-seccao select { width: auto; padding: 6px 8px; margin: 0; font-size: .85rem; }
+.seccao-pedidos > .nota { margin: -4px 0 10px; }
+.seccao-pedidos[data-seccao="tratar"].com-pedidos .cabeca-seccao { border-bottom-color: #e0a800; }
+.seccao-pedidos[data-seccao="tratar"].com-pedidos h2 { color: #7a4f00; }
+.seccao-pedidos .vazio-lista { margin: 4px 0; font-size: .95rem; }
+
+/* Interruptor das notificações */
+.linha-interruptor { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.interruptor { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; margin: 0; font-weight: 600; }
+.interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.interruptor .trilho { position: relative; width: 46px; height: 26px; border-radius: 999px; background: #cfc8b6; transition: background .2s; flex: none; }
+.interruptor .trilho::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.interruptor input:checked + .trilho { background: #2e7d4f; }
+.interruptor input:checked + .trilho::after { transform: translateX(20px); }
+.interruptor input:focus-visible + .trilho { outline: 3px solid var(--dourado); outline-offset: 2px; }
+.interruptor input:disabled + .trilho { opacity: .5; cursor: not-allowed; }
+
+/* Textos das mensagens */
+.idioma-mensagens { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 10px; }
+.idioma-mensagens select { width: auto; margin: 0; }
+.campos-mensagens { display: grid; gap: 14px; margin-bottom: 12px; }
+.campo-mensagem { display: grid; gap: 4px; margin: 0; }
+.campo-mensagem > span { font-weight: 600; font-size: .9rem; }
+.campo-mensagem textarea { width: 100%; font: inherit; font-size: .9rem; padding: 8px; border: 1px solid #d8cfb8; border-radius: 6px; resize: vertical; }
+.campo-mensagem .ligacao, .caixa-admin .ligacao { justify-self: start; background: none; border: 0; padding: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; font-size: .8rem; }
+.caixa-admin code { background: #f5f1e6; padding: 1px 4px; border-radius: 4px; font-size: .85em; }

@@ -7,7 +7,8 @@
     recusada: 'Recusada', cancelada: 'Cancelada',
   };
   const SEGUINTE = { confirmada: ['em_preparacao', 'Começar a preparar'], em_preparacao: ['pronta', 'Marcar como pronta'], pronta: ['levantada', 'Marcar como levantada'] };
-  const CANAL = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'email' };
+  const CANAL = { whatsapp: 'WhatsApp', sms: 'WhatsApp', email: 'email' };
+  const IDIOMA_NOME = { pt: 'português', en: 'inglês', es: 'espanhol', fr: 'francês' };
   const COM_MENSAGEM = ['aguarda_pagamento', 'recusada', 'confirmada', 'pronta'];
   const FECHADOS = ['levantada', 'recusada', 'cancelada'];
   const CHAVE = 'primesushi-admin';
@@ -52,18 +53,41 @@
     return horasCache[data];
   }
 
+  // ---------- Pedidos: três secções, cada uma com a sua ordenação (guardada no navegador) ----------
+  const CHAVE_ORDEM = 'primesushi-admin-ordem';
+  const ORDENS = { entrega: 'Data e hora de entrega', recente: 'Mais recente primeiro', antigo: 'Mais antigo primeiro' };
+  let ordemSeccoes = {};
+  try { ordemSeccoes = JSON.parse(localStorage.getItem(CHAVE_ORDEM)) || {}; } catch { /* sem armazenamento */ }
+  const quandoEntrega = (e) => e.dataLevantamento + e.horaLevantamento;
+  const ORDENAR = {
+    entrega: (a, b) => quandoEntrega(a).localeCompare(quandoEntrega(b)),
+    recente: (a, b) => String(b.criadaEm).localeCompare(String(a.criadaEm)),
+    antigo: (a, b) => String(a.criadaEm).localeCompare(String(b.criadaEm)),
+  };
+  for (const sec of document.querySelectorAll('.seccao-pedidos')) {
+    const sel = sec.querySelector('[data-ordem]');
+    const nome = sec.dataset.seccao;
+    sel.replaceChildren(...Object.entries(ORDENS).map(([v, t]) => el('option', { value: v, selected: (ordemSeccoes[nome] || 'entrega') === v }, t)));
+    sel.addEventListener('change', () => {
+      ordemSeccoes[nome] = sel.value;
+      try { localStorage.setItem(CHAVE_ORDEM, JSON.stringify(ordemSeccoes)); } catch { /* */ }
+      sel.blur();
+      carregar();
+    });
+  }
+  const aTratar = (e) => e.estado === 'pendente' || e.estado === 'pagamento_enviado' || porEnviar(e);
+
   let aDesenhar = false;
   async function carregar() {
-    // Não redesenha enquanto alguém está a escrever num campo do painel
+    // Não redesenha enquanto alguém está a escrever num campo de um cartão
     const ativo = document.activeElement;
-    if (ativo && $('lista').contains(ativo) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ativo.tagName)) return;
+    if (ativo && ativo.closest && ativo.closest('[data-cartoes]') && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ativo.tagName)) return;
     if (aDesenhar) return;
     aDesenhar = true;
     try {
-      const filtro = $('filtro-data');
       let dados;
       try {
-        dados = await api('api/admin/encomendas' + (filtro.value ? `?data=${filtro.value}` : ''));
+        dados = await api('api/admin/encomendas');
       } catch (e) {
         if (e.status === 401 || e.status === 503) {
           try { sessionStorage.removeItem(CHAVE); } catch { /* */ }
@@ -80,19 +104,33 @@
       if (novas.length) { document.title = `(${pendentes.length}) Novo pedido! · ${tituloOriginal}`; apitar(); notificarNoEcra(novas); }
       conhecidas = chaves;
 
+      const hoje = dados.hoje;
       const mostrarFechadas = $('mostrar-fechadas').checked;
       const recente = (e) => e.recusadaPeloCliente && Date.now() - Date.parse(e.atualizadaEm || 0) < 2 * 3600 * 1000;
-      const lista = dados.encomendas.filter((e) => mostrarFechadas || !FECHADOS.includes(e.estado) || recente(e));
-      const ordem = ['pendente', 'pagamento_enviado', 'aguarda_pagamento', 'confirmada', 'em_preparacao', 'pronta', 'levantada', 'recusada', 'cancelada'];
-      lista.sort((a, b) => ordem.indexOf(a.estado) - ordem.indexOf(b.estado) || (a.dataLevantamento + a.horaLevantamento).localeCompare(b.dataLevantamento + b.horaLevantamento));
+      const visiveis = dados.encomendas.filter((e) => mostrarFechadas || !FECHADOS.includes(e.estado) || recente(e));
+      const grupos = { tratar: [], hoje: [], proximos: [] };
+      for (const e of visiveis) {
+        if (aTratar(e)) grupos.tratar.push(e);
+        else if (e.dataLevantamento > hoje) grupos.proximos.push(e);
+        else grupos.hoje.push(e); // hoje, ou dias anteriores ainda por fechar
+      }
 
+      const ordem = ['pendente', 'pagamento_enviado', 'aguarda_pagamento', 'confirmada', 'em_preparacao', 'pronta', 'levantada', 'recusada', 'cancelada'];
       const contagem = {};
       for (const e of dados.encomendas) contagem[e.estado] = (contagem[e.estado] || 0) + 1;
       const nPorEnviar = dados.encomendas.filter(porEnviar).length;
       $('resumo').replaceChildren(...ordem.filter((k) => contagem[k]).map((k) => el('span', {}, `${NOMES[k]}: ${contagem[k]}`)),
         nPorEnviar ? el('span', { class: 'resumo-por-enviar' }, `✉ Mensagens por enviar: ${nPorEnviar}`) : null);
-      const cartoes = await Promise.all(lista.map(cartao));
-      $('lista').replaceChildren(...(cartoes.length ? cartoes : [el('p', { class: 'vazio-lista' }, filtro.value ? 'Sem encomendas para mostrar neste dia.' : 'Sem encomendas para hoje nem para os próximos dias.')]));
+
+      const VAZIO = { tratar: 'Nada para tratar neste momento.', hoje: 'Sem pedidos para hoje.', proximos: 'Sem pedidos para os próximos dias.' };
+      for (const sec of document.querySelectorAll('.seccao-pedidos')) {
+        const nome = sec.dataset.seccao;
+        const lista = grupos[nome].slice().sort(ORDENAR[ordemSeccoes[nome]] || ORDENAR.entrega);
+        const cartoes = await Promise.all(lista.map(cartao));
+        sec.querySelector('[data-contagem]').textContent = lista.length ? `(${lista.length})` : '';
+        sec.classList.toggle('com-pedidos', lista.length > 0);
+        sec.querySelector('[data-cartoes]').replaceChildren(...(cartoes.length ? cartoes : [el('p', { class: 'vazio-lista' }, VAZIO[nome])]));
+      }
       $('atualizado').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`;
     } finally { aDesenhar = false; }
   }
@@ -109,7 +147,7 @@
       e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('div', { class: 'hora-pedida' }, `Pediu as ${e.horaPedida}`) : null,
       el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `,
         e.telefone ? el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone) : el('a', { href: `mailto:${e.email}` }, e.email),
-        el('span', { class: 'nota' }, ` (${CANAL[e.contacto] || 'SMS'})`)),
+        el('span', { class: 'nota' }, ` (${CANAL[e.contacto] || 'WhatsApp'}${e.idioma && e.idioma !== 'pt' ? ` · ${IDIOMA_NOME[e.idioma] || e.idioma}` : ''})`)),
       el('ul', {}, ...e.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`))),
       e.observacoes ? el('p', { class: 'obs' }, `Obs.: ${e.observacoes}`) : null,
       el('div', {}, 'Total: ', el('strong', {}, euro.format(e.total)), e.taxaEmbalagem ? ` (inclui embalagem ${euro.format(e.taxaEmbalagem)})` : ''),
@@ -175,30 +213,29 @@
 
   // Envio manual: mostra a mensagem e o botão do canal que o cliente escolheu
   function blocoMensagem(e) {
-    const canal = CANAL[e.contacto] || 'SMS';
+    const canal = e.contacto === 'email' ? 'email' : 'WhatsApp';
     const ultima = (e.mensagens || []).slice(-1)[0];
     const enviada = ultima && ultima.estado === 'enviada';
     const marcar = (sim) => api(`api/admin/encomendas/${e.id}/mensagem-enviada`, { method: 'POST', body: JSON.stringify({ enviada: sim }) }).then(() => carregar(), (err) => aviso(err.message));
-    const copiar = el('button', { type: 'button' }, 'Copiar mensagem');
+    const copiar = el('button', { type: 'button', title: 'Copiar o texto da mensagem' }, 'Copiar');
     copiar.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Não foi possível copiar'; }
+      try { await navigator.clipboard.writeText(e.mensagem.texto); copiar.textContent = 'Copiada!'; } catch { copiar.textContent = 'Erro'; }
     });
     // Só o canal que o cliente escolheu
-    const escolhido = CANAL[e.contacto] ? e.contacto : 'sms';
-    const ROTULO = { whatsapp: 'Enviar por WhatsApp', sms: 'Enviar por SMS', email: 'Enviar por email' };
+    const escolhido = e.contacto === 'email' ? 'email' : 'whatsapp';
+    const ROTULO = { whatsapp: 'WhatsApp', email: 'Email' };
     const href = e.mensagem[escolhido];
-    const enviar = href ? el('a', Object.assign({ href, class: 'whatsapp' }, escolhido === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {}), ROTULO[escolhido]) : null;
-    // Ao abrir o WhatsApp/SMS/email, regista que a mensagem foi enviada (sem impedir a abertura)
+    const enviar = href ? el('a', Object.assign({ href, class: 'whatsapp', title: e.mensagem.texto }, escolhido === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {}), ROTULO[escolhido]) : null;
+    // Ao abrir o WhatsApp ou o email, regista que a mensagem foi enviada (sem impedir a abertura)
     if (enviar && !enviada) enviar.addEventListener('click', () => { setTimeout(() => marcar(true), 300); });
     const extra = typeof window.abrirPedidoCliente === 'function'
       ? el('button', { type: 'button', onclick: () => window.abrirPedidoCliente(e.token) }, 'Ver como o cliente (demo)') : null;
     const hora = (iso) => new Date(iso).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
     const estadoEnvio = enviada
       ? el('div', { class: 'envio ok' }, `✓ Mensagem enviada por ${canal} às ${hora(ultima.enviadaEm)}.`, ' ', el('button', { type: 'button', class: 'ligacao', onclick: () => marcar(false) }, 'Desfazer'))
-      : el('div', { class: 'envio por-enviar' }, `Envie esta mensagem ao cliente por ${canal}:`);
+      : el('div', { class: 'envio por-enviar' }, `Enviar mensagem ao cliente (${canal}):`);
     return el('div', { class: 'bloco' + (enviada ? '' : ' a-enviar') },
       estadoEnvio,
-      el('div', { class: 'mensagem' }, e.mensagem.texto),
       el('div', { class: 'botoes' }, enviar, copiar,
         enviada ? null : el('button', { type: 'button', onclick: () => marcar(true) }, 'Já enviei'), extra));
   }
@@ -251,35 +288,35 @@
     const s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
     return Uint8Array.from(s, (c) => c.charCodeAt(0));
   }
-  function estadoNotificacoes(texto, ativo) {
-    $('caixa-notificacoes').hidden = false;
+  function estadoNotificacoes(texto, ativo, possivel = true) {
     $('notif-estado').textContent = texto;
-    $('notif-ativar').hidden = ativo;
-    $('notif-testar').hidden = !ativo || !subscricaoPush;
-    $('notif-desativar').hidden = !ativo || !subscricaoPush;
-    $('caixa-notificacoes').classList.toggle('ativas', ativo);
+    $('notif-interruptor').checked = ativo;
+    $('notif-interruptor').disabled = !possivel;
+    $('notif-testar').disabled = !ativo;
   }
   async function verNotificacoes() {
     if (!('Notification' in window)) {
-      if (iosSemAtalho) estadoNotificacoes('No iPhone/iPad, para receber notificações adicione esta página ao ecrã principal (Partilhar → Adicionar ao ecrã principal) e abra-a a partir daí.', false);
-      return;
+      return estadoNotificacoes(iosSemAtalho
+        ? 'No iPhone/iPad, para receber notificações adicione o backoffice ao ecrã principal (Partilhar → Adicionar ao ecrã principal) e abra-o a partir daí.'
+        : 'Este navegador não suporta notificações.', false, false);
     }
-    if (Notification.permission === 'denied') return estadoNotificacoes('As notificações estão bloqueadas neste navegador. Autorize-as nas definições do site.', false);
+    if (Notification.permission === 'denied') return estadoNotificacoes('As notificações estão bloqueadas neste navegador. Autorize-as nas definições do site e volte a esta página.', false, false);
     if (temPush) {
       try {
         const reg = await navigator.serviceWorker.register('sw.js');
         subscricaoPush = await reg.pushManager.getSubscription();
         if (subscricaoPush && Notification.permission === 'granted') {
           await api('api/admin/notificacoes', { method: 'POST', body: JSON.stringify(subscricaoPush) });
-          return estadoNotificacoes('🔔 Notificações ativas neste dispositivo, mesmo com o backoffice fechado.', true);
+          return estadoNotificacoes('Ativas neste dispositivo, mesmo com o backoffice fechado.', true);
         }
       } catch { /* continua sem push */ }
     }
-    if (Notification.permission === 'granted' && !temPush) return estadoNotificacoes('🔔 Notificações ativas enquanto o backoffice estiver aberto.', true);
-    estadoNotificacoes('Receba um aviso quando chega um pedido novo ou um comprovativo.', false);
+    if (Notification.permission === 'granted' && !temPush) return estadoNotificacoes(localStorage.getItem('primesushi-notif-local') === '0' ? 'Desativadas neste dispositivo.' : 'Ativas enquanto o backoffice estiver aberto.', localStorage.getItem('primesushi-notif-local') !== '0');
+    estadoNotificacoes('Desativadas neste dispositivo.', false);
   }
   async function ativarNotificacoes() {
     try {
+      try { localStorage.removeItem('primesushi-notif-local'); } catch { /* */ }
       const permissao = await Notification.requestPermission();
       if (permissao !== 'granted') return verNotificacoes();
       if (temPush) {
@@ -298,11 +335,12 @@
       try { await subscricaoPush.unsubscribe(); } catch { /* */ }
       subscricaoPush = null;
     }
-    estadoNotificacoes('Notificações desativadas neste dispositivo.', false);
+    try { localStorage.setItem('primesushi-notif-local', '0'); } catch { /* */ }
+    estadoNotificacoes('Desativadas neste dispositivo.', false);
   }
   function notificarNoEcra(novas) {
     // Se há push, o aviso já chega pelo service worker
-    if (subscricaoPush || !('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+    if (subscricaoPush || !('Notification' in window) || Notification.permission !== 'granted' || !document.hidden || localStorage.getItem('primesushi-notif-local') === '0') return;
     for (const e of novas.slice(0, 3)) {
       const titulo = e.estado === 'pendente' ? `Novo pedido n.º ${e.numero}` : `Comprovativo recebido · n.º ${e.numero}`;
       try {
@@ -311,10 +349,15 @@
       } catch { /* alguns navegadores só permitem notificações pelo service worker */ }
     }
   }
-  $('notif-ativar').addEventListener('click', ativarNotificacoes);
-  $('notif-desativar').addEventListener('click', desativarNotificacoes);
+  $('notif-interruptor').addEventListener('change', () => { if ($('notif-interruptor').checked) ativarNotificacoes(); else desativarNotificacoes(); });
   $('notif-testar').addEventListener('click', async () => {
-    try { await api('api/admin/notificacoes/teste', { method: 'POST', body: '{}' }); $('notif-testar').textContent = 'Teste enviado'; setTimeout(() => { $('notif-testar').textContent = 'Enviar teste'; }, 3000); } catch (e) { aviso(e.message); }
+    const b = $('notif-testar');
+    try {
+      if (subscricaoPush) await api('api/admin/notificacoes/teste', { method: 'POST', body: '{}' });
+      else new Notification('Prime Sushi · teste', { body: 'As notificações estão a funcionar neste dispositivo.', icon: 'marca/icone-192.png' });
+      b.textContent = 'Teste enviado';
+    } catch (e) { b.textContent = 'Não foi possível enviar'; $('notif-estado').textContent = e.message; }
+    setTimeout(() => { b.textContent = 'Enviar teste'; }, 3000);
   });
 
   function erroEntrar(msg) { $('erro-entrar').textContent = msg; $('erro-entrar').hidden = !msg; }
@@ -327,12 +370,10 @@
     carregar();
   });
   $('sair').addEventListener('click', () => { try { sessionStorage.removeItem(CHAVE); } catch { /* */ } palavraPasse = ''; conhecidas = null; mostrarPainel(false); });
-  $('filtro-data').addEventListener('change', carregar);
-  $('ver-proximas').addEventListener('click', () => { $('filtro-data').value = ''; carregar(); });
   $('mostrar-fechadas').addEventListener('change', carregar);
   $('dlg-fechar').addEventListener('click', () => $('dlg-comprovativo').close());
   window.addEventListener('focus', () => { document.title = tituloOriginal; });
-  window.recarregarBackoffice = () => { carregar(); if (!$('sep-horarios').hidden) carregarGrelha(); };
+  window.recarregarBackoffice = () => { carregar(); if (!$('sep-definicoes').hidden) carregarGrelha(); };
 
   // ---------- Horários: bloquear blocos de 15 minutos ----------
   let grelhaAtual = null;
@@ -401,7 +442,58 @@
     for (let i = 0; i < 7; i++) horarioEdit[i] = (d.horario[i] || []).map((p) => p.slice());
     desenharHorario();
     desenharFerias(d.ferias);
+    if (document.activeElement !== $('mbway')) $('mbway').value = d.mbway || '';
+    definicoesAtuais = d;
+    desenharMensagens();
   }
+
+  // ---------- Pagamento (MB WAY) e textos das mensagens ----------
+  let definicoesAtuais = null;
+  const NOMES_MENSAGENS = {
+    aceite: 'Pedido aceite (hora confirmada)',
+    aceite_ajustada: 'Pedido aceite com outra hora',
+    comprovativo_rejeitado: 'Pedir novo comprovativo',
+    recusada: 'Pedido recusado',
+    confirmada: 'Pagamento recebido e hora confirmada',
+    pronta: 'Pedido pronto para levantar',
+  };
+  function desenharMensagens() {
+    const d = definicoesAtuais;
+    if (!d) return;
+    const idioma = $('mensagens-idioma').value;
+    $('campos-mensagens').replaceChildren(...d.tiposMensagem.map((t) => {
+      const area = el('textarea', { name: t, rows: '3', maxlength: '1000' });
+      area.value = d.mensagens[idioma][t];
+      const repor = el('button', { type: 'button', class: 'ligacao' }, 'Repor texto predefinido');
+      repor.addEventListener('click', () => { area.value = d.mensagensPredefinidas[idioma][t]; });
+      const proprio = d.mensagens[idioma][t] !== d.mensagensPredefinidas[idioma][t];
+      return el('label', { class: 'campo-mensagem' },
+        el('span', {}, NOMES_MENSAGENS[t] || t, proprio ? el('small', { class: 'etiqueta-agora' }, ' · alterado') : null), area, repor);
+    }));
+  }
+  $('mensagens-idioma').addEventListener('change', desenharMensagens);
+  $('form-mensagens').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    $('mensagens-erro').hidden = true; $('mensagens-ok').hidden = true;
+    const textos = {};
+    for (const a of $('campos-mensagens').querySelectorAll('textarea')) textos[a.name] = a.value;
+    try {
+      desenharDefinicoes(await api('api/admin/mensagens', { method: 'POST', body: JSON.stringify({ idioma: $('mensagens-idioma').value, textos }) }));
+      $('mensagens-ok').hidden = false;
+      carregar();
+    } catch (e) { $('mensagens-erro').textContent = e.message; $('mensagens-erro').hidden = false; }
+  });
+  $('form-mbway').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    $('mbway-erro').hidden = true; $('mbway-ok').hidden = true;
+    try {
+      const d = await api('api/admin/mbway', { method: 'POST', body: JSON.stringify({ mbway: $('mbway').value }) });
+      $('mbway').blur();
+      desenharDefinicoes(d);
+      $('mbway-ok').hidden = false;
+      carregar();
+    } catch (e) { $('mbway-erro').textContent = e.message; $('mbway-erro').hidden = false; }
+  });
 
   function desenharHorario() {
     $('tabela-horario').replaceChildren(...ORDEM_DIAS.map((i) => {
@@ -469,9 +561,9 @@
       b.setAttribute('aria-pressed', String(ativo));
     }
     $('sep-pedidos').hidden = nome !== 'pedidos';
-    $('sep-horarios').hidden = nome !== 'horarios';
+    $('sep-definicoes').hidden = nome !== 'definicoes';
     $('sep-historico').hidden = nome !== 'historico';
-    if (nome === 'horarios') { carregarDefinicoes(); carregarGrelha(); } else if (nome === 'historico') carregarHistorico(); else carregar();
+    if (nome === 'definicoes') { carregarDefinicoes(); carregarGrelha(); verNotificacoes(); } else if (nome === 'historico') carregarHistorico(); else carregar();
   }
   // ---------- Histórico ----------
   let historicoAtual = [];
@@ -495,7 +587,7 @@
       const detalhe = el('tr', { class: 'detalhe', hidden: true }, el('td', { colspan: '6' },
         el('div', { class: 'detalhe-pedido' },
           el('div', {},
-            el('p', {}, el('strong', {}, 'Contacto: '), e.telefone || e.email, ` (${CANAL[e.contacto] || 'SMS'})`),
+            el('p', {}, el('strong', {}, 'Contacto: '), e.telefone || e.email, ` (${CANAL[e.contacto] || 'WhatsApp'})`),
             e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('p', {}, el('strong', {}, 'Hora pedida: '), e.horaPedida) : null,
             el('p', {}, el('strong', {}, 'Feito em: '), quando(e.criadaEm)),
             el('ul', {}, ...e.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''} · ${euro.format(i.precoUnitario * i.quantidade)}`))),

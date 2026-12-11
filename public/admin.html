@@ -38,26 +38,39 @@
       <nav class="separadores" aria-label="Secções do backoffice">
         <button type="button" class="separador ativo" data-sep="pedidos" aria-pressed="true">Pedidos</button>
         <button type="button" class="separador" data-sep="historico" aria-pressed="false">Histórico</button>
-        <button type="button" class="separador" data-sep="horarios" aria-pressed="false">Horários</button>
+        <button type="button" class="separador" data-sep="definicoes" aria-pressed="false">Definições</button>
       </nav>
-      <div id="caixa-notificacoes" class="caixa-notificacoes" hidden>
-        <span id="notif-estado"></span>
-        <button type="button" id="notif-ativar" class="botao-secundario">🔔 Ativar notificações</button>
-        <button type="button" id="notif-testar" class="botao-secundario" hidden>Enviar teste</button>
-        <button type="button" id="notif-desativar" class="botao-secundario" hidden>Desativar</button>
-      </div>
       <div id="sep-pedidos">
       <div class="barra">
-        <label>Dia de levantamento
-          <input type="date" id="filtro-data">
-        </label>
-        <button type="button" id="ver-proximas" class="botao-secundario">Hoje e próximos dias</button>
         <label class="caixa-marcar"><input type="checkbox" id="mostrar-fechadas"> Mostrar levantadas e canceladas</label>
         <span id="atualizado" class="nota"></span>
       </div>
       <div id="resumo" class="resumo"></div>
       <div id="aviso" class="erros" hidden></div>
-      <div id="lista" class="lista-encomendas"></div>
+      <div id="lista">
+        <section class="seccao-pedidos" data-seccao="tratar">
+          <header class="cabeca-seccao">
+            <h2>Pedidos a tratar <span class="contagem" data-contagem></span></h2>
+            <label>Ordenar <select data-ordem aria-label="Ordenar pedidos a tratar"></select></label>
+          </header>
+          <p class="nota">À espera de aceitação, de verificação do pagamento ou de uma mensagem ao cliente.</p>
+          <div class="lista-encomendas" data-cartoes></div>
+        </section>
+        <section class="seccao-pedidos" data-seccao="hoje">
+          <header class="cabeca-seccao">
+            <h2>Pedidos de hoje <span class="contagem" data-contagem></span></h2>
+            <label>Ordenar <select data-ordem aria-label="Ordenar pedidos de hoje"></select></label>
+          </header>
+          <div class="lista-encomendas" data-cartoes></div>
+        </section>
+        <section class="seccao-pedidos" data-seccao="proximos">
+          <header class="cabeca-seccao">
+            <h2>Pedidos dos próximos dias <span class="contagem" data-contagem></span></h2>
+            <label>Ordenar <select data-ordem aria-label="Ordenar pedidos dos próximos dias"></select></label>
+          </header>
+          <div class="lista-encomendas" data-cartoes></div>
+        </section>
+      </div>
       </div>
       <div id="sep-historico" hidden>
         <form id="form-historico" class="barra barra-historico">
@@ -91,7 +104,49 @@
         </div>
         <p class="nota">Todos os pedidos ficam guardados. Clique numa linha para ver o detalhe e o histórico do pedido.</p>
       </div>
-      <div id="sep-horarios" hidden>
+      <div id="sep-definicoes" hidden>
+        <section class="caixa-admin">
+          <h2>Notificações</h2>
+          <p class="nota">Receba um aviso neste dispositivo quando chega um pedido novo, um comprovativo ou um cancelamento, mesmo com o backoffice fechado. Ative em cada computador ou telemóvel que quer usar.</p>
+          <div class="linha-interruptor">
+            <label class="interruptor"><input type="checkbox" id="notif-interruptor" role="switch"><span class="trilho" aria-hidden="true"></span> <span id="notif-rotulo">Notificações neste dispositivo</span></label>
+            <button type="button" id="notif-testar" class="botao-secundario" disabled>Enviar teste</button>
+          </div>
+          <p id="notif-estado" class="nota"></p>
+        </section>
+
+        <section class="caixa-admin">
+          <h2>Pagamento</h2>
+          <p class="nota">Os clientes pagam por MB WAY. Este número aparece na página do pedido e nas mensagens de aceitação.</p>
+          <form id="form-mbway" class="linha-ferias nova">
+            <label>N.º de MB WAY <input type="tel" id="mbway" maxlength="25" placeholder="9xx xxx xxx" inputmode="tel"></label>
+            <button type="submit" class="principal">Guardar</button>
+            <span id="mbway-ok" class="nota" hidden>Guardado.</span>
+          </form>
+          <div id="mbway-erro" class="erros" hidden></div>
+        </section>
+
+        <section class="caixa-admin">
+          <h2>Textos das mensagens ao cliente</h2>
+          <p class="nota">Cada cliente recebe as mensagens no idioma em que fez o pedido. Pode usar estes marcadores, que são substituídos pelos dados do pedido: <code>{restaurante}</code> <code>{numero}</code> <code>{nome}</code> <code>{dia}</code> <code>{hora}</code> <code>{horaPedida}</code> <code>{valor}</code> <code>{mbway}</code> <code>{nota}</code> <code>{motivo}</code> <code>{link}</code>.</p>
+          <form id="form-mensagens">
+            <label class="idioma-mensagens">Idioma
+              <select id="mensagens-idioma">
+                <option value="pt">Português</option>
+                <option value="en">Inglês</option>
+                <option value="es">Espanhol</option>
+                <option value="fr">Francês</option>
+              </select>
+            </label>
+            <div id="campos-mensagens" class="campos-mensagens"></div>
+            <div class="botoes">
+              <button type="submit" class="principal">Guardar textos</button>
+              <span id="mensagens-ok" class="nota" hidden>Textos guardados.</span>
+            </div>
+          </form>
+          <div id="mensagens-erro" class="erros" hidden></div>
+        </section>
+
         <section class="caixa-admin">
           <h2>Férias e dias fechados</h2>
           <p class="nota">Durante estes períodos não se aceitam pedidos. Cada período desaparece sozinho quando a data de fim passar.</p>

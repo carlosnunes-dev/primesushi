@@ -1,10 +1,10 @@
 'use strict';
 
-const euro = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
-const NOMES_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const { t } = window.I18N;
+let euro = I18N.euro();
 const CHAVE_CARRINHO = 'primesushi-carrinho-v2';
 const SEP = '||';
-const ROTULOS = { vegan: 'Vegan', vegetariano: 'Vegetariano', picante: 'Picante' };
+
 
 const estado = {
   pratos: new Map(),
@@ -37,14 +37,19 @@ function formatarDia(dataIso) {
   const [dd, mm] = [String(d.getUTCDate()).padStart(2, '0'), String(d.getUTCMonth() + 1).padStart(2, '0')];
   const hojeIso = new Date(hoje.getTime() - hoje.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const amanha = new Date(Date.parse(hojeIso + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
-  const prefixo = dataIso === hojeIso ? 'Hoje' : dataIso === amanha ? 'Amanhã' : NOMES_DIAS[d.getUTCDay()];
+  const prefixo = dataIso === hojeIso ? t('hoje') : dataIso === amanha ? t('amanha') : t('dias')[d.getUTCDay()];
   return `${prefixo}, ${dd}/${mm}`;
 }
 
 // ---------- Informação do restaurante ----------
 
+let infoAtual = null;
 async function carregarInfo() {
-  const info = await (await fetch('api/info')).json();
+  desenharInfo(await (await fetch('api/info')).json());
+}
+function desenharInfo(info) {
+  infoAtual = info;
+  document.getElementById('subtitulo-local').textContent = t('subtitulo', { local: info.localidade || 'Albufeira' });
   estado.taxaEmbalagem = Number(info.taxaEmbalagemPorEncomenda) || 0;
   document.querySelectorAll('[data-info]').forEach((n) => { n.textContent = info[n.dataset.info] || ''; });
   // Telefones clicáveis, redes sociais e campos opcionais
@@ -70,34 +75,42 @@ async function carregarInfo() {
   const fmt = (d) => d.split('-').reverse().slice(0, 2).join('/');
   aviso.hidden = true;
   if (info.ferias && info.ferias.length) {
-    aviso.textContent = info.ferias.map((f) => `${f.motivo || 'Férias'}: de ${fmt(f.inicio)} a ${fmt(f.fim)} não aceitamos pedidos.`).join(' ');
+    aviso.textContent = info.ferias.map((f) => t('feriasAviso', { motivo: f.motivo || t('ferias'), de: fmt(f.inicio), ate: fmt(f.fim) })).join(' ');
     aviso.hidden = false;
   }
   const caixa = document.getElementById('horario-texto');
   const linhas = [1, 2, 3, 4, 5, 6, 0].map((d) => {
     const p = info.horario[String(d)] || [];
-    return el('li', {}, `${NOMES_DIAS[d]}: ${p.length ? p.map(([a, b]) => `${a}–${b}`).join(' e ') : 'encerrado'}`);
+    return el('li', {}, `${t('dias')[d]}: ${p.length ? p.map(([a, b]) => `${a}–${b}`).join(` ${t('e')} `) : t('encerrado')}`);
   });
-  caixa.replaceChildren(el('p', {}, el('strong', {}, 'Horário de take away')), el('ul', { class: 'horario' }, ...linhas));
+  caixa.replaceChildren(el('p', {}, el('strong', {}, t('horarioTakeaway'))), el('ul', { class: 'horario' }, ...linhas));
 }
 
 // ---------- Menu ----------
 
+let menuAtual = null;
 async function carregarMenu() {
   const menu = await (await fetch('api/menu')).json();
+  I18N.traduzirMenu(menu);
+  desenharMenu(menu);
+}
+function desenharMenu(menu) {
+  menuAtual = menu;
   const contentor = document.getElementById('menu');
   const nav = document.getElementById('categorias');
   contentor.replaceChildren();
+  nav.replaceChildren();
   for (const cat of menu.categorias) {
-    nav.append(el('a', { href: `#cat-${cat.id}` }, cat.nome));
+    nav.append(el('a', { href: `#cat-${cat.id}` }, I18N.categoria(cat)));
     const lista = el('div', { class: 'pratos' });
     for (const p of cat.pratos) {
       estado.pratos.set(p.id, p);
+      const tp = I18N.prato(p);
       let seletor = null;
       if (p.opcoes) {
-        seletor = el('select', { class: 'opcao', 'aria-label': `${p.opcoes.nome} para ${p.nome}` },
-          el('option', { value: '' }, `${p.opcoes.nome}…`),
-          ...p.opcoes.valores.map((v) => el('option', { value: v }, v)));
+        seletor = el('select', { class: 'opcao', 'aria-label': t('opcaoPara', { opcao: I18N.opcao(p.opcoes.nome), prato: tp.nome }) },
+          el('option', { value: '' }, `${I18N.opcao(p.opcoes.nome)}…`),
+          ...p.opcoes.valores.map((v) => el('option', { value: v }, I18N.opcao(v))));
       }
       if (seletor) {
         seletor.addEventListener('change', () => {
@@ -109,14 +122,14 @@ async function carregarMenu() {
           }
         });
       }
-      const foto = p.imagem ? el('img', { class: 'foto', src: p.imagem, alt: p.nome, loading: 'lazy', width: '600', height: '600' }) : null;
+      const foto = p.imagem ? el('img', { class: 'foto', src: p.imagem, alt: tp.nome, loading: 'lazy', width: '600', height: '600' }) : null;
       // Sem fotografia disponível (ficheiro em falta): mostra o prato sem imagem
       if (foto) foto.addEventListener('error', () => { foto.closest('.prato')?.classList.remove('com-foto'); foto.remove(); }, { once: true });
       if (seletor && foto && p.imagensOpcoes) {
         seletor.addEventListener('change', () => { if (p.imagensOpcoes[seletor.value]) foto.src = p.imagensOpcoes[seletor.value]; });
       }
       const botao = el('button', {
-            type: 'button', class: 'adicionar', 'data-prato': p.id, 'aria-label': `Adicionar ${p.nome}`,
+            type: 'button', class: 'adicionar', 'data-prato': p.id, 'aria-label': t('adicionarPrato', { prato: tp.nome }),
             onclick: () => {
               if (seletor && !seletor.value) {
                 // Sem opção escolhida: abre a lista e adiciona assim que o cliente escolher
@@ -130,19 +143,19 @@ async function carregarMenu() {
               alterar(seletor ? p.id + SEP + seletor.value : p.id, 1);
               animarAdicao(botao);
             },
-          }, '+ Adicionar');
-      const etiquetas = (p.etiquetas || []).map((t) => el('span', { class: `etiqueta ${t}` }, ROTULOS[t] || t));
+          }, t('adicionar'));
+      const etiquetas = (p.etiquetas || []).map((x) => el('span', { class: `etiqueta ${x}` }, t(x)));
       lista.append(el('article', { class: 'prato' + (foto ? ' com-foto' : '') },
         foto,
         el('div', { class: 'texto' },
-          el('h4', {}, p.nome, ...etiquetas),
-          p.descricao ? el('p', { class: 'descricao' }, p.descricao) : null,
+          el('h4', {}, tp.nome, ...etiquetas),
+          tp.descricao ? el('p', { class: 'descricao' }, tp.descricao) : null,
           el('p', { class: 'preco' }, euro.format(p.preco))),
         el('div', { class: 'acoes' },
           seletor,
           botao)));
     }
-    contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, cat.nome), lista));
+    contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, I18N.categoria(cat)), lista));
   }
   seguirCategoria();
   // Remove do carrinho pratos que já não existam no menu
@@ -171,7 +184,7 @@ function animarAdicao(botao) {
   }
   if (botao) {
     clearTimeout(botao._t);
-    botao.textContent = '✓ Adicionado';
+    botao.textContent = t('adicionado');
     botao.classList.add('adicionado');
     botao._flashAte = Date.now() + 1100;
     botao._t = setTimeout(() => marcarBotoes(), 1150);
@@ -186,7 +199,7 @@ function marcarBotoes() {
     const n = qtd[b.dataset.prato] || 0;
     b.classList.toggle('adicionado', n > 0);
     if (n > 0 && b._flashAte > Date.now()) continue; // ainda a mostrar "✓ Adicionado"
-    b.textContent = n > 0 ? `✓ ${n} · Adicionar` : '+ Adicionar';
+    b.textContent = n > 0 ? t('noPedido', { n }) : t('adicionar');
   }
 }
 
@@ -201,12 +214,13 @@ function desenharCarrinho() {
     if (!p) continue;
     total += p.preco * qtd;
     contagem += qtd;
+    const nome = I18N.prato(p).nome;
     ul.append(el('li', {},
-      el('span', { class: 'linha-nome' }, p.nome, opcao ? el('small', {}, opcao) : null),
+      el('span', { class: 'linha-nome' }, nome, opcao ? el('small', {}, I18N.opcao(opcao)) : null),
       el('span', { class: 'quantidade' },
-        el('button', { type: 'button', 'aria-label': `Retirar um ${p.nome}`, onclick: () => alterar(id, -1) }, '−'),
+        el('button', { type: 'button', 'aria-label': t('retirarUm', { prato: nome }), onclick: () => alterar(id, -1) }, '−'),
         el('span', {}, String(qtd)),
-        el('button', { type: 'button', 'aria-label': `Adicionar mais um ${p.nome}`, onclick: () => alterar(id, 1) }, '+')),
+        el('button', { type: 'button', 'aria-label': t('maisUm', { prato: nome }), onclick: () => alterar(id, 1) }, '+')),
       el('span', { class: 'linha-preco' }, euro.format(p.preco * qtd))));
   }
   document.getElementById('vazio').hidden = contagem > 0;
@@ -259,27 +273,27 @@ async function enviar(evento) {
   });
 
   const erros = [];
-  if (!itens.length) erros.push('Adicione pelo menos um prato à encomenda.');
-  if (!dados.nome.trim()) erros.push('Indique o seu nome.');
+  if (!itens.length) erros.push(t('erroVazio'));
+  if (!dados.nome.trim()) erros.push(t('erroNome'));
   if (dados.contacto === 'email') {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((dados.email || '').trim())) erros.push('Indique um email válido.');
-  } else if (!/^\+?[0-9 ]{9,20}$/.test((dados.telefone || '').trim())) erros.push('Indique um número de telemóvel válido.');
-  if (!dados.dataLevantamento || !dados.horaLevantamento) erros.push('Escolha o dia e a hora de levantamento.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((dados.email || '').trim())) erros.push(t('erroEmail'));
+  } else if (!/^\+?[0-9 ]{9,20}$/.test((dados.telefone || '').trim())) erros.push(t('erroTelefone'));
+  if (!dados.dataLevantamento || !dados.horaLevantamento) erros.push(t('erroDiaHora'));
   mostrarErros(erros);
   if (erros.length) return;
 
   const botao = document.getElementById('enviar');
   botao.disabled = true;
-  botao.textContent = 'A enviar…';
+  botao.textContent = t('aEnviar');
   try {
     const resp = await fetch('api/encomendas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...dados, itens }),
+      body: JSON.stringify({ ...dados, itens, idioma: I18N.idioma() }),
     });
     const corpo = await resp.json();
     if (!resp.ok) {
-      mostrarErros(corpo.erros || ['Não foi possível enviar a encomenda. Tente novamente.']);
+      mostrarErros((corpo.erros || [t('erroEnviar')]).map(I18N.erro));
       if (resp.status === 409) carregarHorarios();
       return;
     }
@@ -291,22 +305,25 @@ async function enviar(evento) {
     atualizarContacto();
     carregarHorarios();
   } catch {
-    mostrarErros(['Sem ligação ao servidor. Verifique a internet e tente novamente.']);
+    mostrarErros([t('erroLigacao')]);
   } finally {
     botao.disabled = estado.dias.length === 0;
-    botao.textContent = 'Enviar pedido';
+    botao.textContent = t('enviarPedido');
   }
 }
 
 function mostrarConfirmacao(enc) {
   document.getElementById('conf-numero').textContent = enc.numero;
-  document.getElementById('conf-quando').textContent = `${formatarDia(enc.dataLevantamento)} às ${enc.horaLevantamento}`;
+  document.getElementById('conf-quando').textContent = t('diaHora', { dia: formatarDia(enc.dataLevantamento), hora: enc.horaLevantamento });
   document.getElementById('conf-total').textContent = euro.format(enc.total);
   const link = typeof window.linkPedido === 'function' ? window.linkPedido(enc.token) : `pedido.html?t=${encodeURIComponent(enc.token)}`;
   document.getElementById('conf-link').href = link;
   try { localStorage.setItem('primesushi-ultimo-pedido', enc.token); } catch { /* sem armazenamento */ }
   document.getElementById('conf-itens').replaceChildren(
-    ...enc.itens.map((i) => el('li', {}, `${i.quantidade} × ${i.nome}${i.opcao ? ` (${i.opcao})` : ''}`)));
+    ...enc.itens.map((i) => {
+      const p = estado.pratos.get(i.id);
+      return el('li', {}, `${i.quantidade} × ${p ? I18N.prato(p).nome : i.nome}${i.opcao ? ` (${I18N.opcao(i.opcao)})` : ''}`);
+    }));
   document.getElementById('confirmacao').showModal();
 }
 
@@ -336,7 +353,6 @@ function atualizarContacto() {
   const porEmail = canal === 'email';
   document.getElementById('campo-email').hidden = !porEmail;
   document.getElementById('campo-telefone').hidden = porEmail;
-  document.getElementById('rotulo-telefone').textContent = canal === 'sms' ? 'Número de telemóvel' : 'Número de WhatsApp';
   document.getElementById('email').required = porEmail;
   document.getElementById('telefone').required = !porEmail;
 }
@@ -352,3 +368,16 @@ carregarMenu();
 carregarHorarios();
 setInterval(carregarHorarios, 60000);
 window.recarregarHorarios = () => { carregarHorarios(); carregarInfo(); };
+
+// Mudança de idioma: volta a desenhar o que é gerado pelo código
+function aplicarIdioma() {
+  euro = I18N.euro();
+  if (document.getElementById('vista-site') == null || !document.getElementById('vista-site').hidden) document.title = t('titulo');
+  if (infoAtual) desenharInfo(infoAtual);
+  if (menuAtual) desenharMenu(menuAtual);
+  else desenharCarrinho();
+  const selDia = document.getElementById('dia');
+  for (const o of selDia.options) o.textContent = formatarDia(o.value);
+}
+document.addEventListener('idioma', aplicarIdioma);
+if (I18N.idioma() !== 'pt') document.title = t('titulo');

@@ -117,7 +117,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ---------- Cliente ----------
 
 app.get('/api/info', responder(() => enc.infoPublica()));
-app.get('/api/menu', (req, res) => res.json(menu));
+// Traduções do menu (inglês, espanhol, francês) para a interface do cliente
+const traducoesMenu = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'menu-traducoes.json'), 'utf8'));
+const menuPublico = Object.assign({}, menu, { traducoes: traducoesMenu });
+app.get('/api/menu', (req, res) => res.json(menuPublico));
 app.get('/api/horarios', responder(() => ({ dias: enc.diasDisponiveis() })));
 
 app.post('/api/encomendas', responder((req, res) => {
@@ -180,6 +183,8 @@ app.post('/api/admin/notificacoes/teste', exigirAdmin, responder(() => {
 }));
 app.get('/api/admin/horas', exigirAdmin, responder((req) => ({ horas: enc.horasDoDia(String(req.query.data || '')) })));
 app.get('/api/admin/definicoes', exigirAdmin, responder(() => enc.lerDefinicoes()));
+app.post('/api/admin/mbway', exigirAdmin, responder((req) => enc.guardarMbway((req.body || {}).mbway)));
+app.post('/api/admin/mensagens', exigirAdmin, responder((req) => enc.guardarMensagens(req.body || {})));
 app.post('/api/admin/horario', exigirAdmin, responder((req) => enc.definirHorario((req.body || {}).horario)));
 app.post('/api/admin/ferias', exigirAdmin, responder((req) => enc.guardarFerias(req.body || {})));
 app.delete('/api/admin/ferias/:id', exigirAdmin, responder((req) => enc.apagarFerias(req.params.id)));

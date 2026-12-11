@@ -8,7 +8,7 @@ Site para os clientes do Prime Sushi (Albufeira) pedirem take away, com um backo
 2. **O restaurante aceita ou recusa** no backoffice (`/admin.html`). Ao aceitar, confirma a hora pedida ou propõe outra, e pode juntar uma nota.
 3. **O restaurante envia ao cliente a mensagem** com a hora e o link (pelo canal que o cliente escolheu). Na página do pedido escolhe: **paga** (MB WAY ou transferência) e **envia o comprovativo**, ou **recusa** e cancela o pedido.
 4. **O restaurante verifica o comprovativo**, confirma o pagamento e a hora de entrega (pode ainda ajustá-la). O restaurante envia a mensagem de confirmação.
-5. No separador **Horários** do backoffice, o restaurante altera o horário de funcionamento, marca períodos de férias (que desaparecem sozinhos depois de passarem) e bloqueia blocos de 15 minutos (um a um, por período ou o dia todo). Os clientes só veem as horas livres. A lotação por bloco define-se em `encomendasPorIntervalo`.
+5. No separador **Definições** do backoffice, o restaurante liga as notificações, indica o n.º de MB WAY, edita os textos das mensagens (em português, inglês, espanhol e francês), altera o horário de funcionamento, marca períodos de férias (que desaparecem sozinhos depois de passarem) e bloqueia blocos de 15 minutos (um a um, por período ou o dia todo). Os clientes só veem as horas livres. A lotação por bloco define-se em `encomendasPorIntervalo`.
 6. No backoffice, a encomenda passa por *em preparação*, *pronta* (com mensagem ao cliente) e *levantada*.
 
 **As mensagens são enviadas à mão** (não há envio automático). Sempre que há uma mensagem para o cliente, o backoffice mostra-a com o botão do canal que o cliente escolheu (abre o WhatsApp, a app de SMS ou o email com o texto pronto) e marca-a como enviada; os pedidos com mensagem por enviar ficam assinalados. Cada mensagem leva o link do pedido.
@@ -41,6 +41,10 @@ Variáveis de ambiente:
 > ⚠️ Morada, telefone, email e horário estão com **marcadores a confirmar**. Têm de ser substituídos pelos dados reais antes de o site ir para o ar.
 
 Depois de alterar um ficheiro de configuração, reinicie o servidor.
+
+## Idiomas
+
+O site do cliente está em português, inglês, espanhol e francês (bandeiras no topo; por omissão usa o idioma do sistema, ou português). Textos da interface em `public/i18n.js`; traduções do menu em `config/menu-traducoes.json`. O pedido guarda o idioma e as mensagens ao cliente seguem-no.
 
 ## Notificações do backoffice
 

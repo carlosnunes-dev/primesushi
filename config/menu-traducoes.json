@@ -1,0 +1,1595 @@
+{
+ "categorias": {
+  "entradas-quentes": {
+   "en": "Hot starters",
+   "es": "Entrantes calientes",
+   "fr": "Entrées chaudes"
+  },
+  "entradas-frias": {
+   "en": "Cold starters",
+   "es": "Entrantes fríos",
+   "fr": "Entrées froides"
+  },
+  "sashimi": {
+   "en": "Sashimi",
+   "es": "Sashimi",
+   "fr": "Sashimi"
+  },
+  "niguiri": {
+   "en": "Nigiri",
+   "es": "Niguiri",
+   "fr": "Nigiri"
+  },
+  "uramaki": {
+   "en": "Uramaki",
+   "es": "Uramaki",
+   "fr": "Uramaki"
+  },
+  "hosomaki": {
+   "en": "Hosomaki",
+   "es": "Hosomaki",
+   "fr": "Hosomaki"
+  },
+  "combinados": {
+   "en": "Combos",
+   "es": "Combinados",
+   "fr": "Assortiments"
+  },
+  "katsu-sando": {
+   "en": "Katsu sando",
+   "es": "Katsu sando",
+   "fr": "Katsu sando"
+  },
+  "yakisoba": {
+   "en": "Yakisoba",
+   "es": "Yakisoba",
+   "fr": "Yakisoba"
+  },
+  "ramen": {
+   "en": "Ramen",
+   "es": "Ramen",
+   "fr": "Ramen"
+  },
+  "padthai": {
+   "en": "Pad thai",
+   "es": "Pad thai",
+   "fr": "Pad thaï"
+  },
+  "poke": {
+   "en": "Poke",
+   "es": "Poke",
+   "fr": "Poke"
+  },
+  "bao": {
+   "en": "Bao",
+   "es": "Bao",
+   "fr": "Bao"
+  },
+  "bento-criancas": {
+   "en": "Bentō (kids)",
+   "es": "Bentō (niños)",
+   "fr": "Bentō (enfants)"
+  },
+  "extras": {
+   "en": "Extras",
+   "es": "Extras",
+   "fr": "Suppléments"
+  },
+  "sobremesas": {
+   "en": "Desserts",
+   "es": "Postres",
+   "fr": "Desserts"
+  }
+ },
+ "pratos": {
+  "eq-sopa-miso": {
+   "en": {
+    "nome": "Miso soup"
+   },
+   "es": {
+    "nome": "Sopa de miso"
+   },
+   "fr": {
+    "nome": "Soupe miso"
+   }
+  },
+  "eq-edamame-trufado": {
+   "en": {
+    "nome": "Truffled edamame"
+   },
+   "fr": {
+    "nome": "Edamame à la truffe"
+   }
+  },
+  "eq-harumaki-4-uni": {
+   "en": {
+    "nome": "Harumaki (4 pcs)",
+    "descricao": "Vegetable spring rolls."
+   },
+   "es": {
+    "nome": "Harumaki (4 uds.)",
+    "descricao": "Rollitos de verduras."
+   },
+   "fr": {
+    "nome": "Harumaki (4 pcs)",
+    "descricao": "Rouleaux croustillants aux légumes."
+   }
+  },
+  "eq-gyoza-vegetais-4-uni": {
+   "en": {
+    "nome": "Vegetable gyoza (4 pcs)"
+   },
+   "es": {
+    "nome": "Gyoza de verduras (4 uds.)"
+   },
+   "fr": {
+    "nome": "Gyoza aux légumes (4 pcs)"
+   }
+  },
+  "eq-gyoza-frango-4-uni": {
+   "en": {
+    "nome": "Chicken gyoza (4 pcs)"
+   },
+   "es": {
+    "nome": "Gyoza de pollo (4 uds.)"
+   },
+   "fr": {
+    "nome": "Gyoza au poulet (4 pcs)"
+   }
+  },
+  "eq-gyoza-wagyu-4-uni": {
+   "en": {
+    "nome": "Wagyu gyoza (4 pcs)"
+   },
+   "es": {
+    "nome": "Gyoza de wagyu (4 uds.)"
+   },
+   "fr": {
+    "nome": "Gyoza au wagyu (4 pcs)"
+   }
+  },
+  "eq-hot-roll-6-uni": {
+   "en": {
+    "nome": "Hot roll (6 pcs)",
+    "descricao": "Fried salmon and Philadelphia roll."
+   },
+   "es": {
+    "nome": "Hot roll (6 uds.)",
+    "descricao": "Rollo frito de salmón y Philadelphia."
+   },
+   "fr": {
+    "nome": "Hot roll (6 pcs)",
+    "descricao": "Rouleau frit au saumon et Philadelphia."
+   }
+  },
+  "eq-ebi-hot-6-uni": {
+   "en": {
+    "nome": "Ebi hot (6 pcs)",
+    "descricao": "Fried shrimp and Philadelphia roll."
+   },
+   "es": {
+    "nome": "Ebi hot (6 uds.)",
+    "descricao": "Rollo frito de gambas y Philadelphia."
+   },
+   "fr": {
+    "nome": "Ebi hot (6 pcs)",
+    "descricao": "Rouleau frit aux crevettes et Philadelphia."
+   }
+  },
+  "eq-sake-hara-6-uni": {
+   "en": {
+    "nome": "Sake hara (6 pcs)",
+    "descricao": "Seared salmon, shrimp tempura, Philadelphia and oyster sauce."
+   },
+   "es": {
+    "nome": "Sake hara (6 uds.)",
+    "descricao": "Salmón braseado, tempura de gambas, Philadelphia y salsa de ostras."
+   },
+   "fr": {
+    "nome": "Sake hara (6 pcs)",
+    "descricao": "Saumon snacké, tempura de crevettes, Philadelphia et sauce huître."
+   }
+  },
+  "eq-hikarimono-4-uni": {
+   "en": {
+    "nome": "Hikarimono (4 pcs)",
+    "descricao": "Sautéed shrimp, grilled salmon, seasoned Japanese mustard and teriyaki."
+   },
+   "es": {
+    "nome": "Hikarimono (4 uds.)",
+    "descricao": "Gambas salteadas, salmón a la parrilla, mostaza japonesa aliñada y teriyaki."
+   },
+   "fr": {
+    "nome": "Hikarimono (4 pcs)",
+    "descricao": "Crevettes sautées, saumon grillé, moutarde japonaise assaisonnée et teriyaki."
+   }
+  },
+  "eq-tempura-camarao-6-uni": {
+   "en": {
+    "nome": "Shrimp tempura (6 pcs)"
+   },
+   "es": {
+    "nome": "Tempura de gambas (6 uds.)"
+   },
+   "fr": {
+    "nome": "Tempura de crevettes (6 pcs)"
+   }
+  },
+  "ef-alga-wakame": {
+   "en": {
+    "nome": "Wakame seaweed"
+   },
+   "fr": {
+    "nome": "Algue wakame"
+   }
+  },
+  "ef-sunomono": {
+   "en": {
+    "descricao": "Cucumber salad."
+   },
+   "es": {
+    "descricao": "Ensalada de pepino."
+   },
+   "fr": {
+    "descricao": "Salade de concombre."
+   }
+  },
+  "ef-taco-ceviche-2-uni": {
+   "en": {
+    "nome": "Taco ceviche (2 pcs)",
+    "descricao": "Salmon, white fish, guacamole and roe."
+   },
+   "es": {
+    "nome": "Taco ceviche (2 uds.)",
+    "descricao": "Salmón, pescado blanco, guacamole y huevas."
+   },
+   "fr": {
+    "nome": "Taco ceviche (2 pcs)",
+    "descricao": "Saumon, poisson blanc, guacamole et œufs de poisson."
+   }
+  },
+  "ef-taco-ebi-furai-2-uni": {
+   "en": {
+    "nome": "Taco ebi furai (2 pcs)",
+    "descricao": "Shrimp tempura, chard, spicy mayonnaise and chives."
+   },
+   "es": {
+    "nome": "Taco ebi furai (2 uds.)",
+    "descricao": "Tempura de gambas, acelga, mayonesa picante y cebollino."
+   },
+   "fr": {
+    "nome": "Taco ebi furai (2 pcs)",
+    "descricao": "Tempura de crevettes, blette, mayonnaise épicée et ciboulette."
+   }
+  },
+  "ef-carpaccio-salmao": {
+   "en": {
+    "nome": "Salmon carpaccio",
+    "descricao": "Salmon, salad, ikura and sauce."
+   },
+   "es": {
+    "nome": "Carpaccio de salmón",
+    "descricao": "Salmón, ensalada, ikura y salsa."
+   },
+   "fr": {
+    "nome": "Carpaccio de saumon",
+    "descricao": "Saumon, salade, ikura et sauce."
+   }
+  },
+  "ef-carpaccio-hotate": {
+   "en": {
+    "descricao": "Scallop, salad, roe, sauce and lime zest."
+   },
+   "es": {
+    "descricao": "Vieira, ensalada, huevas, salsa y ralladura de lima."
+   },
+   "fr": {
+    "descricao": "Saint-Jacques, salade, œufs de poisson, sauce et zeste de citron vert."
+   }
+  },
+  "ef-carpaccio-sacho": {
+   "en": {
+    "descricao": "Salmon, tuna, white fish, salad, roe and sauce."
+   },
+   "es": {
+    "descricao": "Salmón, atún, pescado blanco, ensalada, huevas y salsa."
+   },
+   "fr": {
+    "descricao": "Saumon, thon, poisson blanc, salade, œufs de poisson et sauce."
+   }
+  },
+  "ef-ceviche": {
+   "en": {
+    "descricao": "Salmon, white fish and tiger's milk."
+   },
+   "es": {
+    "descricao": "Salmón, pescado blanco y leche de tigre."
+   },
+   "fr": {
+    "descricao": "Saumon, poisson blanc et lait de tigre."
+   }
+  },
+  "ef-salmao-tataki": {
+   "en": {
+    "nome": "Salmon tataki",
+    "descricao": "Seared salmon with sesame, salad, Prime sauce and roe."
+   },
+   "es": {
+    "nome": "Tataki de salmón",
+    "descricao": "Salmón marcado con sésamo, ensalada, salsa Prime y huevas."
+   },
+   "fr": {
+    "nome": "Tataki de saumon",
+    "descricao": "Saumon snacké au sésame, salade, sauce Prime et œufs de poisson."
+   }
+  },
+  "ef-spicy-tataki": {
+   "en": {
+    "descricao": "Seared tuna with spicy sauce, sesame and wakame seaweed."
+   },
+   "es": {
+    "descricao": "Atún braseado con salsa picante, sésamo y alga wakame."
+   },
+   "fr": {
+    "descricao": "Thon snacké, sauce épicée, sésame et algue wakame."
+   }
+  },
+  "ef-tartar-kimchee": {
+   "en": {
+    "nome": "Kimchee tartare",
+    "descricao": "Salmon, kimchee sauce, leek, sesame and chives."
+   },
+   "es": {
+    "descricao": "Salmón, salsa kimchee, puerro, sésamo y cebollino."
+   },
+   "fr": {
+    "nome": "Tartare kimchee",
+    "descricao": "Saumon, sauce kimchee, poireau, sésame et ciboulette."
+   }
+  },
+  "ef-tartar-atum": {
+   "en": {
+    "nome": "Tuna tartare",
+    "descricao": "Tuna, avocado, spicy sauce, wakame seaweed, quail egg and sesame."
+   },
+   "es": {
+    "nome": "Tartar de atún",
+    "descricao": "Atún, aguacate, salsa picante, alga wakame, huevo de codorniz y sésamo."
+   },
+   "fr": {
+    "nome": "Tartare de thon",
+    "descricao": "Thon, avocat, sauce épicée, algue wakame, œuf de caille et sésame."
+   }
+  },
+  "ef-tartar-toro-90-g": {
+   "en": {
+    "nome": "Toro tartare 90 g",
+    "descricao": "Tuna belly, kizami wasabi, sauce, chives, quail egg and caviar."
+   },
+   "es": {
+    "nome": "Tartar de toro 90 g",
+    "descricao": "Ventresca de atún, kizami wasabi, salsa, cebollino, huevo de codorniz y caviar."
+   },
+   "fr": {
+    "nome": "Tartare de toro 90 g",
+    "descricao": "Ventrèche de thon, kizami wasabi, sauce, ciboulette, œuf de caille et caviar."
+   }
+  },
+  "sashimi-sashimi-salmao-6-fatias": {
+   "en": {
+    "nome": "Salmon sashimi (6 slices)"
+   },
+   "es": {
+    "nome": "Sashimi de salmón (6 lonchas)"
+   },
+   "fr": {
+    "nome": "Sashimi de saumon (6 tranches)"
+   }
+  },
+  "sashimi-sashimi-atum-6-fatias": {
+   "en": {
+    "nome": "Tuna sashimi (6 slices)"
+   },
+   "es": {
+    "nome": "Sashimi de atún (6 lonchas)"
+   },
+   "fr": {
+    "nome": "Sashimi de thon (6 tranches)"
+   }
+  },
+  "sashimi-sashimi-shiromi-6-fatias": {
+   "en": {
+    "nome": "Sashimi shiromi (6 slices)",
+    "descricao": "White fish."
+   },
+   "es": {
+    "nome": "Sashimi shiromi (6 lonchas)",
+    "descricao": "Pescado blanco."
+   },
+   "fr": {
+    "nome": "Sashimi shiromi (6 tranches)",
+    "descricao": "Poisson blanc."
+   }
+  },
+  "sashimi-sashimi-toro-caviar-6-fatias": {
+   "en": {
+    "nome": "Sashimi toro | caviar (6 slices)",
+    "descricao": "Tuna belly."
+   },
+   "es": {
+    "nome": "Sashimi toro | caviar (6 lonchas)",
+    "descricao": "Ventresca de atún."
+   },
+   "fr": {
+    "nome": "Sashimi toro | caviar (6 tranches)",
+    "descricao": "Ventrèche de thon."
+   }
+  },
+  "sashimi-sashimi-moriwase-24-fatias": {
+   "en": {
+    "nome": "Sashimi moriwase (24 slices)"
+   },
+   "es": {
+    "nome": "Sashimi moriwase (24 lonchas)"
+   },
+   "fr": {
+    "nome": "Sashimi moriwase (24 tranches)"
+   }
+  },
+  "niguiri-niguiri-salmao-4-uni": {
+   "en": {
+    "nome": "Salmon nigiri (4 pcs)"
+   },
+   "es": {
+    "nome": "Niguiri de salmón (4 uds.)"
+   },
+   "fr": {
+    "nome": "Nigiri saumon (4 pcs)"
+   }
+  },
+  "niguiri-niguiri-atum-4-uni": {
+   "en": {
+    "nome": "Tuna nigiri (4 pcs)"
+   },
+   "es": {
+    "nome": "Niguiri de atún (4 uds.)"
+   },
+   "fr": {
+    "nome": "Nigiri thon (4 pcs)"
+   }
+  },
+  "niguiri-niguiri-shiromi-4-uni": {
+   "en": {
+    "nome": "Shiromi nigiri (4 pcs)",
+    "descricao": "White fish."
+   },
+   "es": {
+    "nome": "Niguiri shiromi (4 uds.)",
+    "descricao": "Pescado blanco."
+   },
+   "fr": {
+    "nome": "Nigiri shiromi (4 pcs)",
+    "descricao": "Poisson blanc."
+   }
+  },
+  "niguiri-niguiri-toro-caviar-4-uni": {
+   "en": {
+    "nome": "Toro | caviar nigiri (4 pcs)",
+    "descricao": "Tuna belly."
+   },
+   "es": {
+    "nome": "Niguiri toro | caviar (4 uds.)",
+    "descricao": "Ventresca de atún."
+   },
+   "fr": {
+    "nome": "Nigiri toro | caviar (4 pcs)",
+    "descricao": "Ventrèche de thon."
+   }
+  },
+  "niguiri-niguiri-hotate-4-uni": {
+   "en": {
+    "nome": "Hotate nigiri (4 pcs)",
+    "descricao": "Scallop."
+   },
+   "es": {
+    "nome": "Niguiri hotate (4 uds.)",
+    "descricao": "Vieira."
+   },
+   "fr": {
+    "nome": "Nigiri hotate (4 pcs)",
+    "descricao": "Saint-Jacques."
+   }
+  },
+  "niguiri-niguiri-trufado-4-uni": {
+   "en": {
+    "nome": "Truffled nigiri (4 pcs)",
+    "descricao": "Seared salmon."
+   },
+   "es": {
+    "nome": "Niguiri trufado (4 uds.)",
+    "descricao": "Salmón braseado."
+   },
+   "fr": {
+    "nome": "Nigiri à la truffe (4 pcs)",
+    "descricao": "Saumon snacké."
+   }
+  },
+  "niguiri-niguiri-wagyu-4-uni": {
+   "en": {
+    "nome": "Wagyu nigiri (4 pcs)"
+   },
+   "es": {
+    "nome": "Niguiri wagyu (4 uds.)"
+   },
+   "fr": {
+    "nome": "Nigiri wagyu (4 pcs)"
+   }
+  },
+  "niguiri-niguiri-moriwase-10-uni": {
+   "en": {
+    "nome": "Moriwase nigiri (10 pcs)"
+   },
+   "es": {
+    "nome": "Niguiri moriwase (10 uds.)"
+   },
+   "fr": {
+    "nome": "Nigiri moriwase (10 pcs)"
+   }
+  },
+  "uramaki-prime-roll-8-uni": {
+   "en": {
+    "nome": "Prime roll (8 pcs)",
+    "descricao": "Toro, shrimp tempura, avocado, mayonnaise, orange zest, sesame and kizami wasabi."
+   },
+   "es": {
+    "nome": "Prime roll (8 uds.)",
+    "descricao": "Toro, tempura de gambas, aguacate, mayonesa, ralladura de naranja, sésamo y kizami wasabi."
+   },
+   "fr": {
+    "nome": "Prime roll (8 pcs)",
+    "descricao": "Toro, tempura de crevettes, avocat, mayonnaise, zeste d'orange, sésame et kizami wasabi."
+   }
+  },
+  "uramaki-karakani-8-uni": {
+   "en": {
+    "nome": "Karakani (8 pcs)",
+    "descricao": "Soft-shell crab, avocado, spicy mayonnaise and sesame."
+   },
+   "es": {
+    "nome": "Karakani (8 uds.)",
+    "descricao": "Cangrejo de caparazón blando, aguacate, mayonesa picante y sésamo."
+   },
+   "fr": {
+    "nome": "Karakani (8 pcs)",
+    "descricao": "Crabe à carapace molle, avocat, mayonnaise épicée et sésame."
+   }
+  },
+  "uramaki-california-8-uni": {
+   "en": {
+    "nome": "California (8 pcs)",
+    "descricao": "Salmon, shrimp, cucumber, mango, sesame and roe."
+   },
+   "es": {
+    "nome": "California (8 uds.)",
+    "descricao": "Salmón, gambas, pepino, mango, sésamo y huevas."
+   },
+   "fr": {
+    "nome": "California (8 pcs)",
+    "descricao": "Saumon, crevettes, concombre, mangue, sésame et œufs de poisson."
+   }
+  },
+  "uramaki-shika-8-uni": {
+   "en": {
+    "nome": "Shika (8 pcs)",
+    "descricao": "Salmon tempura, mango, cucumber, cream cheese, fried onion, sesame and teriyaki."
+   },
+   "es": {
+    "nome": "Shika (8 uds.)",
+    "descricao": "Tempura de salmón, mango, pepino, queso crema, cebolla frita, sésamo y teriyaki."
+   },
+   "fr": {
+    "nome": "Shika (8 pcs)",
+    "descricao": "Tempura de saumon, mangue, concombre, fromage frais, oignon frit, sésame et teriyaki."
+   }
+  },
+  "uramaki-yuki-8-uni": {
+   "en": {
+    "nome": "Yuki (8 pcs)",
+    "descricao": "White fish tempura, avocado, yuzu koshō, lemon mayonnaise, white fish and sesame."
+   },
+   "es": {
+    "nome": "Yuki (8 uds.)",
+    "descricao": "Tempura de pescado blanco, aguacate, yuzu koshō, mayonesa de limón, pescado blanco y sésamo."
+   },
+   "fr": {
+    "nome": "Yuki (8 pcs)",
+    "descricao": "Tempura de poisson blanc, avocat, yuzu koshō, mayonnaise au citron, poisson blanc et sésame."
+   }
+  },
+  "uramaki-ebi-fry-8-uni": {
+   "en": {
+    "nome": "Ebi fry (8 pcs)",
+    "descricao": "Shrimp tempura, salmon, cream cheese, leek, oyster sauce and sesame."
+   },
+   "es": {
+    "nome": "Ebi fry (8 uds.)",
+    "descricao": "Tempura de gambas, salmón, queso crema, puerro, salsa de ostras y sésamo."
+   },
+   "fr": {
+    "nome": "Ebi fry (8 pcs)",
+    "descricao": "Tempura de crevettes, saumon, fromage frais, poireau, sauce huître et sésame."
+   }
+  },
+  "uramaki-dragon-8-uni": {
+   "en": {
+    "nome": "Dragon (8 pcs)",
+    "descricao": "Shrimp tempura, salmon, mango, cream cheese, avocado, roe, sesame and teriyaki."
+   },
+   "es": {
+    "nome": "Dragon (8 uds.)",
+    "descricao": "Tempura de gambas, salmón, mango, queso crema, aguacate, huevas, sésamo y teriyaki."
+   },
+   "fr": {
+    "nome": "Dragon (8 pcs)",
+    "descricao": "Tempura de crevettes, saumon, mangue, fromage frais, avocat, œufs de poisson, sésame et teriyaki."
+   }
+  },
+  "uramaki-terizake-8-uni": {
+   "en": {
+    "nome": "Terizake (8 pcs)",
+    "descricao": "Seared salmon, mango, cream cheese, sesame, chives and teriyaki."
+   },
+   "es": {
+    "nome": "Terizake (8 uds.)",
+    "descricao": "Salmón braseado, mango, queso crema, sésamo, cebollino y teriyaki."
+   },
+   "fr": {
+    "nome": "Terizake (8 pcs)",
+    "descricao": "Saumon snacké, mangue, fromage frais, sésame, ciboulette et teriyaki."
+   }
+  },
+  "uramaki-spicy-tuna-8-uni": {
+   "en": {
+    "nome": "Spicy tuna (8 pcs)",
+    "descricao": "Shrimp tempura, avocado, spicy tuna, spring onion and sesame."
+   },
+   "es": {
+    "nome": "Spicy tuna (8 uds.)",
+    "descricao": "Tempura de gambas, aguacate, atún picante, cebolleta y sésamo."
+   },
+   "fr": {
+    "nome": "Spicy tuna (8 pcs)",
+    "descricao": "Tempura de crevettes, avocat, thon épicé, oignon nouveau et sésame."
+   }
+  },
+  "uramaki-rainbow-8-uni": {
+   "en": {
+    "nome": "Rainbow (8 pcs)",
+    "descricao": "Salmon, tuna, white fish, shrimp tempura, avocado, roe and sesame."
+   },
+   "es": {
+    "nome": "Rainbow (8 uds.)",
+    "descricao": "Salmón, atún, pescado blanco, tempura de gambas, aguacate, huevas y sésamo."
+   },
+   "fr": {
+    "nome": "Rainbow (8 pcs)",
+    "descricao": "Saumon, thon, poisson blanc, tempura de crevettes, avocat, œufs de poisson et sésame."
+   }
+  },
+  "uramaki-vegan-ou-vegetariano-8-uni": {
+   "en": {
+    "nome": "Vegan or vegetarian (8 pcs)"
+   },
+   "es": {
+    "nome": "Vegano o vegetariano (8 uds.)"
+   },
+   "fr": {
+    "nome": "Végan ou végétarien (8 pcs)"
+   }
+  },
+  "hosomaki-kappa-maki-8-uni": {
+   "en": {
+    "nome": "Kappa maki (8 pcs)",
+    "descricao": "Cucumber."
+   },
+   "es": {
+    "nome": "Kappa maki (8 uds.)",
+    "descricao": "Pepino."
+   },
+   "fr": {
+    "nome": "Kappa maki (8 pcs)",
+    "descricao": "Concombre."
+   }
+  },
+  "hosomaki-abokado-8-uni": {
+   "en": {
+    "nome": "Abokado (8 pcs)",
+    "descricao": "Avocado."
+   },
+   "es": {
+    "nome": "Abokado (8 uds.)",
+    "descricao": "Aguacate."
+   },
+   "fr": {
+    "nome": "Abokado (8 pcs)",
+    "descricao": "Avocat."
+   }
+  },
+  "hosomaki-sake-maki-8-uni": {
+   "en": {
+    "nome": "Sake maki (8 pcs)",
+    "descricao": "Salmon."
+   },
+   "es": {
+    "nome": "Sake maki (8 uds.)",
+    "descricao": "Salmón."
+   },
+   "fr": {
+    "nome": "Sake maki (8 pcs)",
+    "descricao": "Saumon."
+   }
+  },
+  "hosomaki-ebi-maki-8-uni": {
+   "en": {
+    "nome": "Ebi maki (8 pcs)",
+    "descricao": "Shrimp."
+   },
+   "es": {
+    "nome": "Ebi maki (8 uds.)",
+    "descricao": "Gambas."
+   },
+   "fr": {
+    "nome": "Ebi maki (8 pcs)",
+    "descricao": "Crevettes."
+   }
+  },
+  "hosomaki-teka-maki-8-uni": {
+   "en": {
+    "nome": "Teka maki (8 pcs)",
+    "descricao": "Tuna."
+   },
+   "es": {
+    "nome": "Teka maki (8 uds.)",
+    "descricao": "Atún."
+   },
+   "fr": {
+    "nome": "Teka maki (8 pcs)",
+    "descricao": "Thon."
+   }
+  },
+  "hosomaki-toro-maki-8-uni": {
+   "en": {
+    "nome": "Toro maki (8 pcs)",
+    "descricao": "Tuna belly."
+   },
+   "es": {
+    "nome": "Toro maki (8 uds.)",
+    "descricao": "Ventresca de atún."
+   },
+   "fr": {
+    "nome": "Toro maki (8 pcs)",
+    "descricao": "Ventrèche de thon."
+   }
+  },
+  "comb-selecao-vegan-ou-vegetariana-22-uni": {
+   "en": {
+    "nome": "Vegan or vegetarian selection (22 pcs)"
+   },
+   "es": {
+    "nome": "Selección vegana o vegetariana (22 uds.)"
+   },
+   "fr": {
+    "nome": "Sélection végane ou végétarienne (22 pcs)"
+   }
+  },
+  "comb-selecao-salmao-22-uni": {
+   "en": {
+    "nome": "Salmon selection (22 pcs)"
+   },
+   "es": {
+    "nome": "Selección de salmón (22 uds.)"
+   },
+   "fr": {
+    "nome": "Sélection saumon (22 pcs)"
+   }
+  },
+  "comb-selecao-salmao-46-uni": {
+   "en": {
+    "nome": "Salmon selection (46 pcs)"
+   },
+   "es": {
+    "nome": "Selección de salmón (46 uds.)"
+   },
+   "fr": {
+    "nome": "Sélection saumon (46 pcs)"
+   }
+  },
+  "comb-selecao-do-chef-22-uni": {
+   "en": {
+    "nome": "Chef's selection (22 pcs)"
+   },
+   "es": {
+    "nome": "Selección del chef (22 uds.)"
+   },
+   "fr": {
+    "nome": "Sélection du chef (22 pcs)"
+   }
+  },
+  "comb-selecao-do-chef-46-uni": {
+   "en": {
+    "nome": "Chef's selection (46 pcs)"
+   },
+   "es": {
+    "nome": "Selección del chef (46 uds.)"
+   },
+   "fr": {
+    "nome": "Sélection du chef (46 pcs)"
+   }
+  },
+  "comb-selecao-do-chef-70-uni": {
+   "en": {
+    "nome": "Chef's selection (70 pcs)"
+   },
+   "es": {
+    "nome": "Selección del chef (70 uds.)"
+   },
+   "fr": {
+    "nome": "Sélection du chef (70 pcs)"
+   }
+  },
+  "katsu-katsu-sando-frango": {
+   "en": {
+    "nome": "Chicken katsu sando",
+    "descricao": "Toasted bread, breaded chicken breast, cabbage salad with Japanese mayonnaise."
+   },
+   "es": {
+    "nome": "Katsu sando de pollo",
+    "descricao": "Pan tostado, pechuga de pollo empanada, ensalada de col con mayonesa japonesa."
+   },
+   "fr": {
+    "nome": "Katsu sando au poulet",
+    "descricao": "Pain toasté, blanc de poulet pané, salade de chou à la mayonnaise japonaise."
+   }
+  },
+  "katsu-katsu-sando-porco": {
+   "en": {
+    "nome": "Pork katsu sando",
+    "descricao": "Toasted bread, breaded pork loin, cabbage salad with Japanese mayonnaise."
+   },
+   "es": {
+    "nome": "Katsu sando de cerdo",
+    "descricao": "Pan tostado, lomo de cerdo empanado, ensalada de col con mayonesa japonesa."
+   },
+   "fr": {
+    "nome": "Katsu sando au porc",
+    "descricao": "Pain toasté, filet de porc pané, salade de chou à la mayonnaise japonaise."
+   }
+  },
+  "katsu-katsu-sando-carne-de-vaca": {
+   "en": {
+    "nome": "Beef katsu sando",
+    "descricao": "Toasted bread, breaded rump steak, cabbage salad with Japanese mayonnaise."
+   },
+   "es": {
+    "nome": "Katsu sando de ternera",
+    "descricao": "Pan tostado, filete de cadera empanado, ensalada de col con mayonesa japonesa."
+   },
+   "fr": {
+    "nome": "Katsu sando au bœuf",
+    "descricao": "Pain toasté, rumsteck pané, salade de chou à la mayonnaise japonaise."
+   }
+  },
+  "yakisoba-yakisoba-carne-de-vaca": {
+   "en": {
+    "nome": "Beef yakisoba"
+   },
+   "es": {
+    "nome": "Yakisoba de ternera"
+   },
+   "fr": {
+    "nome": "Yakisoba au bœuf"
+   }
+  },
+  "yakisoba-yakisoba-frango": {
+   "en": {
+    "nome": "Chicken yakisoba"
+   },
+   "es": {
+    "nome": "Yakisoba de pollo"
+   },
+   "fr": {
+    "nome": "Yakisoba au poulet"
+   }
+  },
+  "yakisoba-yakisoba-tofu": {
+   "en": {
+    "nome": "Tofu yakisoba"
+   },
+   "es": {
+    "nome": "Yakisoba de tofu"
+   },
+   "fr": {
+    "nome": "Yakisoba au tofu"
+   }
+  },
+  "yakisoba-yakisoba-camarao": {
+   "en": {
+    "nome": "Shrimp yakisoba"
+   },
+   "es": {
+    "nome": "Yakisoba de gambas"
+   },
+   "fr": {
+    "nome": "Yakisoba aux crevettes"
+   }
+  },
+  "yakisoba-yakisoba-salmao": {
+   "en": {
+    "nome": "Salmon yakisoba"
+   },
+   "es": {
+    "nome": "Yakisoba de salmón"
+   },
+   "fr": {
+    "nome": "Yakisoba au saumon"
+   }
+  },
+  "yakisoba-yakisoba-misto-mar": {
+   "en": {
+    "nome": "Seafood yakisoba",
+    "descricao": "Salmon and shrimp."
+   },
+   "es": {
+    "nome": "Yakisoba mixto de mar",
+    "descricao": "Salmón y gambas."
+   },
+   "fr": {
+    "nome": "Yakisoba de la mer",
+    "descricao": "Saumon et crevettes."
+   }
+  },
+  "yakisoba-yakisoba-misto-terra": {
+   "en": {
+    "nome": "Meat yakisoba",
+    "descricao": "Beef and chicken."
+   },
+   "es": {
+    "nome": "Yakisoba mixto de tierra",
+    "descricao": "Ternera y pollo."
+   },
+   "fr": {
+    "nome": "Yakisoba terre",
+    "descricao": "Bœuf et poulet."
+   }
+  },
+  "ramen-ramen-tofu": {
+   "en": {
+    "nome": "Tofu ramen"
+   },
+   "es": {
+    "nome": "Ramen de tofu"
+   },
+   "fr": {
+    "nome": "Ramen au tofu"
+   }
+  },
+  "ramen-ramen-frango": {
+   "en": {
+    "nome": "Chicken ramen"
+   },
+   "es": {
+    "nome": "Ramen de pollo"
+   },
+   "fr": {
+    "nome": "Ramen au poulet"
+   }
+  },
+  "ramen-ramen-barriga-de-porco": {
+   "en": {
+    "nome": "Pork belly ramen"
+   },
+   "es": {
+    "nome": "Ramen de panceta de cerdo"
+   },
+   "fr": {
+    "nome": "Ramen à la poitrine de porc"
+   }
+  },
+  "ramen-ramen-carne-de-vaca": {
+   "en": {
+    "nome": "Beef ramen"
+   },
+   "es": {
+    "nome": "Ramen de ternera"
+   },
+   "fr": {
+    "nome": "Ramen au bœuf"
+   }
+  },
+  "padthai-padthai-frango": {
+   "en": {
+    "nome": "Chicken pad thai",
+    "descricao": "Rice noodles, chicken, sauce, egg, sprouts, sesame, togarashi, fried onion and peanuts."
+   },
+   "es": {
+    "nome": "Pad thai de pollo",
+    "descricao": "Fideos de arroz, pollo, salsa, huevo, brotes, sésamo, togarashi, cebolla frita y cacahuete."
+   },
+   "fr": {
+    "nome": "Pad thaï au poulet",
+    "descricao": "Nouilles de riz, poulet, sauce, œuf, pousses, sésame, togarashi, oignon frit et cacahuètes."
+   }
+  },
+  "padthai-padthai-camarao": {
+   "en": {
+    "nome": "Shrimp pad thai",
+    "descricao": "Rice noodles, shrimp, sauce, egg, sprouts, sesame, togarashi, fried onion and peanuts."
+   },
+   "es": {
+    "nome": "Pad thai de gambas",
+    "descricao": "Fideos de arroz, gambas, salsa, huevo, brotes, sésamo, togarashi, cebolla frita y cacahuete."
+   },
+   "fr": {
+    "nome": "Pad thaï aux crevettes",
+    "descricao": "Nouilles de riz, crevettes, sauce, œuf, pousses, sésame, togarashi, oignon frit et cacahuètes."
+   }
+  },
+  "padthai-padthai-tofu": {
+   "en": {
+    "nome": "Tofu pad thai",
+    "descricao": "Rice noodles, tofu, sauce, egg, sprouts, sesame, togarashi, fried onion and peanuts."
+   },
+   "es": {
+    "nome": "Pad thai de tofu",
+    "descricao": "Fideos de arroz, tofu, salsa, huevo, brotes, sésamo, togarashi, cebolla frita y cacahuete."
+   },
+   "fr": {
+    "nome": "Pad thaï au tofu",
+    "descricao": "Nouilles de riz, tofu, sauce, œuf, pousses, sésame, togarashi, oignon frit et cacahuètes."
+   }
+  },
+  "poke-poke-de-salmao": {
+   "en": {
+    "nome": "Salmon poke",
+    "descricao": "Rice, salmon, avocado, mango, wakame seaweed, sesame and ikura."
+   },
+   "es": {
+    "nome": "Poke de salmón",
+    "descricao": "Arroz, salmón, aguacate, mango, alga wakame, sésamo e ikura."
+   },
+   "fr": {
+    "nome": "Poke au saumon",
+    "descricao": "Riz, saumon, avocat, mangue, algue wakame, sésame et ikura."
+   }
+  },
+  "poke-poke-de-sacho": {
+   "en": {
+    "nome": "Sacho poke",
+    "descricao": "Rice, salmon, tuna, white fish, scallop, avocado, mango, sesame and wakame seaweed."
+   },
+   "es": {
+    "nome": "Poke sacho",
+    "descricao": "Arroz, salmón, atún, pescado blanco, vieira, aguacate, mango, sésamo y alga wakame."
+   },
+   "fr": {
+    "nome": "Poke sacho",
+    "descricao": "Riz, saumon, thon, poisson blanc, Saint-Jacques, avocat, mangue, sésame et algue wakame."
+   }
+  },
+  "poke-poke-vegan": {
+   "en": {
+    "nome": "Vegan poke",
+    "descricao": "Freestyle."
+   },
+   "es": {
+    "nome": "Poke vegano",
+    "descricao": "Freestyle."
+   },
+   "fr": {
+    "nome": "Poke végan",
+    "descricao": "Freestyle."
+   }
+  },
+  "poke-poke-de-salmao-grelhado": {
+   "en": {
+    "nome": "Grilled salmon poke",
+    "descricao": "Rice, grilled salmon, avocado, mango, wakame seaweed and sesame."
+   },
+   "es": {
+    "nome": "Poke de salmón a la parrilla",
+    "descricao": "Arroz, salmón a la parrilla, aguacate, mango, alga wakame y sésamo."
+   },
+   "fr": {
+    "nome": "Poke au saumon grillé",
+    "descricao": "Riz, saumon grillé, avocat, mangue, algue wakame et sésame."
+   }
+  },
+  "bao-bao-tempura-de-camarao": {
+   "en": {
+    "nome": "Shrimp tempura bao",
+    "descricao": "Bao bun, shrimp tempura, rocket, spicy mayonnaise, sesame and fried onion."
+   },
+   "es": {
+    "nome": "Bao de tempura de gambas",
+    "descricao": "Pan bao, tempura de gambas, rúcula, mayonesa picante, sésamo y cebolla frita."
+   },
+   "fr": {
+    "nome": "Bao tempura de crevettes",
+    "descricao": "Pain bao, tempura de crevettes, roquette, mayonnaise épicée, sésame et oignon frit."
+   }
+  },
+  "bao-bao-california": {
+   "en": {
+    "descricao": "Bao bun, salmon, shrimp, cucumber, mango, sesame and Prime sauce."
+   },
+   "es": {
+    "descricao": "Pan bao, salmón, gambas, pepino, mango, sésamo y salsa Prime."
+   },
+   "fr": {
+    "descricao": "Pain bao, saumon, crevettes, concombre, mangue, sésame et sauce Prime."
+   }
+  },
+  "bao-bao-porco": {
+   "en": {
+    "nome": "Pork bao",
+    "descricao": "Bao bun, pork belly, rocket, teriyaki, fried sweet potato and sesame."
+   },
+   "es": {
+    "nome": "Bao de cerdo",
+    "descricao": "Pan bao, panceta de cerdo, rúcula, teriyaki, boniato frito y sésamo."
+   },
+   "fr": {
+    "nome": "Bao au porc",
+    "descricao": "Pain bao, poitrine de porc, roquette, teriyaki, patate douce frite et sésame."
+   }
+  },
+  "bao-bao-vaca": {
+   "en": {
+    "nome": "Beef bao",
+    "descricao": "Bao bun, beef, rocket, spicy mayonnaise, chives and sesame."
+   },
+   "es": {
+    "nome": "Bao de ternera",
+    "descricao": "Pan bao, ternera, rúcula, mayonesa picante, cebollino y sésamo."
+   },
+   "fr": {
+    "nome": "Bao au bœuf",
+    "descricao": "Pain bao, bœuf, roquette, mayonnaise épicée, ciboulette et sésame."
+   }
+  },
+  "bao-bao-tofu": {
+   "en": {
+    "nome": "Tofu bao",
+    "descricao": "Bao bun, tofu, sautéed vegetables, sesame, peanuts and Prime sauce."
+   },
+   "es": {
+    "nome": "Bao de tofu",
+    "descricao": "Pan bao, tofu, verduras salteadas, sésamo, cacahuete y salsa Prime."
+   },
+   "fr": {
+    "nome": "Bao au tofu",
+    "descricao": "Pain bao, tofu, légumes sautés, sésame, cacahuètes et sauce Prime."
+   }
+  },
+  "bao-bao-frango": {
+   "en": {
+    "nome": "Chicken bao",
+    "descricao": "Bao bun, grilled chicken breast, sesame, cabbage salad with spicy mayonnaise."
+   },
+   "es": {
+    "nome": "Bao de pollo",
+    "descricao": "Pan bao, pechuga de pollo a la parrilla, sésamo, ensalada de col con mayonesa picante."
+   },
+   "fr": {
+    "nome": "Bao au poulet",
+    "descricao": "Pain bao, blanc de poulet grillé, sésame, salade de chou à la mayonnaise épicée."
+   }
+  },
+  "bento-bento-karaage": {
+   "en": {
+    "descricao": "Fried chicken."
+   },
+   "es": {
+    "descricao": "Pollo frito."
+   },
+   "fr": {
+    "descricao": "Poulet frit."
+   }
+  },
+  "bento-bento-carne-de-vaca": {
+   "en": {
+    "nome": "Beef bentō",
+    "descricao": "Grilled beef."
+   },
+   "es": {
+    "nome": "Bentō de ternera",
+    "descricao": "Ternera a la parrilla."
+   },
+   "fr": {
+    "nome": "Bentō au bœuf",
+    "descricao": "Bœuf grillé."
+   }
+  },
+  "bento-bento-tepam": {
+   "en": {
+    "descricao": "Grilled salmon."
+   },
+   "es": {
+    "descricao": "Salmón a la parrilla."
+   },
+   "fr": {
+    "descricao": "Saumon grillé."
+   }
+  },
+  "extra-gengibre": {
+   "en": {
+    "nome": "Ginger"
+   },
+   "es": {
+    "nome": "Jengibre"
+   },
+   "fr": {
+    "nome": "Gingembre"
+   }
+  },
+  "extra-molho-kimchee": {
+   "en": {
+    "nome": "Kimchee sauce"
+   },
+   "es": {
+    "nome": "Salsa kimchee"
+   },
+   "fr": {
+    "nome": "Sauce kimchee"
+   }
+  },
+  "extra-molho-teriyaki": {
+   "en": {
+    "nome": "Teriyaki sauce"
+   },
+   "es": {
+    "nome": "Salsa teriyaki"
+   },
+   "fr": {
+    "nome": "Sauce teriyaki"
+   }
+  },
+  "extra-maionese-kimchee": {
+   "en": {
+    "nome": "Kimchee mayonnaise"
+   },
+   "es": {
+    "nome": "Mayonesa kimchee"
+   },
+   "fr": {
+    "nome": "Mayonnaise kimchee"
+   }
+  },
+  "extra-molho-sriracha": {
+   "en": {
+    "nome": "Sriracha sauce"
+   },
+   "es": {
+    "nome": "Salsa sriracha"
+   },
+   "fr": {
+    "nome": "Sauce sriracha"
+   }
+  },
+  "extra-molho-agridoce": {
+   "en": {
+    "nome": "Sweet and sour sauce"
+   },
+   "es": {
+    "nome": "Salsa agridulce"
+   },
+   "fr": {
+    "nome": "Sauce aigre-douce"
+   }
+  },
+  "extra-molho-prime": {
+   "en": {
+    "nome": "Prime sauce"
+   },
+   "es": {
+    "nome": "Salsa Prime"
+   },
+   "fr": {
+    "nome": "Sauce Prime"
+   }
+  },
+  "sob-bola-de-gelado": {
+   "en": {
+    "nome": "Scoop of ice cream"
+   },
+   "es": {
+    "nome": "Bola de helado"
+   },
+   "fr": {
+    "nome": "Boule de glace"
+   }
+  },
+  "sob-fruta-da-epoca": {
+   "en": {
+    "nome": "Seasonal fruit"
+   },
+   "es": {
+    "nome": "Fruta de temporada"
+   },
+   "fr": {
+    "nome": "Fruits de saison"
+   }
+  },
+  "sob-mousse-de-chocolate": {
+   "en": {
+    "nome": "Chocolate mousse"
+   },
+   "fr": {
+    "nome": "Mousse au chocolat"
+   }
+  },
+  "sob-cheesecake-maracuja": {
+   "en": {
+    "nome": "Passion fruit cheesecake"
+   },
+   "es": {
+    "nome": "Cheesecake de maracuyá"
+   },
+   "fr": {
+    "nome": "Cheesecake fruit de la passion"
+   }
+  },
+  "sob-cheesecake-frutos-silvestres": {
+   "en": {
+    "nome": "Wild berry cheesecake"
+   },
+   "es": {
+    "nome": "Cheesecake de frutos del bosque"
+   },
+   "fr": {
+    "nome": "Cheesecake fruits rouges"
+   }
+  },
+  "sob-cheesecake-caramelo-salgado": {
+   "en": {
+    "nome": "Salted caramel cheesecake"
+   },
+   "es": {
+    "nome": "Cheesecake de caramelo salado"
+   },
+   "fr": {
+    "nome": "Cheesecake caramel salé"
+   }
+  },
+  "sob-brownie-matcha": {
+   "en": {
+    "nome": "Matcha brownie",
+    "descricao": "With matcha ice cream."
+   },
+   "es": {
+    "nome": "Brownie de matcha",
+    "descricao": "Con helado de matcha."
+   },
+   "fr": {
+    "nome": "Brownie au matcha",
+    "descricao": "Avec glace au matcha."
+   }
+  },
+  "sob-petit-gateau-chocolate": {
+   "en": {
+    "nome": "Chocolate petit gâteau",
+    "descricao": "With vanilla ice cream."
+   },
+   "es": {
+    "nome": "Petit gâteau de chocolate",
+    "descricao": "Con helado de vainilla."
+   },
+   "fr": {
+    "nome": "Petit gâteau au chocolat",
+    "descricao": "Avec glace à la vanille."
+   }
+  },
+  "sob-panna-cotta": {
+   "en": {
+    "descricao": "With wild berry coulis."
+   },
+   "es": {
+    "descricao": "Con salsa de frutos del bosque."
+   },
+   "fr": {
+    "descricao": "Avec coulis de fruits rouges."
+   }
+  },
+  "sob-panna-cotta-de-matcha": {
+   "en": {
+    "nome": "Matcha panna cotta",
+    "descricao": "With wild berry coulis."
+   },
+   "es": {
+    "descricao": "Con salsa de frutos del bosque."
+   },
+   "fr": {
+    "nome": "Panna cotta au matcha",
+    "descricao": "Avec coulis de fruits rouges."
+   }
+  },
+  "sob-pudim-de-miso-com-caramelo-de-soja": {
+   "en": {
+    "nome": "Miso pudding with soy caramel",
+    "descricao": "With sesame ice cream."
+   },
+   "es": {
+    "nome": "Pudin de miso con caramelo de soja",
+    "descricao": "Con helado de sésamo."
+   },
+   "fr": {
+    "nome": "Pudding au miso et caramel de soja",
+    "descricao": "Avec glace au sésame."
+   }
+  },
+  "sob-mochi-prime": {
+   "en": {
+    "descricao": "4 flavours chosen by the chef."
+   },
+   "es": {
+    "descricao": "4 sabores a elección del chef."
+   },
+   "fr": {
+    "descricao": "4 parfums au choix du chef."
+   }
+  },
+  "sob-prime-sweet": {
+   "en": {
+    "descricao": "4 desserts chosen by the chef."
+   },
+   "es": {
+    "descricao": "4 postres a elección del chef."
+   },
+   "fr": {
+    "descricao": "4 desserts au choix du chef."
+   }
+  }
+ },
+ "opcoes": {
+  "Preparação": {
+   "en": "Preparation",
+   "es": "Preparación",
+   "fr": "Préparation"
+  },
+  "A vapor": {
+   "en": "Steamed",
+   "es": "Al vapor",
+   "fr": "Vapeur"
+  },
+  "Frita": {
+   "en": "Fried",
+   "es": "Frita",
+   "fr": "Frite"
+  },
+  "Versão": {
+   "en": "Version",
+   "es": "Versión",
+   "fr": "Version"
+  },
+  "Vegan": {
+   "en": "Vegan",
+   "es": "Vegana",
+   "fr": "Végane"
+  },
+  "Vegetariano": {
+   "en": "Vegetarian",
+   "es": "Vegetariano",
+   "fr": "Végétarien"
+  },
+  "Vegetariana": {
+   "en": "Vegetarian",
+   "es": "Vegetariana",
+   "fr": "Végétarienne"
+  },
+  "Acompanhamento": {
+   "en": "Side",
+   "es": "Acompañamiento",
+   "fr": "Accompagnement"
+  },
+  "Arroz": {
+   "en": "Rice",
+   "es": "Arroz",
+   "fr": "Riz"
+  },
+  "Noodles": {
+   "en": "Noodles",
+   "es": "Fideos",
+   "fr": "Nouilles"
+  },
+  "Batata frita": {
+   "en": "Chips",
+   "es": "Patatas fritas",
+   "fr": "Frites"
+  },
+  "Legumes salteados": {
+   "en": "Sautéed vegetables",
+   "es": "Verduras salteadas",
+   "fr": "Légumes sautés"
+  },
+  "Sabor": {
+   "en": "Flavour",
+   "es": "Sabor",
+   "fr": "Parfum"
+  },
+  "Baunilha": {
+   "en": "Vanilla",
+   "es": "Vainilla",
+   "fr": "Vanille"
+  },
+  "Chocolate": {
+   "en": "Chocolate",
+   "es": "Chocolate",
+   "fr": "Chocolat"
+  },
+  "Morango": {
+   "en": "Strawberry",
+   "es": "Fresa",
+   "fr": "Fraise"
+  },
+  "Nata": {
+   "en": "Cream",
+   "es": "Nata",
+   "fr": "Crème"
+  },
+  "Limão": {
+   "en": "Lemon",
+   "es": "Limón",
+   "fr": "Citron"
+  },
+  "Matcha": {
+   "en": "Matcha",
+   "es": "Matcha",
+   "fr": "Matcha"
+  },
+  "Sésamo": {
+   "en": "Sesame",
+   "es": "Sésamo",
+   "fr": "Sésame"
+  },
+  "Oreo": {
+   "en": "Oreo",
+   "es": "Oreo",
+   "fr": "Oreo"
+  },
+  "Sakura": {
+   "en": "Sakura",
+   "es": "Sakura",
+   "fr": "Sakura"
+  },
+  "Tiramisu": {
+   "en": "Tiramisu",
+   "es": "Tiramisú",
+   "fr": "Tiramisu"
+  },
+  "Chocolate branco": {
+   "en": "White chocolate",
+   "es": "Chocolate blanco",
+   "fr": "Chocolat blanc"
+  },
+  "Limão yuzu": {
+   "en": "Yuzu lemon",
+   "es": "Limón yuzu",
+   "fr": "Citron yuzu"
+  },
+  "Manga-maracujá": {
+   "en": "Mango-passion fruit",
+   "es": "Mango-maracuyá",
+   "fr": "Mangue-passion"
+  },
+  "Framboesa-rosa": {
+   "en": "Raspberry-rose",
+   "es": "Frambuesa-rosa",
+   "fr": "Framboise-rose"
+  },
+  "Cheesecake de framboesa-mirtilo": {
+   "en": "Raspberry-blueberry cheesecake",
+   "es": "Cheesecake de frambuesa-arándano",
+   "fr": "Cheesecake framboise-myrtille"
+  }
+ }
+}
