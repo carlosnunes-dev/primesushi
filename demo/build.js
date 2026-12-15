@@ -36,12 +36,13 @@ ${ler('public/pedido.css')}
 </head>
 <body>
 <div class="faixa-demo">Versão de demonstração: as encomendas ficam guardadas só neste browser.
-  <a href="#encomendar">Site do cliente</a> · <a href="#restaurante">Backoffice</a> (palavra-passe: demo)</div>
+  <a href="#encomendar">Site do cliente</a> · <a href="#restaurante">Backoffice</a> (utilizador admin, palavra-passe demo)</div>
 <div id="vista-site">${site}</div>
 <div id="vista-pedido" hidden>${pedido}</div>
 <div id="vista-restaurante" hidden>
   <header class="topo"><div class="contentor topo-conteudo"><div><h1 class="logo"><img src="marca/logo-prime.png" alt="Prime Sushi &amp; Cocktail Bar" width="807" height="303"></h1><p class="subtitulo">Backoffice · encomendas take away</p></div>
-  <button type="button" id="sair" class="botao-carrinho" hidden>Sair</button></div></header>
+  <div class="topo-acoes"><button type="button" id="abrir-mudar" class="botao-carrinho" hidden>Palavra-passe</button>
+  <button type="button" id="sair" class="botao-carrinho" hidden>Sair</button></div></div></header>
   ${admin}
 </div>
 <script>

@@ -126,7 +126,7 @@ function desenharMenu(menu) {
       // Sem fotografia disponível (ficheiro em falta): mostra o prato sem imagem
       if (foto) foto.addEventListener('error', () => { foto.closest('.prato')?.classList.remove('com-foto'); foto.remove(); }, { once: true });
       if (seletor && foto && p.imagensOpcoes) {
-        seletor.addEventListener('change', () => { if (p.imagensOpcoes[seletor.value]) foto.src = p.imagensOpcoes[seletor.value]; });
+        seletor.addEventListener('change', () => { foto.src = p.imagensOpcoes[seletor.value] || p.imagem; });
       }
       const botao = el('button', {
             type: 'button', class: 'adicionar', 'data-prato': p.id, 'aria-label': t('adicionarPrato', { prato: tp.nome }),

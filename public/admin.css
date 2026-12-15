@@ -155,3 +155,6 @@
 .campo-mensagem textarea { width: 100%; font: inherit; font-size: .9rem; padding: 8px; border: 1px solid #d8cfb8; border-radius: 6px; resize: vertical; }
 .campo-mensagem .ligacao, .caixa-admin .ligacao { justify-self: start; background: none; border: 0; padding: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; font-size: .8rem; }
 .caixa-admin code { background: #f5f1e6; padding: 1px 4px; border-radius: 4px; font-size: .85em; }
+.caixa-entrar label { display: block; margin-bottom: 10px; }
+.caixa-entrar .nota { margin: 0 0 12px; }
+.botao-ligacao { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; }

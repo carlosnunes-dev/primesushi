@@ -20,18 +20,43 @@
         <h1 class="logo"><img src="marca/logo-prime.png" alt="Prime Sushi &amp; Cocktail Bar" width="807" height="303"></h1>
         <p class="subtitulo">Backoffice · encomendas take away</p>
       </div>
-      <button type="button" id="sair" class="botao-carrinho" hidden>Sair</button>
+      <div class="topo-acoes">
+        <button type="button" id="abrir-mudar" class="botao-carrinho" hidden>Palavra-passe</button>
+        <button type="button" id="sair" class="botao-carrinho" hidden>Sair</button>
+      </div>
     </div>
   </header>
 
   <main class="contentor">
     <form id="entrar" class="caixa-entrar">
       <h2>Entrar</h2>
+      <label>Utilizador
+        <input type="text" id="utilizador" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
       <label>Palavra-passe
         <input type="password" id="palavra-passe" autocomplete="current-password" required>
       </label>
       <div class="erros" id="erro-entrar" hidden></div>
       <button class="botao-principal" type="submit">Entrar</button>
+    </form>
+
+    <form id="mudar" class="caixa-entrar" hidden>
+      <h2>Mudar a palavra-passe</h2>
+      <p class="nota" id="mudar-nota">Este é o primeiro acesso com uma palavra-passe temporária. Escolha uma palavra-passe só sua para continuar.</p>
+      <input type="text" id="mudar-utilizador" autocomplete="username" hidden>
+      <label>Palavra-passe atual
+        <input type="password" id="mudar-atual" autocomplete="current-password" required>
+      </label>
+      <label>Nova palavra-passe
+        <input type="password" id="mudar-nova" autocomplete="new-password" minlength="10" required>
+      </label>
+      <label>Repetir a nova palavra-passe
+        <input type="password" id="mudar-repetir" autocomplete="new-password" minlength="10" required>
+      </label>
+      <p class="nota">Pelo menos 10 caracteres, com letras e números.</p>
+      <div class="erros" id="erro-mudar" hidden></div>
+      <button class="botao-principal" type="submit">Guardar palavra-passe</button>
+      <button type="button" id="cancelar-mudar" class="botao-ligacao" hidden>Cancelar</button>
     </form>
 
     <section id="painel" hidden>

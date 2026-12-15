@@ -19,8 +19,11 @@ Requer Node.js 18 ou mais recente.
 
 ```bash
 npm install
-ADMIN_PASSWORD="uma-palavra-passe-forte" npm start
+node scripts/utilizador.js admin < /dev/null   # cria o utilizador e mostra uma palavra-passe temporária
+npm start
 ```
+
+O backoffice usa utilizadores com palavra-passe própria (guardada só como hash em `data/utilizadores.json`). Uma palavra-passe criada ou reposta com `scripts/utilizador.js` é temporária: tem de ser mudada no primeiro acesso. Para repor a palavra-passe de alguém, volte a correr o script com o nome desse utilizador.
 
 O site fica em `http://localhost:3000` e a área do restaurante em `http://localhost:3000/admin.html`.
 
@@ -28,7 +31,6 @@ Variáveis de ambiente:
 
 | Variável | Para que serve | Por omissão |
 | --- | --- | --- |
-| `ADMIN_PASSWORD` | Palavra-passe da área do restaurante. Sem ela, a área fica desativada. | (nenhuma) |
 | `PORT` | Porta do servidor | `3000` |
 | `DATA_FILE` | Ficheiro onde as encomendas são guardadas (os comprovativos ficam na pasta `comprovativos` ao lado) | `data/encomendas.json` |
 | `PUBLIC_URL` | Endereço público do site, usado nos links das mensagens | `http://localhost:PORT` |
@@ -60,4 +62,4 @@ No backoffice, o botão "Ativar notificações" regista o dispositivo para notif
 
 `node demo/build.js` gera `demo/index.html`: o site, a página do pedido e o backoffice numa só página, com os dados guardados no browser. A palavra-passe do backoffice na demonstração é `demo`.
 
-As fotografias dos pratos (`public/img/`) não estão no repositório: são ilustrativas e vêm de sites de terceiros. `demo/importar_fotos.py` volta a gerá-las a partir da pasta original.
+As fotografias dos pratos estão em `public/fotos/` (fotografias do restaurante, até 1200 px). No `config/menu.json`, cada prato com foto tem `imagem`; os pratos com opções podem ter `imagensOpcoes` (foto por opção). Pratos sem `imagem` aparecem sem fotografia.

@@ -8,10 +8,10 @@ const Encomendas = require('./lib/encomendas');
 const webpush = require('web-push');
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'encomendas.json');
 const PASTA_COMPROVATIVOS = path.join(path.dirname(DATA_FILE), 'comprovativos');
+const utilizadores = require('./lib/utilizadores').criar(path.dirname(DATA_FILE));
 
 const restaurante = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'restaurante.json'), 'utf8'));
 const menu = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'menu.json'), 'utf8'));
@@ -67,7 +67,7 @@ const responder = (fn) => (req, res) => {
 };
 
 const app = express();
-app.set('trust proxy', true);
+app.set('trust proxy', 'loopback');
 // ---------- Notificações push para o backoffice ----------
 // As chaves VAPID são criadas na primeira execução e guardadas em data/vapid.json
 // (ou definidas em VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY). Cada dispositivo que ativa
@@ -143,13 +143,48 @@ app.post('/api/pedido/:token/cancelar', responder((req) => {
 
 // ---------- Backoffice (protegido por palavra-passe) ----------
 
+// ---------- Backoffice: utilizadores com sessão (token no cabeçalho x-admin-token) ----------
+
+// Limite de tentativas de entrada falhadas por IP: 8 em 15 minutos
+const tentativas = new Map();
+function bloqueado(ip) {
+  const t = tentativas.get(ip);
+  if (!t || t.ate < Date.now()) { tentativas.delete(ip); return false; }
+  return t.n >= 8;
+}
+function falhou(ip) {
+  const t = tentativas.get(ip);
+  if (!t || t.ate < Date.now()) tentativas.set(ip, { n: 1, ate: Date.now() + 15 * 60000 });
+  else t.n += 1;
+}
+
+app.post('/api/admin/entrar', (req, res) => {
+  const ip = req.ip;
+  if (bloqueado(ip)) return res.status(429).json({ erro: 'Demasiadas tentativas. Tente de novo dentro de 15 minutos.' });
+  const { utilizador, palavraPasse } = req.body || {};
+  const r = utilizadores.entrar(utilizador, palavraPasse);
+  if (!r) { falhou(ip); return res.status(401).json({ erro: 'Utilizador ou palavra-passe incorretos.' }); }
+  tentativas.delete(ip);
+  res.json(r);
+});
+app.post('/api/admin/sair', (req, res) => { utilizadores.sair(String(req.get('x-admin-token') || '')); res.json({ ok: true }); });
+app.get('/api/admin/sessao', (req, res) => {
+  const s = utilizadores.sessao(String(req.get('x-admin-token') || ''));
+  if (!s) return res.status(401).json({ erro: 'Sessão terminada. Entre de novo.' });
+  res.json(s);
+});
+app.post('/api/admin/palavra-passe', (req, res) => {
+  const { atual, nova } = req.body || {};
+  const r = utilizadores.mudar(String(req.get('x-admin-token') || ''), atual, nova);
+  if (r.erro) return res.status(r.status || 400).json({ erro: r.erro });
+  res.json(r);
+});
+
 function exigirAdmin(req, res, next) {
-  if (!ADMIN_PASSWORD) return res.status(503).json({ erro: 'Defina a variável de ambiente ADMIN_PASSWORD para ativar o backoffice.' });
-  const recebida = Buffer.from(String(req.get('x-admin-password') || ''));
-  const esperada = Buffer.from(ADMIN_PASSWORD);
-  if (recebida.length !== esperada.length || !crypto.timingSafeEqual(recebida, esperada)) {
-    return res.status(401).json({ erro: 'Palavra-passe incorreta.' });
-  }
+  const s = utilizadores.sessao(String(req.get('x-admin-token') || ''));
+  if (!s) return res.status(401).json({ erro: 'Sessão terminada. Entre de novo.' });
+  if (s.mudarPalavraPasse) return res.status(403).json({ erro: 'Tem de mudar a palavra-passe antes de continuar.', mudarPalavraPasse: true });
+  req.utilizador = s.utilizador;
   next();
 }
 
@@ -205,5 +240,5 @@ app.get('/api/admin/encomendas/:id/comprovativo', exigirAdmin, responder((req, r
 app.listen(PORT, () => {
   console.log(`Prime Sushi take away a correr em http://localhost:${PORT}`);
   if (!PUBLIC_URL) console.warn(`Aviso: PUBLIC_URL não definida; os links nas mensagens usam ${BASE_URL}.`);
-  if (!ADMIN_PASSWORD) console.warn('Aviso: ADMIN_PASSWORD não definida, o backoffice (/admin.html) está desativado.');
+  if (!utilizadores.existem()) console.warn('Aviso: sem utilizadores do backoffice. Crie um com: node scripts/utilizador.js admin');
 });

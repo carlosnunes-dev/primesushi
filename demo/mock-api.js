@@ -40,7 +40,15 @@
     if ((m = p.match(/^\/api\/pedido\/([^/]+)\/comprovativo$/))) return [200, enc.enviarComprovativo(m[1], b)];
     if ((m = p.match(/^\/api\/pedido\/([^/]+)\/cancelar$/))) return [200, enc.cancelarPeloCliente(m[1])];
     if (p.startsWith('/api/admin/')) {
-      if (senha !== SENHA) return [401, { erro: 'Palavra-passe incorreta. Na demonstração é "demo".' }];
+      // Na demonstração: utilizador "admin", palavra-passe "demo" (sem obrigar a mudar)
+      if (p === '/api/admin/entrar') {
+        if (String(b.utilizador || '').trim().toLowerCase() !== 'admin' || b.palavraPasse !== SENHA) return [401, { erro: 'Utilizador ou palavra-passe incorretos. Na demonstração: admin / demo.' }];
+        return [200, { token: 'demo-token', utilizador: 'admin', mudarPalavraPasse: false }];
+      }
+      if (senha !== 'demo-token') return [401, { erro: 'Sessão terminada. Entre de novo.' }];
+      if (p === '/api/admin/sessao') return [200, { utilizador: 'admin', mudarPalavraPasse: false }];
+      if (p === '/api/admin/sair') return [200, { ok: true }];
+      if (p === '/api/admin/palavra-passe') return [400, { erro: 'Na demonstração não é possível mudar a palavra-passe.' }];
       if (p === '/api/admin/encomendas') { const r = enc.listar(q.get('data') || ''); r.encomendas = r.encomendas.map(comMensagem); return [200, r]; }
       if (p === '/api/admin/historico') return [200, enc.historico({ de: q.get('de'), ate: q.get('ate'), estado: q.get('estado') || '', q: q.get('q') || '' })];
       if (p === '/api/admin/definicoes') return [200, enc.lerDefinicoes()];
@@ -67,7 +75,7 @@
   window.fetch = async (url, op = {}) => {
     const u = new URL(url, 'https://demo.local');
     try {
-      const [status, corpo] = rota((op.method || 'GET').toUpperCase(), u.pathname, u.searchParams, op.body ? JSON.parse(op.body) : {}, (op.headers || {})['x-admin-password']);
+      const [status, corpo] = rota((op.method || 'GET').toUpperCase(), u.pathname, u.searchParams, op.body ? JSON.parse(op.body) : {}, (op.headers || {})['x-admin-token']);
       return resp(status, corpo);
     } catch (e) {
       if (e instanceof window.Encomendas.ErroPedido) return resp(e.status, { erros: e.erros, erro: e.erros.join(' ') });

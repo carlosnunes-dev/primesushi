@@ -14,8 +14,11 @@
   const CHAVE = 'primesushi-admin';
   const $ = (id) => document.getElementById(id);
 
-  let palavraPasse = '';
-  try { palavraPasse = sessionStorage.getItem(CHAVE) || ''; } catch { /* sem armazenamento */ }
+  // Sessão do utilizador: token guardado neste navegador (30 dias)
+  let token = '';
+  let obrigaMudar = false;
+  try { sessionStorage.removeItem(CHAVE); token = localStorage.getItem(CHAVE) || ''; } catch { /* sem armazenamento */ }
+  function guardarToken(t) { token = t || ''; try { if (token) localStorage.setItem(CHAVE, token); else localStorage.removeItem(CHAVE); } catch { /* */ } }
   let conhecidas = null;
   const tituloOriginal = document.title;
   const horasCache = {};
@@ -34,9 +37,13 @@
   }
 
   async function api(url, opcoes = {}) {
-    const resp = await fetch(url, { ...opcoes, headers: { 'Content-Type': 'application/json', 'x-admin-password': palavraPasse } });
+    const resp = await fetch(url, { ...opcoes, headers: { 'Content-Type': 'application/json', 'x-admin-token': token } });
     const corpo = await resp.json().catch(() => ({}));
-    if (!resp.ok) { const e = new Error(corpo.erro || 'Erro'); e.status = resp.status; throw e; }
+    if (!resp.ok) {
+      const e = new Error(corpo.erro || 'Erro'); e.status = resp.status;
+      if (resp.status === 403 && corpo.mudarPalavraPasse) mostrarMudar(true);
+      throw e;
+    }
     return corpo;
   }
 
@@ -44,8 +51,25 @@
 
   function mostrarPainel(sim) {
     $('entrar').hidden = sim;
+    $('mudar').hidden = true;
     $('painel').hidden = !sim;
     $('sair').hidden = !sim;
+    $('abrir-mudar').hidden = !sim;
+  }
+
+  // Mudar a palavra-passe: obrigatório no primeiro acesso, opcional depois (botão "Palavra-passe")
+  function mostrarMudar(obrigatorio) {
+    obrigaMudar = obrigatorio;
+    $('entrar').hidden = true;
+    $('painel').hidden = true;
+    $('mudar').hidden = false;
+    $('sair').hidden = false;
+    $('abrir-mudar').hidden = true;
+    $('mudar-nota').hidden = !obrigatorio;
+    $('cancelar-mudar').hidden = obrigatorio;
+    $('mudar').reset();
+    $('erro-mudar').hidden = true;
+    $('mudar-atual').focus();
   }
 
   async function horasDe(data) {
@@ -89,10 +113,7 @@
       try {
         dados = await api('api/admin/encomendas');
       } catch (e) {
-        if (e.status === 401 || e.status === 503) {
-          try { sessionStorage.removeItem(CHAVE); } catch { /* */ }
-          palavraPasse = ''; mostrarPainel(false); erroEntrar(e.message);
-        }
+        if (e.status === 401) { guardarToken(''); mostrarPainel(false); erroEntrar(e.message); }
         return;
       }
       mostrarPainel(true);
@@ -362,14 +383,34 @@
 
   function erroEntrar(msg) { $('erro-entrar').textContent = msg; $('erro-entrar').hidden = !msg; }
 
-  $('entrar').addEventListener('submit', (ev) => {
+  $('entrar').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    palavraPasse = $('palavra-passe').value;
-    try { sessionStorage.setItem(CHAVE, palavraPasse); } catch { /* */ }
     erroEntrar('');
-    carregar();
+    try {
+      const r = await api('api/admin/entrar', { method: 'POST', body: JSON.stringify({ utilizador: $('utilizador').value, palavraPasse: $('palavra-passe').value }) });
+      guardarToken(r.token);
+      $('palavra-passe').value = '';
+      $('mudar-utilizador').value = r.utilizador;
+      if (r.mudarPalavraPasse) mostrarMudar(true); else carregar();
+    } catch (e) { erroEntrar(e.message); }
   });
-  $('sair').addEventListener('click', () => { try { sessionStorage.removeItem(CHAVE); } catch { /* */ } palavraPasse = ''; conhecidas = null; mostrarPainel(false); });
+  $('mudar').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const erro = (m) => { $('erro-mudar').textContent = m; $('erro-mudar').hidden = !m; };
+    if ($('mudar-nova').value !== $('mudar-repetir').value) return erro('As duas novas palavras-passe não são iguais.');
+    try {
+      await api('api/admin/palavra-passe', { method: 'POST', body: JSON.stringify({ atual: $('mudar-atual').value, nova: $('mudar-nova').value }) });
+      obrigaMudar = false;
+      $('mudar').reset();
+      carregar();
+    } catch (e) { if (e.status === 401) { guardarToken(''); mostrarPainel(false); erroEntrar(e.message); } else erro(e.message); }
+  });
+  $('abrir-mudar').addEventListener('click', () => mostrarMudar(false));
+  $('cancelar-mudar').addEventListener('click', () => mostrarPainel(true));
+  $('sair').addEventListener('click', async () => {
+    try { await api('api/admin/sair', { method: 'POST', body: '{}' }); } catch { /* */ }
+    guardarToken(''); conhecidas = null; obrigaMudar = false; mostrarPainel(false);
+  });
   $('mostrar-fechadas').addEventListener('change', carregar);
   $('dlg-fechar').addEventListener('click', () => $('dlg-comprovativo').close());
   window.addEventListener('focus', () => { document.title = tituloOriginal; });
@@ -629,6 +670,9 @@
   $('grelha-bloquear-tudo').addEventListener('click', () => grelhaAtual && bloquear(grelhaAtual.horas.filter((h) => !h.passada).map((h) => h.hora), true));
   $('grelha-desbloquear-tudo').addEventListener('click', () => grelhaAtual && bloquear(grelhaAtual.horas.filter((h) => !h.passada).map((h) => h.hora), false));
 
-  if (palavraPasse) carregar();
-  setInterval(() => { if (palavraPasse) carregar(); }, 15000);
+  if (token) {
+    api('api/admin/sessao').then((s) => { $('mudar-utilizador').value = s.utilizador; if (s.mudarPalavraPasse) mostrarMudar(true); else carregar(); })
+      .catch(() => { guardarToken(''); mostrarPainel(false); });
+  }
+  setInterval(() => { if (token && !obrigaMudar && $('mudar').hidden) carregar(); }, 15000);
 }
