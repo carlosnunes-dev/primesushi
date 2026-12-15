@@ -1,0 +1,8 @@
+[Unit]
+Description=Prime Sushi: cópia de segurança diária dos pedidos (envio por email)
+
+[Service]
+Type=oneshot
+User=primesushi
+WorkingDirectory=/opt/primesushi
+ExecStart=/opt/primesushi/.node/bin/node scripts/copia-diaria.js

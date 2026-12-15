@@ -5,3 +5,5 @@ data/*.json
 # Fotografias ilustrativas tiradas da internet: não publicar no repositório
 public/img/
 demo/img
+data/copias/
+data/comprovativos/

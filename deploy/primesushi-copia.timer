@@ -1,0 +1,9 @@
+[Unit]
+Description=Prime Sushi: cópia de segurança diária às 23:50 (hora de Lisboa)
+
+[Timer]
+OnCalendar=*-*-* 23:50:00 Europe/Lisbon
+Persistent=true
+
+[Install]
+WantedBy=timers.target

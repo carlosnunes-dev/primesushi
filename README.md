@@ -63,3 +63,14 @@ No backoffice, o botão "Ativar notificações" regista o dispositivo para notif
 `node demo/build.js` gera `demo/index.html`: o site, a página do pedido e o backoffice numa só página, com os dados guardados no browser. A palavra-passe do backoffice na demonstração é `demo`.
 
 As fotografias dos pratos estão em `public/fotos/` (fotografias do restaurante, até 1200 px). No `config/menu.json`, cada prato com foto tem `imagem`; os pratos com opções podem ter `imagensOpcoes` (foto por opção). Pratos sem `imagem` aparecem sem fotografia.
+
+## Cópia de segurança diária
+
+`scripts/copia-diaria.js` corre todos os dias às 23:50 (hora de Lisboa), com o timer `deploy/primesushi-copia.timer`. Se nesse dia houve pedidos (feitos, alterados ou para levantar), cria `data/copias/primesushi-AAAA-MM-DD.tar.gz` com os pedidos, comprovativos, definições e bloqueios. Os utilizadores e as chaves ficam de fora. As cópias ficam guardadas 60 dias. O script envia por email para `COPIA_EMAIL` um resumo, o CSV dos pedidos do dia e o arquivo. Usa SMTP se `SMTP_HOST` estiver definido; senão, usa o sendmail do servidor. Para testar sem pedidos: `node scripts/copia-diaria.js --forcar`.
+
+Instalação no servidor:
+
+```bash
+cp deploy/primesushi-copia.service deploy/primesushi-copia.timer /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now primesushi-copia.timer
+```
