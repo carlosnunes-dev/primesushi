@@ -304,6 +304,61 @@
       ]
     },
     {
+      "id": "gunkan",
+      "nome": "Gunkan",
+      "pratos": [
+        {
+          "id": "gunkan-hokage-2-uni",
+          "nome": "Hokage (2 uni.)",
+          "descricao": "Salmão, cebola caramelizada, foie gras, sésamo, cebolinho e teriyaki.",
+          "preco": 8,
+          "imagem": "fotos/gunkan-hokage.jpg"
+        },
+        {
+          "id": "gunkan-sakebi-2-uni",
+          "nome": "Sakebi (2 uni.)",
+          "descricao": "Salmão, queijo creme, camarão salteado, alho frito e molho.",
+          "preco": 10
+        },
+        {
+          "id": "gunkan-shiromi-2-uni",
+          "nome": "Shiromi (2 uni.)",
+          "descricao": "Peixe branco, cebola caramelizada, raspa de laranja, cebolinho e ovas.",
+          "preco": 7
+        },
+        {
+          "id": "gunkan-hotate-2-uni",
+          "nome": "Hotate (2 uni.)",
+          "descricao": "Atum, vieira, raspa de lima, layu e ovas.",
+          "preco": 8
+        },
+        {
+          "id": "gunkan-truffle-2-uni",
+          "nome": "Truffle (2 uni.)",
+          "descricao": "Salmão, camarão, ovo de codorniz, trufa, sésamo e ovas.",
+          "preco": 10
+        },
+        {
+          "id": "gunkan-wagyu-2-uni",
+          "nome": "Wagyu (2 uni.)",
+          "descricao": "Wagyu, farofa de gengibre, cebolinho e teriyaki.",
+          "preco": 16
+        },
+        {
+          "id": "gunkan-toro-2-uni",
+          "nome": "Toro (2 uni.)",
+          "descricao": "Barriga de atum, foie gras, alho francês e teriyaki.",
+          "preco": 14
+        },
+        {
+          "id": "gunkan-selecao-gunkan-10-uni",
+          "nome": "Seleção gunkan (10 uni.)",
+          "descricao": "À escolha do chef.",
+          "preco": 45
+        }
+      ]
+    },
+    {
       "id": "uramaki",
       "nome": "Uramaki",
       "pratos": [
@@ -427,6 +482,55 @@
           "id": "hosomaki-toro-maki-8-uni",
           "nome": "Toro maki (8 uni.)",
           "descricao": "Barriga de atum.",
+          "preco": 15
+        }
+      ]
+    },
+    {
+      "id": "temaki",
+      "nome": "Temaki",
+      "pratos": [
+        {
+          "id": "temaki-salmao",
+          "nome": "Temaki salmão",
+          "descricao": "Salmão.",
+          "preco": 7
+        },
+        {
+          "id": "temaki-philadelphia",
+          "nome": "Temaki Philadelphia",
+          "descricao": "Salmão, queijo creme, cebolinho e sésamo.",
+          "preco": 7
+        },
+        {
+          "id": "temaki-california",
+          "nome": "Temaki California",
+          "descricao": "Salmão, camarão, pepino, manga, maionese e sésamo.",
+          "preco": 9,
+          "imagem": "fotos/temaki-california.jpg"
+        },
+        {
+          "id": "temaki-ebi-tempura",
+          "nome": "Temaki Ebi tempura",
+          "descricao": "Tempura de camarão, maionese picante, cebolinho e sésamo.",
+          "preco": 10
+        },
+        {
+          "id": "temaki-tempura-yuki",
+          "nome": "Temaki Tempura yuki",
+          "descricao": "Tempura de peixe branco, maionese de limão e raspa de limão.",
+          "preco": 10
+        },
+        {
+          "id": "temaki-hot",
+          "nome": "Temaki Hot",
+          "descricao": "Salmão, queijo creme, cebolinho, sésamo e teriyaki.",
+          "preco": 9
+        },
+        {
+          "id": "temaki-open-prime-2-uni",
+          "nome": "Temaki open Prime (2 uni.)",
+          "descricao": "Atum picante, vieira, nori frita, ovo de codorniz e salsa trufada.",
           "preco": 15
         }
       ]

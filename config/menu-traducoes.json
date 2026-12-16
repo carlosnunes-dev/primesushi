@@ -79,6 +79,16 @@
    "en": "Desserts",
    "es": "Postres",
    "fr": "Desserts"
+  },
+  "gunkan": {
+   "en": "Gunkan",
+   "es": "Gunkan",
+   "fr": "Gunkan"
+  },
+  "temaki": {
+   "en": "Temaki",
+   "es": "Temaki",
+   "fr": "Temaki"
   }
  },
  "pratos": {
@@ -1447,6 +1457,216 @@
    },
    "fr": {
     "descricao": "4 desserts au choix du chef."
+   }
+  },
+  "gunkan-hokage-2-uni": {
+   "en": {
+    "nome": "Hokage (2 pcs)",
+    "descricao": "Salmon, caramelised onion, foie gras, sesame, chives and teriyaki."
+   },
+   "es": {
+    "nome": "Hokage (2 uds.)",
+    "descricao": "Salmón, cebolla caramelizada, foie gras, sésamo, cebollino y teriyaki."
+   },
+   "fr": {
+    "nome": "Hokage (2 pcs)",
+    "descricao": "Saumon, oignon caramélisé, foie gras, sésame, ciboulette et teriyaki."
+   }
+  },
+  "gunkan-sakebi-2-uni": {
+   "en": {
+    "nome": "Sakebi (2 pcs)",
+    "descricao": "Salmon, cream cheese, sautéed shrimp, fried garlic and sauce."
+   },
+   "es": {
+    "nome": "Sakebi (2 uds.)",
+    "descricao": "Salmón, queso crema, gambas salteadas, ajo frito y salsa."
+   },
+   "fr": {
+    "nome": "Sakebi (2 pcs)",
+    "descricao": "Saumon, fromage frais, crevettes sautées, ail frit et sauce."
+   }
+  },
+  "gunkan-shiromi-2-uni": {
+   "en": {
+    "nome": "Shiromi (2 pcs)",
+    "descricao": "White fish, caramelised onion, orange zest, chives and roe."
+   },
+   "es": {
+    "nome": "Shiromi (2 uds.)",
+    "descricao": "Pescado blanco, cebolla caramelizada, ralladura de naranja, cebollino y huevas."
+   },
+   "fr": {
+    "nome": "Shiromi (2 pcs)",
+    "descricao": "Poisson blanc, oignon caramélisé, zeste d'orange, ciboulette et œufs de poisson."
+   }
+  },
+  "gunkan-hotate-2-uni": {
+   "en": {
+    "nome": "Hotate (2 pcs)",
+    "descricao": "Tuna, scallop, lime zest, layu and roe."
+   },
+   "es": {
+    "nome": "Hotate (2 uds.)",
+    "descricao": "Atún, vieira, ralladura de lima, layu y huevas."
+   },
+   "fr": {
+    "nome": "Hotate (2 pcs)",
+    "descricao": "Thon, Saint-Jacques, zeste de citron vert, layu et œufs de poisson."
+   }
+  },
+  "gunkan-truffle-2-uni": {
+   "en": {
+    "nome": "Truffle (2 pcs)",
+    "descricao": "Salmon, shrimp, quail egg, truffle, sesame and roe."
+   },
+   "es": {
+    "nome": "Truffle (2 uds.)",
+    "descricao": "Salmón, gambas, huevo de codorniz, trufa, sésamo y huevas."
+   },
+   "fr": {
+    "nome": "Truffle (2 pcs)",
+    "descricao": "Saumon, crevettes, œuf de caille, truffe, sésame et œufs de poisson."
+   }
+  },
+  "gunkan-wagyu-2-uni": {
+   "en": {
+    "nome": "Wagyu (2 pcs)",
+    "descricao": "Wagyu, ginger crumb, chives and teriyaki."
+   },
+   "es": {
+    "nome": "Wagyu (2 uds.)",
+    "descricao": "Wagyu, crujiente de jengibre, cebollino y teriyaki."
+   },
+   "fr": {
+    "nome": "Wagyu (2 pcs)",
+    "descricao": "Wagyu, chapelure de gingembre, ciboulette et teriyaki."
+   }
+  },
+  "gunkan-toro-2-uni": {
+   "en": {
+    "nome": "Toro (2 pcs)",
+    "descricao": "Tuna belly, foie gras, leek and teriyaki."
+   },
+   "es": {
+    "nome": "Toro (2 uds.)",
+    "descricao": "Ventresca de atún, foie gras, puerro y teriyaki."
+   },
+   "fr": {
+    "nome": "Toro (2 pcs)",
+    "descricao": "Ventrèche de thon, foie gras, poireau et teriyaki."
+   }
+  },
+  "gunkan-selecao-gunkan-10-uni": {
+   "en": {
+    "nome": "Gunkan selection (10 pcs)",
+    "descricao": "Chef's choice."
+   },
+   "es": {
+    "nome": "Selección gunkan (10 uds.)",
+    "descricao": "A elección del chef."
+   },
+   "fr": {
+    "nome": "Sélection gunkan (10 pcs)",
+    "descricao": "Au choix du chef."
+   }
+  },
+  "temaki-salmao": {
+   "en": {
+    "nome": "Salmon temaki",
+    "descricao": "Salmon."
+   },
+   "es": {
+    "nome": "Temaki salmón",
+    "descricao": "Salmón."
+   },
+   "fr": {
+    "nome": "Temaki saumon",
+    "descricao": "Saumon."
+   }
+  },
+  "temaki-philadelphia": {
+   "en": {
+    "nome": "Philadelphia temaki",
+    "descricao": "Salmon, cream cheese, chives and sesame."
+   },
+   "es": {
+    "nome": "Temaki Philadelphia",
+    "descricao": "Salmón, queso crema, cebollino y sésamo."
+   },
+   "fr": {
+    "nome": "Temaki Philadelphia",
+    "descricao": "Saumon, fromage frais, ciboulette et sésame."
+   }
+  },
+  "temaki-california": {
+   "en": {
+    "nome": "California temaki",
+    "descricao": "Salmon, shrimp, cucumber, mango, mayonnaise and sesame."
+   },
+   "es": {
+    "nome": "Temaki California",
+    "descricao": "Salmón, gambas, pepino, mango, mayonesa y sésamo."
+   },
+   "fr": {
+    "nome": "Temaki California",
+    "descricao": "Saumon, crevettes, concombre, mangue, mayonnaise et sésame."
+   }
+  },
+  "temaki-ebi-tempura": {
+   "en": {
+    "nome": "Ebi tempura temaki",
+    "descricao": "Shrimp tempura, spicy mayonnaise, chives and sesame."
+   },
+   "es": {
+    "nome": "Temaki Ebi tempura",
+    "descricao": "Tempura de gambas, mayonesa picante, cebollino y sésamo."
+   },
+   "fr": {
+    "nome": "Temaki Ebi tempura",
+    "descricao": "Tempura de crevettes, mayonnaise épicée, ciboulette et sésame."
+   }
+  },
+  "temaki-tempura-yuki": {
+   "en": {
+    "nome": "Tempura yuki temaki",
+    "descricao": "White fish tempura, lemon mayonnaise and lemon zest."
+   },
+   "es": {
+    "nome": "Temaki Tempura yuki",
+    "descricao": "Tempura de pescado blanco, mayonesa de limón y ralladura de limón."
+   },
+   "fr": {
+    "nome": "Temaki Tempura yuki",
+    "descricao": "Tempura de poisson blanc, mayonnaise au citron et zeste de citron."
+   }
+  },
+  "temaki-hot": {
+   "en": {
+    "nome": "Hot temaki",
+    "descricao": "Salmon, cream cheese, chives, sesame and teriyaki."
+   },
+   "es": {
+    "nome": "Temaki Hot",
+    "descricao": "Salmón, queso crema, cebollino, sésamo y teriyaki."
+   },
+   "fr": {
+    "nome": "Temaki Hot",
+    "descricao": "Saumon, fromage frais, ciboulette, sésame et teriyaki."
+   }
+  },
+  "temaki-open-prime-2-uni": {
+   "en": {
+    "nome": "Open Prime temaki (2 pcs)",
+    "descricao": "Spicy tuna, scallop, fried nori, quail egg and truffle salsa."
+   },
+   "es": {
+    "nome": "Temaki open Prime (2 uds.)",
+    "descricao": "Atún picante, vieira, nori frito, huevo de codorniz y salsa trufada."
+   },
+   "fr": {
+    "nome": "Temaki open Prime (2 pcs)",
+    "descricao": "Thon épicé, Saint-Jacques, nori frite, œuf de caille et sauce truffée."
    }
   }
  },
