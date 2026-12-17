@@ -244,7 +244,8 @@
           "id": "sashimi-sashimi-moriwase-24-fatias",
           "nome": "Sashimi moriwase (24 fatias)",
           "descricao": "",
-          "preco": 40
+          "preco": 40,
+          "imagem": "fotos/sashimi-sashimi-moriwase-24-fatias.jpg"
         }
       ]
     },
@@ -709,7 +710,8 @@
           "preco": 16,
           "etiquetas": [
             "picante"
-          ]
+          ],
+          "imagem": "fotos/padthai-padthai-frango.jpg"
         },
         {
           "id": "padthai-padthai-camarao",
@@ -806,7 +808,8 @@
           "id": "bao-bao-frango",
           "nome": "Bao frango",
           "descricao": "Pão bao, peito de frango grelhado, sésamo, salada de couve com maionese picante.",
-          "preco": 9
+          "preco": 9,
+          "imagem": "fotos/bao-bao-frango.jpg"
         }
       ]
     },
