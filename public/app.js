@@ -150,6 +150,7 @@ function desenharMenu(menu) {
         el('div', { class: 'texto' },
           el('h4', {}, tp.nome, ...etiquetas),
           tp.descricao ? el('p', { class: 'descricao' }, tp.descricao) : null,
+          p.alergenios && p.alergenios.length ? el('p', { class: 'alergenios' }, `${t('alergenios')}: ${p.alergenios.map((a) => t('nomesAlergenios')[a] || a).join(', ')}`) : null,
           el('p', { class: 'preco' }, euro.format(p.preco))),
         el('div', { class: 'acoes' },
           seletor,
@@ -157,6 +158,9 @@ function desenharMenu(menu) {
     }
     contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, I18N.categoria(cat)), lista));
   }
+  // Aviso sobre alergénios: enquanto o menu não os indicar, pede ao cliente que ligue
+  const comAlergenios = menu.categorias.some((c) => c.pratos.some((p) => Array.isArray(p.alergenios)));
+  document.getElementById('nota-alergenios').textContent = t(comAlergenios ? 'notaAlergenios' : 'notaAlergeniosSem');
   seguirCategoria();
   // Remove do carrinho pratos que já não existam no menu
   for (const chave of Object.keys(estado.carrinho)) if (!estado.pratos.has(chave.split(SEP)[0])) delete estado.carrinho[chave];

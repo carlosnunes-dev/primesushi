@@ -99,18 +99,38 @@ function notificarRestaurante(titulo, corpo, etiqueta) {
 }
 const dia = (d) => d.split('-').reverse().slice(0, 2).join('/');
 
-// Acesso privado opcional ao site inteiro (para testes): SITE_PASSWORD=... (utilizador: qualquer)
-if (process.env.SITE_PASSWORD) {
-  const esperada = Buffer.from(process.env.SITE_PASSWORD);
-  app.use((req, res, next) => {
-    const [tipo, valor] = String(req.get('authorization') || '').split(' ');
-    const senha = tipo === 'Basic' && valor ? Buffer.from(Buffer.from(valor, 'base64').toString().split(':').slice(1).join(':')) : Buffer.alloc(0);
-    if (senha.length === esperada.length && crypto.timingSafeEqual(senha, esperada)) return next();
-    // O service worker das notificações tem de carregar sem palavra-passe
-    if (req.path === '/sw.js') return next();
-    res.set('WWW-Authenticate', 'Basic realm="Prime Sushi (testes)", charset="UTF-8"').status(401).send('Acesso reservado.');
+// Cabeçalhos de segurança. "no-referrer" impede que o link privado do pedido (com o token)
+// passe para outros sites (WhatsApp, Instagram…) quando o cliente carrega numa ligação.
+const HTTPS = /^https:/.test(PUBLIC_URL);
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set({
+    'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; frame-src blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   });
+  if (HTTPS) res.set('Strict-Transport-Security', 'max-age=31536000');
+  next();
+});
+
+// Limite de pedidos por IP (contra pedidos falsos em massa): n pedidos por janela de tempo
+function limitePorIp(maximo, minutos, mensagem) {
+  const registo = new Map();
+  setInterval(() => { const agora = Date.now(); for (const [ip, l] of registo) if (!l.some((t) => t > agora - minutos * 60000)) registo.delete(ip); }, 10 * 60000).unref();
+  return (req, res, next) => {
+    const agora = Date.now();
+    const l = (registo.get(req.ip) || []).filter((t) => t > agora - minutos * 60000);
+    if (l.length >= maximo) return res.status(429).json({ erro: mensagem, erros: [mensagem] });
+    l.push(agora);
+    registo.set(req.ip, l);
+    next();
+  };
 }
+const limiteEncomendas = limitePorIp(6, 60, 'Fez demasiados pedidos seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.');
+const limiteComprovativos = limitePorIp(10, 60, 'Enviou demasiados ficheiros seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.');
+
 app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -123,14 +143,14 @@ const menuPublico = Object.assign({}, menu, { traducoes: traducoesMenu });
 app.get('/api/menu', (req, res) => res.json(menuPublico));
 app.get('/api/horarios', responder(() => ({ dias: enc.diasDisponiveis() })));
 
-app.post('/api/encomendas', responder((req, res) => {
+app.post('/api/encomendas', limiteEncomendas, responder((req, res) => {
   const e = enc.novaEncomenda(req.body || {});
   notificarRestaurante(`Novo pedido n.º ${e.numero}`, `${e.nome} · ${dia(e.dataLevantamento)} às ${e.horaLevantamento} · ${e.total.toFixed(2).replace('.', ',')} €`, 'pedido-' + e.id);
   res.status(201).json(Object.assign(enc.pedidoDoCliente(e.token), { token: e.token }));
 }));
 
 app.get('/api/pedido/:token', responder((req) => enc.pedidoDoCliente(req.params.token)));
-app.post('/api/pedido/:token/comprovativo', responder((req) => {
+app.post('/api/pedido/:token/comprovativo', limiteComprovativos, responder((req) => {
   const p = enc.enviarComprovativo(req.params.token, req.body || {});
   notificarRestaurante(`Comprovativo recebido · n.º ${p.numero}`, `${p.nome} enviou o comprovativo. Verifique e confirme o pagamento.`, 'comprovativo-' + p.numero);
   return p;
@@ -236,6 +256,17 @@ app.get('/api/admin/encomendas/:id/comprovativo', exigirAdmin, responder((req, r
   const dados = fs.readFileSync(path.join(PASTA_COMPROVATIVOS, path.basename(c.ficheiro)));
   res.json({ nomeFicheiro: c.nomeFicheiro, tipo: c.tipo, base64: dados.toString('base64') });
 }));
+
+// Proteção de dados: uma vez por dia, apaga os dados pessoais dos pedidos antigos (ver diasGuardarDadosPessoais)
+function limparDadosAntigos() {
+  try {
+    const r = enc.anonimizarAntigos();
+    for (const f of r.ficheiros) fs.rm(path.join(PASTA_COMPROVATIVOS, path.basename(f)), { force: true }, () => {});
+    if (r.pedidos) console.log(`Dados pessoais apagados de ${r.pedidos} pedido(s) antigo(s).`);
+  } catch (e) { console.error('Falhou a limpeza dos dados antigos:', e); }
+}
+limparDadosAntigos();
+setInterval(limparDadosAntigos, 24 * 3600 * 1000).unref();
 
 app.listen(PORT, () => {
   console.log(`Prime Sushi take away a correr em http://localhost:${PORT}`);

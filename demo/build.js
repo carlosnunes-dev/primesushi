@@ -79,3 +79,12 @@ ${ler('public/pedido.js')}
 `;
 fs.writeFileSync(path.join(__dirname, 'index.html'), html);
 console.log('demo/index.html gerado,', Math.round(html.length / 1024), 'KB');
+
+// Política de privacidade (página à parte, com os estilos e scripts embutidos)
+const priv = ler('public/privacidade.html')
+  .replace('<link rel="stylesheet" href="styles.css">', `<style>\n${ler('public/styles.css')}\n</style>`)
+  .replace('<link rel="stylesheet" href="pedido.css">', `<style>\n${ler('public/pedido.css')}\n</style>`)
+  .replace('<script src="i18n.js"></script>', `<script>\n${ler('public/i18n.js')}\n</script>`)
+  .replace('<script src="privacidade.js"></script>', `<script>\n${ler('public/privacidade.js')}\n</script>`);
+fs.writeFileSync(path.join(__dirname, 'privacidade.html'), priv);
+console.log('demo/privacidade.html gerado');

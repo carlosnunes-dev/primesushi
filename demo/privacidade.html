@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prime Sushi · Política de privacidade</title>
+  <style>
+[hidden] { display: none !important; }
+:root {
+  --escuro: #1e1e1e;
+  --dourado: #c9a961;
+  --dourado-claro: #e8d9b0;
+  --creme: #faf7ef;
+  --vermelho: #b8322a;
+  --verde: #4f7a3a;
+  --texto: #2b2b2b;
+  --suave: #6b665c;
+  --raio: 10px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--altura-topo, 96px) + 64px); }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--creme); line-height: 1.45; }
+.contentor { max-width: 1150px; margin: 0 auto; padding: 0 16px; }
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.topo { background: var(--escuro); color: #fff; position: sticky; top: 0; z-index: 10; border-bottom: 3px solid var(--dourado); }
+.topo-conteudo { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; padding-bottom: 10px; }
+.topo h1 { margin: 0; font-size: 1.5rem; letter-spacing: .08em; text-transform: uppercase; color: var(--dourado); }
+.subtitulo { margin: 0; font-size: .85rem; color: #ddd; }
+.botao-carrinho { white-space: nowrap; color: var(--escuro); background: var(--dourado); padding: 8px 14px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+.contador { display: inline-block; min-width: 1.6em; text-align: center; background: var(--escuro); color: #fff; border-radius: 999px; margin-left: 4px; font-size: .85em; }
+
+.destaque { background: linear-gradient(180deg, #2a2a2a, var(--escuro)); color: #fff; padding: 28px 0; text-align: center; }
+.destaque h2 { margin: 0 0 6px; font-weight: 600; }
+.destaque p { margin: 4px 0; color: #ddd; }
+.passos-inicio { list-style: none; margin: 14px auto 10px; padding: 0; max-width: 860px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: left; }
+.passos-inicio li { display: flex; gap: 10px; align-items: flex-start; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 12px 14px; color: #ddd; font-size: .95rem; line-height: 1.35; }
+.passos-inicio .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--vermelho); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+@media (max-width: 700px) { .passos-inicio { grid-template-columns: 1fr; gap: 8px; } }
+.info-contacto { color: var(--dourado-claro) !important; font-size: .9rem; }
+
+.grelha { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 28px; padding-top: 20px; padding-bottom: 40px; align-items: start; }
+@media (max-width: 900px) { .grelha { grid-template-columns: minmax(0, 1fr); } }
+
+.categorias { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 12px; position: sticky; top: var(--altura-topo, 96px); background: var(--creme); z-index: 5; scrollbar-width: thin; box-shadow: 0 6px 8px -8px rgba(0,0,0,.25); }
+.categorias a.ativa { background: var(--escuro); color: #fff; border-color: var(--escuro); }
+.categorias a { flex: none; padding: 6px 12px; border: 1px solid var(--dourado); border-radius: 999px; text-decoration: none; color: var(--texto); font-size: .9rem; background: #fff; }
+.categorias a:hover { background: var(--dourado-claro); }
+
+.categoria h3 { text-transform: uppercase; letter-spacing: .12em; background: var(--dourado); color: var(--escuro); display: inline-block; padding: 4px 14px; margin: 22px 0 10px; font-size: 1rem; }
+.pratos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.prato { background: #fff; border: 1px solid #ece4cf; border-radius: var(--raio); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.prato.com-foto { padding: 0; overflow: hidden; gap: 0; }
+.prato.com-foto .texto { padding: 12px 12px 0; flex: 1; }
+.prato.com-foto .acoes { padding: 0 12px 12px; }
+.foto { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #eee6d2; }
+.nota-fotos { margin: 0; }
+.prato h4 { margin: 0; font-size: 1rem; }
+.descricao { margin: 4px 0 0; color: var(--suave); font-size: .88rem; }
+.alergenios { margin: 4px 0 0; color: var(--suave); font-size: .78rem; font-style: italic; }
+.nota-alergenios { font-size: .88rem; background: #fff8e6; border-left: 3px solid var(--dourado); padding: 6px 10px; border-radius: 4px; }
+.campo-isco { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.preco { margin: 6px 0 0; font-weight: 700; }
+.acoes { display: flex; gap: 8px; align-items: center; }
+.opcao { flex: 1; padding: 7px; border-radius: 6px; border: 1px solid #ccc; font: inherit; font-size: .9rem; }
+.opcao.falta { border-color: var(--vermelho); outline: 2px solid #f3c9c5; }
+.adicionar { margin-left: auto; background: var(--escuro); color: #fff; border: 0; padding: 8px 12px; border-radius: 6px; cursor: pointer; font: inherit; font-size: .9rem; }
+.adicionar:hover { background: #000; }
+.etiqueta { display: inline-block; margin-left: 6px; font-size: .7rem; font-weight: 600; padding: 1px 6px; border-radius: 999px; vertical-align: middle; }
+.etiqueta.vegan, .etiqueta.vegetariano { background: #e5eedc; color: var(--verde); }
+.etiqueta.picante { background: #f6dcd9; color: var(--vermelho); }
+
+.painel { background: #fff; border: 1px solid #ece4cf; border-radius: var(--raio); padding: 16px; position: sticky; top: calc(var(--altura-topo, 96px) + 12px); max-height: calc(100vh - var(--altura-topo, 96px) - 24px); overflow-y: auto; }
+@media (max-width: 900px) { .painel { position: static; max-height: none; } }
+.painel h2 { margin-top: 0; font-size: 1.2rem; }
+.linhas { list-style: none; margin: 0; padding: 0; }
+.linhas li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #eee; font-size: .92rem; }
+.linha-nome small { display: block; color: var(--suave); }
+.quantidade { display: inline-flex; align-items: center; gap: 6px; }
+.quantidade button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--dourado); background: #fff; cursor: pointer; font-size: 1rem; line-height: 1; }
+.linha-preco { min-width: 64px; text-align: right; }
+.vazio { color: var(--suave); font-size: .9rem; }
+.linha-taxa { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: .92rem; }
+.total { display: flex; justify-content: space-between; font-size: 1.1rem; margin: 10px 0 14px; }
+
+fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+legend { font-weight: 700; margin-bottom: 6px; }
+label { display: block; font-size: .9rem; margin-bottom: 8px; }
+input, select, textarea { display: block; width: 100%; margin-top: 3px; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font: inherit; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--dourado); border-color: var(--dourado); }
+.opcional { color: var(--suave); font-weight: 400; }
+.erros { background: #fbe9e7; border: 1px solid #f0b8b1; color: #7a1f17; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; font-size: .9rem; }
+.erros p { margin: 2px 0; }
+.botao-principal { width: 100%; padding: 12px; background: var(--vermelho); color: #fff; border: 0; border-radius: 8px; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.botao-principal:disabled { opacity: .6; cursor: not-allowed; }
+.nota { font-size: .82rem; color: var(--suave); }
+
+dialog { border: 0; border-radius: 12px; max-width: 440px; width: calc(100% - 32px); padding: 22px; }
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog h2 { color: var(--verde); margin-top: 0; }
+
+.rodape { background: var(--escuro); color: #ccc; padding: 24px 0; font-size: .9rem; }
+.rodape a { color: var(--dourado); }
+.horario { list-style: none; padding: 0; margin: 4px 0 12px; columns: 2; }
+.legal { font-size: .78rem; color: #999; }
+.a-carregar { color: var(--suave); }
+@media (max-width: 600px) {
+  .topo h1 { font-size: 1.2rem; }
+  .subtitulo { font-size: .75rem; }
+  .prato { flex-direction: row; align-items: center; }
+  .prato .acoes { flex-direction: column; align-items: stretch; min-width: 120px; }
+  .prato.com-foto { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto; align-items: start; }
+  .prato.com-foto .foto { grid-row: 1 / 3; width: 96px; height: 100%; min-height: 96px; aspect-ratio: auto; }
+  .prato.com-foto .texto { padding: 10px 10px 4px; }
+  .prato.com-foto .acoes { flex-direction: row; padding: 0 10px 10px; min-width: 0; }
+  .prato.com-foto .adicionar { margin-left: auto; }
+  .adicionar { margin-left: 0; }
+}
+
+.escolha-contacto { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: .9rem; margin-bottom: 8px; }
+.escolha-contacto label { display: flex; gap: 6px; align-items: center; margin: 0; }
+.escolha-contacto input { width: auto; margin: 0; }
+.botao-link { display: block; text-align: center; text-decoration: none; }
+.botao-secundario { padding: 9px 12px; border-radius: 6px; border: 1px solid var(--dourado); background: #fff; cursor: pointer; font: inherit; color: var(--texto); text-decoration: none; display: inline-block; }
+.botao-secundario.largo { width: 100%; }
+
+.logo { margin: 0; line-height: 0; }
+.logo img { height: 52px; width: auto; display: block; }
+@media (max-width: 600px) { .logo img { height: 40px; } }
+.info-contacto a, .rodape a[data-tel] { color: inherit; }
+.redes { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.redes a { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--dourado); border: 1px solid rgba(201,169,97,.6); transition: background .15s, color .15s; }
+.redes a:hover, .redes a:focus-visible { background: var(--dourado); color: var(--escuro); }
+.redes svg { width: 20px; height: 20px; }
+.rodape .redes { justify-content: flex-start; margin: 10px 0; }
+label.escolha-contacto { flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+label.escolha-contacto input { margin-top: 3px; flex: none; }
+.logo img { height: 60px; }
+@media (max-width: 600px) { .logo img { height: 44px; } }
+.aviso-ferias { display: inline-block; background: var(--dourado); color: var(--escuro) !important; font-weight: 600; border-radius: 8px; padding: 6px 12px; margin: 10px 0 4px !important; }
+
+/* Animação ao adicionar um prato */
+.adicionar.animar { animation: carimbo .45s ease; }
+.adicionar.adicionado { background: #2e7d4f; border-color: #2e7d4f; color: #fff; }
+.adicionar.adicionado:hover { background: #256a42; }
+.botao-carrinho.animar { animation: salto .6s ease; }
+.botao-carrinho.animar .contador { animation: brilho .6s ease; }
+@keyframes carimbo { 0% { transform: scale(1); } 35% { transform: scale(.9); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes salto { 0%,100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-4px) scale(1.08); } 60% { transform: translateY(1px) scale(.97); } }
+@keyframes brilho { 0%,100% { transform: scale(1); } 40% { transform: scale(1.35); background: var(--vermelho); } }
+@media (prefers-reduced-motion: reduce) { .adicionar.animar, .botao-carrinho.animar, .botao-carrinho.animar .contador { animation: none; } }
+
+/* Idiomas (bandeiras no topo) */
+.topo-acoes { display: flex; align-items: center; gap: 12px; }
+.idiomas { display: flex; gap: 4px; }
+.bandeira { width: 30px; height: 22px; padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; cursor: pointer; opacity: .55; line-height: 0; transition: opacity .15s, border-color .15s; }
+.bandeira svg { width: 100%; height: 100%; border-radius: 2px; display: block; }
+.bandeira:hover { opacity: .9; }
+.bandeira[aria-pressed="true"] { opacity: 1; border-color: var(--dourado); }
+.bandeira:focus-visible { outline: 2px solid var(--dourado); outline-offset: 1px; }
+@media (max-width: 520px) {
+  .topo-acoes { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+  .bandeira { width: 26px; height: 19px; }
+}
+
+</style>
+  <style>
+.pagina-pedido { max-width: 640px; padding-top: 20px; padding-bottom: 40px; }
+.pagina-pedido h2 { margin-top: 0; }
+.caixa { background: #fff; border: 1px solid #ece4cf; border-radius: 10px; padding: 16px; margin: 14px 0; }
+.caixa h3 { margin-top: 0; }
+.passos { list-style: none; padding: 0; margin: 10px 0 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; counter-reset: passo; }
+.passos li { font-size: .8rem; text-align: center; color: var(--suave); padding-top: 34px; position: relative; }
+.passos li::before { counter-increment: passo; content: counter(passo); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: #e7e0cc; color: var(--texto); font-weight: 700; }
+.passos li.feito::before { content: "✓"; background: var(--verde); color: #fff; }
+.passos li.atual { color: var(--texto); font-weight: 700; }
+.passos li.atual::before { background: var(--dourado); }
+.cartao-estado { background: var(--escuro); color: #fff; border-radius: 10px; padding: 16px; }
+.cartao-estado h3 { margin: 0 0 6px; color: var(--dourado); }
+.cartao-estado p { margin: 4px 0; }
+.cartao-estado .hora-grande { font-size: 2rem; font-weight: 800; }
+.cartao-estado .riscado { text-decoration: line-through; opacity: .7; margin-right: 8px; }
+.cartao-estado.mau { background: #5c1d18; }
+.cartao-estado.bom { background: #284a1c; }
+.meios { padding-left: 18px; }
+.meios li { margin: 4px 0; }
+.itens { padding-left: 18px; }
+.ligacao-cancelar { background: none; border: 0; color: var(--vermelho); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; margin-top: 12px; padding: 0; }
+.texto-legal h3 { margin: 20px 0 6px; }
+.texto-legal li { margin: 4px 0; }
+.ligacoes-legais { text-align: center; margin-top: 24px; }
+
+</style>
+</head>
+<body>
+  <header class="topo">
+    <div class="contentor topo-conteudo">
+      <div>
+        <h1 class="logo"><a href="index.html"><img src="marca/logo-prime.png" alt="Prime Sushi &amp; Cocktail Bar" width="807" height="303"></a></h1>
+      </div>
+      <div class="topo-acoes">
+        <div class="idiomas" data-idiomas role="group" aria-label="Idioma / Language"></div>
+        <a href="index.html" class="botao-carrinho" data-i18n="menu">Menu</a>
+      </div>
+    </div>
+  </header>
+  <main class="contentor pagina-pedido texto-legal">
+    <!-- Um bloco por idioma; privacidade.js mostra o do idioma escolhido -->
+    <article data-lingua="pt" lang="pt-PT">
+      <h2>Política de privacidade</h2>
+      <p>Esta política explica como o Prime Sushi &amp; Cocktail Bar trata os dados pessoais de quem faz encomendas take away neste site.</p>
+      <h3>Quem é o responsável</h3>
+      <p>Prime Sushi &amp; Cocktail Bar, R. do Movimento das Forças Armadas, 8200-157 Albufeira. Telefone <a href="tel:+351966398423">+351 966 398 423</a> ou <a href="tel:+351289543992">+351 289 543 992</a>.</p>
+      <h3>Que dados recolhemos e para quê</h3>
+      <ul>
+        <li><strong>Nome e número de WhatsApp ou email:</strong> para preparar o pedido e lhe enviar as mensagens sobre ele (confirmação da hora, pagamento, pedido pronto).</li>
+        <li><strong>Pratos, dia e hora de levantamento e observações</strong> (por exemplo, alergias que nos indique): para preparar a encomenda.</li>
+        <li><strong>Comprovativo de pagamento MB WAY:</strong> para confirmar que o pagamento foi feito.</li>
+      </ul>
+      <p>Tratamos estes dados porque são necessários para cumprir a encomenda que nos pede (artigo 6.º, n.º 1, alínea b) do RGPD). Não os usamos para publicidade e não os vendemos nem cedemos a ninguém.</p>
+      <h3>Quem tem acesso</h3>
+      <p>Só a equipa do restaurante. O site está alojado num servidor contratado para esse fim. Se escolher receber as mensagens por WhatsApp, essas mensagens passam pelo serviço WhatsApp; se escolher email, pelo serviço de email.</p>
+      <h3>Durante quanto tempo</h3>
+      <p>Guardamos os dados pessoais de cada pedido durante 12 meses depois da data de levantamento. Depois disso, o nome, os contactos, as observações e o comprovativo são apagados automaticamente; ficam só os pratos, os valores e as datas, sem identificar ninguém. As cópias de segurança são apagadas ao fim de 60 dias.</p>
+      <h3>Cookies e armazenamento no seu dispositivo</h3>
+      <p>Não usamos cookies de publicidade nem de estatísticas. O site guarda no seu navegador apenas o carrinho e o idioma escolhido, para não os perder ao recarregar a página.</p>
+      <h3>Os seus direitos</h3>
+      <p>Pode pedir-nos para ver, corrigir ou apagar os seus dados, ou opor-se ao seu tratamento, contactando o restaurante pelos telefones acima. Pode também apresentar queixa à Comissão Nacional de Proteção de Dados (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt</a>).</p>
+      <p class="nota">Última atualização: dezembro de 2026.</p>
+    </article>
+
+    <article data-lingua="en" lang="en-GB" hidden>
+      <h2>Privacy policy</h2>
+      <p>This policy explains how Prime Sushi &amp; Cocktail Bar handles the personal data of people who place takeaway orders on this website.</p>
+      <h3>Who is responsible</h3>
+      <p>Prime Sushi &amp; Cocktail Bar, R. do Movimento das Forças Armadas, 8200-157 Albufeira, Portugal. Phone <a href="tel:+351966398423">+351 966 398 423</a> or <a href="tel:+351289543992">+351 289 543 992</a>.</p>
+      <h3>What data we collect and why</h3>
+      <ul>
+        <li><strong>Name and WhatsApp number or email:</strong> to prepare your order and send you messages about it (pickup time, payment, order ready).</li>
+        <li><strong>Dishes, pickup day and time, and notes</strong> (for example, any allergies you tell us about): to prepare your order.</li>
+        <li><strong>MB WAY proof of payment:</strong> to confirm that payment was made.</li>
+      </ul>
+      <p>We process this data because it is needed to fulfil the order you place with us (Article 6(1)(b) GDPR). We do not use it for advertising and we do not sell or share it with anyone.</p>
+      <h3>Who has access</h3>
+      <p>Only the restaurant staff. The website is hosted on a server rented for this purpose. If you choose to receive messages by WhatsApp, they go through the WhatsApp service; if you choose email, through the email service.</p>
+      <h3>How long we keep it</h3>
+      <p>We keep the personal data of each order for 12 months after the pickup date. After that, the name, contact details, notes and proof of payment are deleted automatically; only the dishes, amounts and dates remain, without identifying anyone. Backup copies are deleted after 60 days.</p>
+      <h3>Cookies and storage on your device</h3>
+      <p>We do not use advertising or analytics cookies. The website only stores your basket and chosen language in your browser, so they are not lost when you reload the page.</p>
+      <h3>Your rights</h3>
+      <p>You can ask us to see, correct or delete your data, or object to its processing, by calling the restaurant on the numbers above. You can also complain to the Portuguese data protection authority, CNPD (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt</a>).</p>
+      <p class="nota">Last updated: December 2026.</p>
+    </article>
+
+    <article data-lingua="es" lang="es-ES" hidden>
+      <h2>Política de privacidad</h2>
+      <p>Esta política explica cómo Prime Sushi &amp; Cocktail Bar trata los datos personales de quienes hacen pedidos para llevar en este sitio web.</p>
+      <h3>Responsable</h3>
+      <p>Prime Sushi &amp; Cocktail Bar, R. do Movimento das Forças Armadas, 8200-157 Albufeira, Portugal. Teléfono <a href="tel:+351966398423">+351 966 398 423</a> o <a href="tel:+351289543992">+351 289 543 992</a>.</p>
+      <h3>Qué datos recogemos y para qué</h3>
+      <ul>
+        <li><strong>Nombre y número de WhatsApp o email:</strong> para preparar el pedido y enviarle mensajes sobre él (hora de recogida, pago, pedido listo).</li>
+        <li><strong>Platos, día y hora de recogida y observaciones</strong> (por ejemplo, alergias que nos indique): para preparar el pedido.</li>
+        <li><strong>Justificante de pago MB WAY:</strong> para confirmar que se ha realizado el pago.</li>
+      </ul>
+      <p>Tratamos estos datos porque son necesarios para cumplir el pedido que nos hace (artículo 6.1.b del RGPD). No los usamos para publicidad ni los vendemos o cedemos a nadie.</p>
+      <h3>Quién tiene acceso</h3>
+      <p>Solo el personal del restaurante. El sitio está alojado en un servidor contratado para ello. Si elige recibir los mensajes por WhatsApp, pasan por el servicio WhatsApp; si elige email, por el servicio de correo.</p>
+      <h3>Durante cuánto tiempo</h3>
+      <p>Guardamos los datos personales de cada pedido durante 12 meses después de la fecha de recogida. Después, el nombre, los contactos, las observaciones y el justificante se borran automáticamente; solo quedan los platos, los importes y las fechas, sin identificar a nadie. Las copias de seguridad se borran a los 60 días.</p>
+      <h3>Cookies y almacenamiento en su dispositivo</h3>
+      <p>No usamos cookies de publicidad ni de estadísticas. El sitio solo guarda en su navegador el carrito y el idioma elegido, para no perderlos al recargar la página.</p>
+      <h3>Sus derechos</h3>
+      <p>Puede pedirnos ver, corregir o borrar sus datos, u oponerse a su tratamiento, llamando al restaurante a los teléfonos indicados. También puede reclamar ante la autoridad portuguesa de protección de datos, CNPD (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt</a>).</p>
+      <p class="nota">Última actualización: diciembre de 2026.</p>
+    </article>
+
+    <article data-lingua="fr" lang="fr-FR" hidden>
+      <h2>Politique de confidentialité</h2>
+      <p>Cette politique explique comment Prime Sushi &amp; Cocktail Bar traite les données personnelles des personnes qui passent des commandes à emporter sur ce site.</p>
+      <h3>Responsable du traitement</h3>
+      <p>Prime Sushi &amp; Cocktail Bar, R. do Movimento das Forças Armadas, 8200-157 Albufeira, Portugal. Téléphone <a href="tel:+351966398423">+351 966 398 423</a> ou <a href="tel:+351289543992">+351 289 543 992</a>.</p>
+      <h3>Quelles données et pourquoi</h3>
+      <ul>
+        <li><strong>Nom et numéro WhatsApp ou email :</strong> pour préparer la commande et vous envoyer les messages qui la concernent (heure de retrait, paiement, commande prête).</li>
+        <li><strong>Plats, jour et heure de retrait et remarques</strong> (par exemple, les allergies que vous nous signalez) : pour préparer la commande.</li>
+        <li><strong>Justificatif de paiement MB WAY :</strong> pour confirmer que le paiement a été effectué.</li>
+      </ul>
+      <p>Nous traitons ces données parce qu'elles sont nécessaires à l'exécution de votre commande (article 6, paragraphe 1, point b) du RGPD). Nous ne les utilisons pas à des fins publicitaires et ne les vendons ni ne les cédons à personne.</p>
+      <h3>Qui y a accès</h3>
+      <p>Uniquement l'équipe du restaurant. Le site est hébergé sur un serveur loué à cet effet. Si vous choisissez de recevoir les messages par WhatsApp, ils passent par le service WhatsApp ; par email, par le service de messagerie.</p>
+      <h3>Durée de conservation</h3>
+      <p>Nous conservons les données personnelles de chaque commande pendant 12 mois après la date de retrait. Ensuite, le nom, les coordonnées, les remarques et le justificatif sont supprimés automatiquement ; il ne reste que les plats, les montants et les dates, sans identifier personne. Les copies de sauvegarde sont supprimées au bout de 60 jours.</p>
+      <h3>Cookies et stockage sur votre appareil</h3>
+      <p>Nous n'utilisons pas de cookies publicitaires ni statistiques. Le site enregistre seulement votre panier et la langue choisie dans votre navigateur, pour ne pas les perdre en rechargeant la page.</p>
+      <h3>Vos droits</h3>
+      <p>Vous pouvez nous demander d'accéder à vos données, de les corriger ou de les supprimer, ou vous opposer à leur traitement, en appelant le restaurant aux numéros ci-dessus. Vous pouvez aussi déposer une plainte auprès de l'autorité portugaise de protection des données, la CNPD (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt</a>).</p>
+      <p class="nota">Dernière mise à jour : décembre 2026.</p>
+    </article>
+  </main>
+  <script>
+'use strict';
+// Idiomas da interface do cliente (português, inglês, espanhol e francês).
+// Usa o idioma do sistema; se não for um destes, português. A escolha feita nas bandeiras fica guardada.
+(function () {
+  const IDIOMAS = ['pt', 'en', 'es', 'fr'];
+  const CHAVE = 'primesushi-idioma';
+  const LOCALE = { pt: 'pt-PT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' };
+  const NOMES = { pt: 'Português', en: 'English', es: 'Español', fr: 'Français' };
+
+  const T = {
+    pt: {
+      titulo: 'Prime Sushi Albufeira · Encomendas take away',
+      tituloPedido: 'Prime Sushi · O seu pedido',
+      subtitulo: 'Take away em {local}',
+      verPedido: 'Ver pedido', pedido: 'Pedido',
+      destaque: 'Encomende online e levante no restaurante',
+      passo1: 'Escolha os pratos e a hora de levantamento.',
+      passo2: 'O restaurante confirma a hora por WhatsApp ou email e indica como pagar.',
+      passo3: 'Acompanhe tudo pelo link que recebe.',
+      categoriasMenu: 'Categorias do menu', notaFotos: 'As fotografias são meramente ilustrativas.', aCarregarMenu: 'A carregar o menu…',
+      aSuaEncomenda: 'A sua encomenda', vazio: 'Ainda não adicionou pratos.', embalagem: 'Embalagem', total: 'Total',
+      levantamento: 'Levantamento', dia: 'Dia', hora: 'Hora',
+      semHorarios: 'De momento não há horários disponíveis para encomendas online. Contacte o restaurante por telefone.',
+      seusDados: 'Os seus dados', nome: 'Nome', receberPor: 'Receber as mensagens do pedido por',
+      numeroWhatsapp: 'Número de WhatsApp', email: 'Email', notaContacto: 'Vai receber as mensagens com um link para acompanhar o pedido.',
+      observacoes: 'Observações', opcional: '(opcional)', obsPlaceholder: 'Alergias, pauzinhos, molhos extra…', emailPlaceholder: 'nome@exemplo.pt',
+      enviarPedido: 'Enviar pedido', aEnviar: 'A enviar…',
+      notaEnviar: 'Depois de enviar, o restaurante confirma a hora. A encomenda só fica garantida depois de pagar e enviar o comprovativo.',
+      pedidoEnviado: 'Pedido enviado!', numeroPedido: 'Número do pedido:', horaPedida: 'Hora pedida:', totalDois: 'Total:',
+      confTexto: 'O restaurante vai confirmar a hora e indicar como pagar, bem como um link para acompanhar o pedido.',
+      acompanhar: 'Acompanhar o pedido', fechar: 'Fechar',
+      telefone: 'Telefone:', horarioTakeaway: 'Horário de take away', encerrado: 'encerrado', e: 'e',
+      legal: 'Preços com IVA incluído.',
+      ferias: 'Férias', feriasAviso: '{motivo}: de {de} a {ate} não aceitamos pedidos.',
+      hoje: 'Hoje', amanha: 'Amanhã', diaHora: '{dia} às {hora}',
+      dias: ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'],
+      vegan: 'Vegan', vegetariano: 'Vegetariano', picante: 'Picante',
+      adicionar: '+ Adicionar', adicionado: '✓ Adicionado', noPedido: '✓ {n} · Adicionar', adicionarPrato: 'Adicionar {prato}',
+      retirarUm: 'Retirar um {prato}', maisUm: 'Adicionar mais um {prato}', opcaoPara: '{opcao} para {prato}',
+      erroVazio: 'Adicione pelo menos um prato à encomenda.', erroNome: 'Indique o seu nome.', erroEmail: 'Indique um email válido.',
+      erroTelefone: 'Indique um número de telemóvel válido.', erroDiaHora: 'Escolha o dia e a hora de levantamento.',
+      erroEnviar: 'Não foi possível enviar a encomenda. Tente novamente.', erroLigacao: 'Sem ligação ao servidor. Verifique a internet e tente novamente.',
+      erroCarrinho: 'O carrinho está vazio.', erroPratoNaoExiste: 'Há um prato no carrinho que já não existe no menu.',
+      erroHoraIndisponivel: 'Essa hora de levantamento já não está disponível. Escolha outra, por favor.',
+      erroNaoEncontrado: 'Não encontrámos este pedido. Confirme o link que recebeu.',
+      erroTipoComprovativo: 'O comprovativo tem de ser uma imagem (JPG, PNG, WEBP, HEIC) ou um PDF.',
+      erroFicheiro: 'Escolha o ficheiro do comprovativo.', erroGrande: 'O ficheiro é demasiado grande (máximo 5 MB).',
+      erroJaPago: 'Esta encomenda já não está à espera de pagamento.',
+      erroCancelar: 'Esta encomenda já não pode ser cancelada aqui. Contacte o restaurante.',
+      erroLer: 'Não foi possível ler o ficheiro.', erroGeral: 'Ocorreu um erro.',
+      // Página do pedido
+      seuPedido: 'O seu pedido take away', menu: 'Menu', aCarregarPedido: 'A carregar o pedido…', pedidoN: 'Pedido n.º',
+      p1: 'Pedido enviado', p2: 'Aceite pelo restaurante', p3: 'Pagamento confirmado', p4: 'Pronto a levantar',
+      confirmarPagamento: 'Confirmar com pagamento',
+      pagueMbway: 'Para garantir a encomenda, pague {valor} por MB WAY para o número {mbway} e envie o comprovativo.',
+      pagueMbwaySem: 'Para garantir a encomenda, pague {valor} por MB WAY (o restaurante indica-lhe o número) e envie o comprovativo.',
+      notaPagamento: 'Indique o número do pedido na descrição do pagamento.',
+      prazo: 'Se não recebermos o comprovativo em {min} minutos, a hora pode deixar de estar reservada.',
+      comprovativo: 'Comprovativo de pagamento (imagem ou PDF, até 5 MB)', enviarComprovativo: 'Enviar comprovativo',
+      recusar: 'Não me serve, recusar e cancelar o pedido', temCerteza: 'Tem a certeza? Carregue de novo para cancelar o pedido.',
+      resumo: 'Resumo', duvidas: 'Dúvidas? Contacte o restaurante:', ou: 'ou',
+      aguardaTitulo: 'A aguardar confirmação do restaurante',
+      aguardaTexto: 'Pediu para levantar a {dia} às {hora}. Vai receber uma mensagem por {canal} quando o restaurante confirmar a hora, com o link desta página. Também pode guardar esta página para voltar quando quiser.',
+      novaHora: 'O restaurante propôs uma nova hora', horaConfirmada: 'Hora confirmada',
+      naoFoiPossivel: 'Não foi possível às {hora}. Se esta hora lhe servir, confirme fazendo o pagamento.',
+      comprovativoRejeitado: 'O restaurante não conseguiu validar o comprovativo anterior. Envie-o de novo, por favor.',
+      comprovativoRecebido: 'Comprovativo recebido', aVerificar: 'O restaurante está a verificar o pagamento. Vai receber a confirmação final em breve.',
+      confirmada: 'Encomenda confirmada', emPreparacao: 'Em preparação', pagamentoConfirmado: 'Pagamento confirmado. Indique o número do pedido quando chegar.',
+      pronta: 'A sua encomenda está pronta!', podeVir: 'Pode vir levantá-la.', levantada: 'Encomenda levantada', obrigado: 'Obrigado e bom apetite!',
+      recusada: 'Pedido não aceite', recusadaTexto: 'Lamentamos, mas o restaurante não consegue aceitar este pedido.',
+      cancelada: 'Pedido cancelado', mensagemRestaurante: 'Mensagem do restaurante: {texto}',
+      // Proteção de dados, livro de reclamações e alergénios
+      livroReclamacoes: 'Livro de Reclamações',
+      privacidade: 'Política de privacidade',
+      notaPrivacidade: 'Usamos os seus dados só para tratar este pedido.',
+      alergenios: 'Alergénios',
+      notaAlergenios: 'Os alergénios de cada prato estão indicados no menu. Se tem alguma alergia, indique-a nas observações ou ligue-nos antes de encomendar.',
+      notaAlergeniosSem: 'Tem alguma alergia? Ligue-nos antes de encomendar e dizemos-lhe que alergénios tem cada prato.',
+      erroPendentes: 'Já tem pedidos à espera de confirmação. Aguarde a resposta do restaurante ou contacte-o por telefone.',
+      erroMuitosPedidos: 'Fez demasiados pedidos seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.',
+      erroMuitosFicheiros: 'Enviou demasiados ficheiros seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.',
+      nomesAlergenios: { gluten: 'Glúten', crustaceos: 'Crustáceos', ovos: 'Ovos', peixe: 'Peixe', amendoim: 'Amendoim', soja: 'Soja', leite: 'Leite', frutos_casca_rija: 'Frutos de casca rija', aipo: 'Aipo', mostarda: 'Mostarda', sesamo: 'Sésamo', sulfitos: 'Sulfitos', tremoco: 'Tremoço', moluscos: 'Moluscos' },
+    },
+    en: {
+      titulo: 'Prime Sushi Albufeira · Takeaway orders',
+      tituloPedido: 'Prime Sushi · Your order',
+      subtitulo: 'Takeaway in {local}',
+      verPedido: 'View order', pedido: 'Order',
+      destaque: 'Order online and pick up at the restaurant',
+      passo1: 'Choose your dishes and pickup time.',
+      passo2: 'The restaurant confirms the time by WhatsApp or email and tells you how to pay.',
+      passo3: 'Follow everything through the link you receive.',
+      categoriasMenu: 'Menu categories', notaFotos: 'Photos are for illustration purposes only.', aCarregarMenu: 'Loading the menu…',
+      aSuaEncomenda: 'Your order', vazio: 'You have not added any dishes yet.', embalagem: 'Packaging', total: 'Total',
+      levantamento: 'Pickup', dia: 'Day', hora: 'Time',
+      semHorarios: 'There are no times available for online orders at the moment. Please call the restaurant.',
+      seusDados: 'Your details', nome: 'Name', receberPor: 'Receive order messages by',
+      numeroWhatsapp: 'WhatsApp number', email: 'Email', notaContacto: 'You will receive messages with a link to follow your order.',
+      observacoes: 'Notes', opcional: '(optional)', obsPlaceholder: 'Allergies, chopsticks, extra sauces…', emailPlaceholder: 'name@example.com',
+      enviarPedido: 'Send order', aEnviar: 'Sending…',
+      notaEnviar: 'After you send it, the restaurant confirms the time. Your order is only guaranteed once you pay and send the proof of payment.',
+      pedidoEnviado: 'Order sent!', numeroPedido: 'Order number:', horaPedida: 'Requested time:', totalDois: 'Total:',
+      confTexto: 'The restaurant will confirm the time and tell you how to pay, together with a link to follow your order.',
+      acompanhar: 'Follow your order', fechar: 'Close',
+      telefone: 'Phone:', horarioTakeaway: 'Takeaway hours', encerrado: 'closed', e: 'and',
+      legal: 'Prices include VAT.',
+      ferias: 'Holidays', feriasAviso: '{motivo}: from {de} to {ate} we are not taking orders.',
+      hoje: 'Today', amanha: 'Tomorrow', diaHora: '{dia} at {hora}',
+      dias: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      vegan: 'Vegan', vegetariano: 'Vegetarian', picante: 'Spicy',
+      adicionar: '+ Add', adicionado: '✓ Added', noPedido: '✓ {n} · Add', adicionarPrato: 'Add {prato}',
+      retirarUm: 'Remove one {prato}', maisUm: 'Add one more {prato}', opcaoPara: '{opcao} for {prato}',
+      erroVazio: 'Add at least one dish to your order.', erroNome: 'Please enter your name.', erroEmail: 'Please enter a valid email.',
+      erroTelefone: 'Please enter a valid mobile number.', erroDiaHora: 'Choose the pickup day and time.',
+      erroEnviar: 'The order could not be sent. Please try again.', erroLigacao: 'No connection to the server. Check your internet and try again.',
+      erroCarrinho: 'Your order is empty.', erroPratoNaoExiste: 'A dish in your order is no longer on the menu.',
+      erroHoraIndisponivel: 'That pickup time is no longer available. Please choose another one.',
+      erroNaoEncontrado: 'We could not find this order. Please check the link you received.',
+      erroTipoComprovativo: 'The proof of payment must be an image (JPG, PNG, WEBP, HEIC) or a PDF.',
+      erroFicheiro: 'Choose the proof of payment file.', erroGrande: 'The file is too large (maximum 5 MB).',
+      erroJaPago: 'This order is no longer waiting for payment.',
+      erroCancelar: 'This order can no longer be cancelled here. Please contact the restaurant.',
+      erroLer: 'The file could not be read.', erroGeral: 'Something went wrong.',
+      seuPedido: 'Your takeaway order', menu: 'Menu', aCarregarPedido: 'Loading your order…', pedidoN: 'Order no.',
+      p1: 'Order sent', p2: 'Accepted by the restaurant', p3: 'Payment confirmed', p4: 'Ready for pickup',
+      confirmarPagamento: 'Confirm with payment',
+      pagueMbway: 'To secure your order, pay {valor} by MB WAY to {mbway} and send the proof of payment.',
+      pagueMbwaySem: 'To secure your order, pay {valor} by MB WAY (the restaurant will give you the number) and send the proof of payment.',
+      notaPagamento: 'Please include the order number in the payment description.',
+      prazo: 'If we do not receive the proof of payment within {min} minutes, the time may no longer be reserved.',
+      comprovativo: 'Proof of payment (image or PDF, up to 5 MB)', enviarComprovativo: 'Send proof of payment',
+      recusar: 'This does not suit me, decline and cancel the order', temCerteza: 'Are you sure? Tap again to cancel the order.',
+      resumo: 'Summary', duvidas: 'Questions? Contact the restaurant:', ou: 'or',
+      aguardaTitulo: 'Waiting for the restaurant to confirm',
+      aguardaTexto: 'You asked to pick up on {dia} at {hora}. You will receive a message by {canal} when the restaurant confirms the time, with the link to this page. You can also bookmark this page to come back at any time.',
+      novaHora: 'The restaurant suggested a new time', horaConfirmada: 'Time confirmed',
+      naoFoiPossivel: '{hora} was not possible. If this time suits you, confirm by paying.',
+      comprovativoRejeitado: 'The restaurant could not validate the previous proof of payment. Please send it again.',
+      comprovativoRecebido: 'Proof of payment received', aVerificar: 'The restaurant is checking the payment. You will receive the final confirmation soon.',
+      confirmada: 'Order confirmed', emPreparacao: 'Being prepared', pagamentoConfirmado: 'Payment confirmed. Please give your order number when you arrive.',
+      pronta: 'Your order is ready!', podeVir: 'You can come and pick it up.', levantada: 'Order picked up', obrigado: 'Thank you and enjoy your meal!',
+      recusada: 'Order not accepted', recusadaTexto: 'We are sorry, but the restaurant cannot accept this order.',
+      cancelada: 'Order cancelled', mensagemRestaurante: 'Message from the restaurant: {texto}',
+      // Proteção de dados, livro de reclamações e alergénios
+      livroReclamacoes: 'Complaints Book',
+      privacidade: 'Privacy policy',
+      notaPrivacidade: 'We only use your details to handle this order.',
+      alergenios: 'Allergens',
+      notaAlergenios: 'The allergens in each dish are shown on the menu. If you have an allergy, mention it in the notes or call us before ordering.',
+      notaAlergeniosSem: 'Do you have an allergy? Call us before ordering and we will tell you which allergens each dish contains.',
+      erroPendentes: 'You already have orders waiting for confirmation. Please wait for the restaurant to reply or call them.',
+      erroMuitosPedidos: 'Too many orders in a row. Please try again later or call the restaurant.',
+      erroMuitosFicheiros: 'Too many files in a row. Please try again later or call the restaurant.',
+      nomesAlergenios: { gluten: 'Gluten', crustaceos: 'Crustaceans', ovos: 'Eggs', peixe: 'Fish', amendoim: 'Peanuts', soja: 'Soy', leite: 'Milk', frutos_casca_rija: 'Tree nuts', aipo: 'Celery', mostarda: 'Mustard', sesamo: 'Sesame', sulfitos: 'Sulphites', tremoco: 'Lupin', moluscos: 'Molluscs' },
+    },
+    es: {
+      titulo: 'Prime Sushi Albufeira · Pedidos para llevar',
+      tituloPedido: 'Prime Sushi · Su pedido',
+      subtitulo: 'Para llevar en {local}',
+      verPedido: 'Ver pedido', pedido: 'Pedido',
+      destaque: 'Pida online y recójalo en el restaurante',
+      passo1: 'Elija los platos y la hora de recogida.',
+      passo2: 'El restaurante confirma la hora por WhatsApp o email y le indica cómo pagar.',
+      passo3: 'Siga todo con el enlace que recibe.',
+      categoriasMenu: 'Categorías del menú', notaFotos: 'Las fotografías son meramente ilustrativas.', aCarregarMenu: 'Cargando el menú…',
+      aSuaEncomenda: 'Su pedido', vazio: 'Todavía no ha añadido platos.', embalagem: 'Embalaje', total: 'Total',
+      levantamento: 'Recogida', dia: 'Día', hora: 'Hora',
+      semHorarios: 'En este momento no hay horarios disponibles para pedidos online. Llame al restaurante.',
+      seusDados: 'Sus datos', nome: 'Nombre', receberPor: 'Recibir los mensajes del pedido por',
+      numeroWhatsapp: 'Número de WhatsApp', email: 'Email', notaContacto: 'Recibirá los mensajes con un enlace para seguir el pedido.',
+      observacoes: 'Observaciones', opcional: '(opcional)', obsPlaceholder: 'Alergias, palillos, salsas extra…', emailPlaceholder: 'nombre@ejemplo.es',
+      enviarPedido: 'Enviar pedido', aEnviar: 'Enviando…',
+      notaEnviar: 'Después de enviarlo, el restaurante confirma la hora. El pedido solo queda garantizado después de pagar y enviar el justificante.',
+      pedidoEnviado: '¡Pedido enviado!', numeroPedido: 'Número de pedido:', horaPedida: 'Hora solicitada:', totalDois: 'Total:',
+      confTexto: 'El restaurante confirmará la hora y le indicará cómo pagar, junto con un enlace para seguir el pedido.',
+      acompanhar: 'Seguir el pedido', fechar: 'Cerrar',
+      telefone: 'Teléfono:', horarioTakeaway: 'Horario para llevar', encerrado: 'cerrado', e: 'y',
+      legal: 'Precios con IVA incluido.',
+      ferias: 'Vacaciones', feriasAviso: '{motivo}: del {de} al {ate} no aceptamos pedidos.',
+      hoje: 'Hoy', amanha: 'Mañana', diaHora: '{dia} a las {hora}',
+      dias: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+      vegan: 'Vegano', vegetariano: 'Vegetariano', picante: 'Picante',
+      adicionar: '+ Añadir', adicionado: '✓ Añadido', noPedido: '✓ {n} · Añadir', adicionarPrato: 'Añadir {prato}',
+      retirarUm: 'Quitar un {prato}', maisUm: 'Añadir otro {prato}', opcaoPara: '{opcao} para {prato}',
+      erroVazio: 'Añada al menos un plato al pedido.', erroNome: 'Indique su nombre.', erroEmail: 'Indique un email válido.',
+      erroTelefone: 'Indique un número de móvil válido.', erroDiaHora: 'Elija el día y la hora de recogida.',
+      erroEnviar: 'No se ha podido enviar el pedido. Inténtelo de nuevo.', erroLigacao: 'Sin conexión con el servidor. Compruebe internet e inténtelo de nuevo.',
+      erroCarrinho: 'El pedido está vacío.', erroPratoNaoExiste: 'Hay un plato en el pedido que ya no está en el menú.',
+      erroHoraIndisponivel: 'Esa hora de recogida ya no está disponible. Elija otra, por favor.',
+      erroNaoEncontrado: 'No hemos encontrado este pedido. Compruebe el enlace que ha recibido.',
+      erroTipoComprovativo: 'El justificante debe ser una imagen (JPG, PNG, WEBP, HEIC) o un PDF.',
+      erroFicheiro: 'Elija el archivo del justificante.', erroGrande: 'El archivo es demasiado grande (máximo 5 MB).',
+      erroJaPago: 'Este pedido ya no está a la espera de pago.',
+      erroCancelar: 'Este pedido ya no se puede cancelar aquí. Contacte con el restaurante.',
+      erroLer: 'No se ha podido leer el archivo.', erroGeral: 'Se ha producido un error.',
+      seuPedido: 'Su pedido para llevar', menu: 'Menú', aCarregarPedido: 'Cargando el pedido…', pedidoN: 'Pedido n.º',
+      p1: 'Pedido enviado', p2: 'Aceptado por el restaurante', p3: 'Pago confirmado', p4: 'Listo para recoger',
+      confirmarPagamento: 'Confirmar con el pago',
+      pagueMbway: 'Para garantizar el pedido, pague {valor} por MB WAY al número {mbway} y envíe el justificante.',
+      pagueMbwaySem: 'Para garantizar el pedido, pague {valor} por MB WAY (el restaurante le indicará el número) y envíe el justificante.',
+      notaPagamento: 'Indique el número del pedido en la descripción del pago.',
+      prazo: 'Si no recibimos el justificante en {min} minutos, la hora puede dejar de estar reservada.',
+      comprovativo: 'Justificante de pago (imagen o PDF, hasta 5 MB)', enviarComprovativo: 'Enviar justificante',
+      recusar: 'No me viene bien, rechazar y cancelar el pedido', temCerteza: '¿Está seguro? Pulse de nuevo para cancelar el pedido.',
+      resumo: 'Resumen', duvidas: '¿Dudas? Contacte con el restaurante:', ou: 'o',
+      aguardaTitulo: 'Esperando la confirmación del restaurante',
+      aguardaTexto: 'Ha pedido recoger el {dia} a las {hora}. Recibirá un mensaje por {canal} cuando el restaurante confirme la hora, con el enlace a esta página. También puede guardar esta página para volver cuando quiera.',
+      novaHora: 'El restaurante ha propuesto una nueva hora', horaConfirmada: 'Hora confirmada',
+      naoFoiPossivel: 'No ha sido posible a las {hora}. Si esta hora le viene bien, confirme realizando el pago.',
+      comprovativoRejeitado: 'El restaurante no ha podido validar el justificante anterior. Envíelo de nuevo, por favor.',
+      comprovativoRecebido: 'Justificante recibido', aVerificar: 'El restaurante está comprobando el pago. Recibirá la confirmación final en breve.',
+      confirmada: 'Pedido confirmado', emPreparacao: 'En preparación', pagamentoConfirmado: 'Pago confirmado. Indique el número del pedido al llegar.',
+      pronta: '¡Su pedido está listo!', podeVir: 'Ya puede venir a recogerlo.', levantada: 'Pedido recogido', obrigado: '¡Gracias y buen provecho!',
+      recusada: 'Pedido no aceptado', recusadaTexto: 'Lo sentimos, pero el restaurante no puede aceptar este pedido.',
+      cancelada: 'Pedido cancelado', mensagemRestaurante: 'Mensaje del restaurante: {texto}',
+      // Proteção de dados, livro de reclamações e alergénios
+      livroReclamacoes: 'Libro de Reclamaciones',
+      privacidade: 'Política de privacidad',
+      notaPrivacidade: 'Solo usamos sus datos para gestionar este pedido.',
+      alergenios: 'Alérgenos',
+      notaAlergenios: 'Los alérgenos de cada plato se indican en el menú. Si tiene alguna alergia, indíquela en las observaciones o llámenos antes de pedir.',
+      notaAlergeniosSem: '¿Tiene alguna alergia? Llámenos antes de pedir y le diremos qué alérgenos tiene cada plato.',
+      erroPendentes: 'Ya tiene pedidos pendientes de confirmación. Espere la respuesta del restaurante o llame por teléfono.',
+      erroMuitosPedidos: 'Ha hecho demasiados pedidos seguidos. Inténtelo más tarde o llame al restaurante.',
+      erroMuitosFicheiros: 'Ha enviado demasiados archivos seguidos. Inténtelo más tarde o llame al restaurante.',
+      nomesAlergenios: { gluten: 'Gluten', crustaceos: 'Crustáceos', ovos: 'Huevos', peixe: 'Pescado', amendoim: 'Cacahuetes', soja: 'Soja', leite: 'Leche', frutos_casca_rija: 'Frutos de cáscara', aipo: 'Apio', mostarda: 'Mostaza', sesamo: 'Sésamo', sulfitos: 'Sulfitos', tremoco: 'Altramuces', moluscos: 'Moluscos' },
+    },
+    fr: {
+      titulo: 'Prime Sushi Albufeira · Commandes à emporter',
+      tituloPedido: 'Prime Sushi · Votre commande',
+      subtitulo: 'À emporter à {local}',
+      verPedido: 'Voir la commande', pedido: 'Commande',
+      destaque: 'Commandez en ligne et retirez au restaurant',
+      passo1: 'Choisissez vos plats et l\'heure de retrait.',
+      passo2: 'Le restaurant confirme l\'heure par WhatsApp ou e-mail et vous indique comment payer.',
+      passo3: 'Suivez tout grâce au lien que vous recevez.',
+      categoriasMenu: 'Catégories du menu', notaFotos: 'Les photos sont non contractuelles.', aCarregarMenu: 'Chargement du menu…',
+      aSuaEncomenda: 'Votre commande', vazio: 'Vous n\'avez encore ajouté aucun plat.', embalagem: 'Emballage', total: 'Total',
+      levantamento: 'Retrait', dia: 'Jour', hora: 'Heure',
+      semHorarios: 'Aucun horaire n\'est disponible pour les commandes en ligne pour le moment. Appelez le restaurant.',
+      seusDados: 'Vos coordonnées', nome: 'Nom', receberPor: 'Recevoir les messages de la commande par',
+      numeroWhatsapp: 'Numéro WhatsApp', email: 'E-mail', notaContacto: 'Vous recevrez les messages avec un lien pour suivre votre commande.',
+      observacoes: 'Remarques', opcional: '(facultatif)', obsPlaceholder: 'Allergies, baguettes, sauces en plus…', emailPlaceholder: 'nom@exemple.fr',
+      enviarPedido: 'Envoyer la commande', aEnviar: 'Envoi…',
+      notaEnviar: 'Après l\'envoi, le restaurant confirme l\'heure. La commande n\'est garantie qu\'après paiement et envoi du justificatif.',
+      pedidoEnviado: 'Commande envoyée !', numeroPedido: 'Numéro de commande :', horaPedida: 'Heure demandée :', totalDois: 'Total :',
+      confTexto: 'Le restaurant confirmera l\'heure et vous indiquera comment payer, avec un lien pour suivre votre commande.',
+      acompanhar: 'Suivre la commande', fechar: 'Fermer',
+      telefone: 'Téléphone :', horarioTakeaway: 'Horaires à emporter', encerrado: 'fermé', e: 'et',
+      legal: 'Prix TTC.',
+      ferias: 'Congés', feriasAviso: '{motivo} : du {de} au {ate}, nous ne prenons pas de commandes.',
+      hoje: 'Aujourd\'hui', amanha: 'Demain', diaHora: '{dia} à {hora}',
+      dias: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+      vegan: 'Végan', vegetariano: 'Végétarien', picante: 'Épicé',
+      adicionar: '+ Ajouter', adicionado: '✓ Ajouté', noPedido: '✓ {n} · Ajouter', adicionarPrato: 'Ajouter {prato}',
+      retirarUm: 'Retirer un {prato}', maisUm: 'Ajouter un autre {prato}', opcaoPara: '{opcao} pour {prato}',
+      erroVazio: 'Ajoutez au moins un plat à la commande.', erroNome: 'Indiquez votre nom.', erroEmail: 'Indiquez un e-mail valide.',
+      erroTelefone: 'Indiquez un numéro de portable valide.', erroDiaHora: 'Choisissez le jour et l\'heure de retrait.',
+      erroEnviar: 'La commande n\'a pas pu être envoyée. Réessayez.', erroLigacao: 'Pas de connexion au serveur. Vérifiez internet et réessayez.',
+      erroCarrinho: 'La commande est vide.', erroPratoNaoExiste: 'Un plat de la commande n\'est plus au menu.',
+      erroHoraIndisponivel: 'Cette heure de retrait n\'est plus disponible. Choisissez-en une autre, s\'il vous plaît.',
+      erroNaoEncontrado: 'Nous n\'avons pas trouvé cette commande. Vérifiez le lien que vous avez reçu.',
+      erroTipoComprovativo: 'Le justificatif doit être une image (JPG, PNG, WEBP, HEIC) ou un PDF.',
+      erroFicheiro: 'Choisissez le fichier du justificatif.', erroGrande: 'Le fichier est trop volumineux (5 Mo maximum).',
+      erroJaPago: 'Cette commande n\'est plus en attente de paiement.',
+      erroCancelar: 'Cette commande ne peut plus être annulée ici. Contactez le restaurant.',
+      erroLer: 'Impossible de lire le fichier.', erroGeral: 'Une erreur s\'est produite.',
+      seuPedido: 'Votre commande à emporter', menu: 'Menu', aCarregarPedido: 'Chargement de la commande…', pedidoN: 'Commande n°',
+      p1: 'Commande envoyée', p2: 'Acceptée par le restaurant', p3: 'Paiement confirmé', p4: 'Prête à retirer',
+      confirmarPagamento: 'Confirmer par le paiement',
+      pagueMbway: 'Pour garantir votre commande, payez {valor} par MB WAY au numéro {mbway} et envoyez le justificatif.',
+      pagueMbwaySem: 'Pour garantir votre commande, payez {valor} par MB WAY (le restaurant vous indiquera le numéro) et envoyez le justificatif.',
+      notaPagamento: 'Indiquez le numéro de commande dans le libellé du paiement.',
+      prazo: 'Si nous ne recevons pas le justificatif dans les {min} minutes, l\'heure risque de ne plus être réservée.',
+      comprovativo: 'Justificatif de paiement (image ou PDF, 5 Mo maximum)', enviarComprovativo: 'Envoyer le justificatif',
+      recusar: 'Cela ne me convient pas, refuser et annuler la commande', temCerteza: 'Vous êtes sûr ? Appuyez de nouveau pour annuler la commande.',
+      resumo: 'Récapitulatif', duvidas: 'Des questions ? Contactez le restaurant :', ou: 'ou',
+      aguardaTitulo: 'En attente de confirmation du restaurant',
+      aguardaTexto: 'Vous avez demandé un retrait le {dia} à {hora}. Vous recevrez un message par {canal} quand le restaurant confirmera l\'heure, avec le lien vers cette page. Vous pouvez aussi garder cette page pour y revenir à tout moment.',
+      novaHora: 'Le restaurant propose une nouvelle heure', horaConfirmada: 'Heure confirmée',
+      naoFoiPossivel: '{hora} n\'était pas possible. Si cette heure vous convient, confirmez en payant.',
+      comprovativoRejeitado: 'Le restaurant n\'a pas pu valider le justificatif précédent. Merci de l\'envoyer à nouveau.',
+      comprovativoRecebido: 'Justificatif reçu', aVerificar: 'Le restaurant vérifie le paiement. Vous recevrez bientôt la confirmation finale.',
+      confirmada: 'Commande confirmée', emPreparacao: 'En préparation', pagamentoConfirmado: 'Paiement confirmé. Indiquez le numéro de commande à votre arrivée.',
+      pronta: 'Votre commande est prête !', podeVir: 'Vous pouvez venir la retirer.', levantada: 'Commande retirée', obrigado: 'Merci et bon appétit !',
+      recusada: 'Commande non acceptée', recusadaTexto: 'Nous sommes désolés, mais le restaurant ne peut pas accepter cette commande.',
+      cancelada: 'Commande annulée', mensagemRestaurante: 'Message du restaurant : {texto}',
+      // Proteção de dados, livro de reclamações e alergénios
+      livroReclamacoes: 'Livre de réclamations',
+      privacidade: 'Politique de confidentialité',
+      notaPrivacidade: 'Nous utilisons vos données uniquement pour traiter cette commande.',
+      alergenios: 'Allergènes',
+      notaAlergenios: 'Les allergènes de chaque plat sont indiqués sur le menu. Si vous avez une allergie, indiquez-la dans les remarques ou appelez-nous avant de commander.',
+      notaAlergeniosSem: 'Vous avez une allergie ? Appelez-nous avant de commander et nous vous dirons quels allergènes contient chaque plat.',
+      erroPendentes: 'Vous avez déjà des commandes en attente de confirmation. Attendez la réponse du restaurant ou appelez-le.',
+      erroMuitosPedidos: 'Trop de commandes à la suite. Réessayez plus tard ou appelez le restaurant.',
+      erroMuitosFicheiros: 'Trop de fichiers à la suite. Réessayez plus tard ou appelez le restaurant.',
+      nomesAlergenios: { gluten: 'Gluten', crustaceos: 'Crustacés', ovos: 'Œufs', peixe: 'Poisson', amendoim: 'Arachides', soja: 'Soja', leite: 'Lait', frutos_casca_rija: 'Fruits à coque', aipo: 'Céleri', mostarda: 'Moutarde', sesamo: 'Sésame', sulfitos: 'Sulfites', tremoco: 'Lupin', moluscos: 'Mollusques' },
+    },
+  };
+
+  // Erros que vêm do servidor (sempre em português) → chave de tradução
+  const ERROS = {
+    'Indique o seu nome.': 'erroNome', 'Indique um email válido.': 'erroEmail', 'Indique um número de telemóvel válido.': 'erroTelefone',
+    'Escolha o dia e a hora de levantamento.': 'erroDiaHora', 'O carrinho está vazio.': 'erroCarrinho',
+    'Há um prato no carrinho que já não existe no menu.': 'erroPratoNaoExiste',
+    'Essa hora de levantamento já não está disponível. Escolha outra, por favor.': 'erroHoraIndisponivel',
+    'Encomenda não encontrada.': 'erroNaoEncontrado',
+    'O comprovativo tem de ser uma imagem (JPG, PNG, WEBP, HEIC) ou um PDF.': 'erroTipoComprovativo',
+    'Escolha o ficheiro do comprovativo.': 'erroFicheiro', 'O ficheiro é demasiado grande (máximo 5 MB).': 'erroGrande',
+    'Esta encomenda já não está à espera de pagamento.': 'erroJaPago',
+    'Esta encomenda já não pode ser cancelada aqui. Contacte o restaurante.': 'erroCancelar',
+    'Não foi possível enviar a encomenda. Tente novamente.': 'erroEnviar',
+    'Já tem pedidos à espera de confirmação. Aguarde a resposta do restaurante ou contacte-o por telefone.': 'erroPendentes',
+    'Fez demasiados pedidos seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.': 'erroMuitosPedidos',
+    'Enviou demasiados ficheiros seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.': 'erroMuitosFicheiros',
+  };
+
+  const BANDEIRAS = {
+    pt: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="12" height="20" fill="#046a38"/><rect x="12" width="18" height="20" fill="#da291c"/><circle cx="12" cy="10" r="4.2" fill="#ffe900" stroke="#da291c" stroke-width=".6"/><path d="M10 8h4v3.2a2 2 0 0 1-4 0z" fill="#fff" stroke="#da291c" stroke-width=".7"/></svg>',
+    en: '<svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="bandeira-gb"><path d="M0 0v30h60V0z"/></clipPath><g clip-path="url(#bandeira-gb)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" stroke="#c8102e" stroke-width="2.4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></g></svg>',
+    es: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>',
+    fr: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ed2939"/></svg>',
+  };
+
+  function detetar() {
+    try { const g = localStorage.getItem(CHAVE); if (IDIOMAS.includes(g)) return g; } catch { /* sem armazenamento */ }
+    for (const l of navigator.languages || [navigator.language || '']) {
+      const c = String(l).slice(0, 2).toLowerCase();
+      if (IDIOMAS.includes(c)) return c;
+    }
+    return 'pt';
+  }
+
+  let idioma = detetar();
+  let traducoesMenu = null;
+
+  function t(chave, vars) {
+    const v = (T[idioma] && T[idioma][chave] != null) ? T[idioma][chave] : T.pt[chave];
+    if (typeof v !== 'string') return v == null ? chave : v;
+    return vars ? v.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : v;
+  }
+
+  function aplicar(raiz = document) {
+    document.documentElement.lang = LOCALE[idioma];
+    raiz.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+    raiz.querySelectorAll('[data-i18n-placeholder]').forEach((n) => { n.placeholder = t(n.dataset.i18nPlaceholder); });
+    raiz.querySelectorAll('[data-i18n-aria]').forEach((n) => { n.setAttribute('aria-label', t(n.dataset.i18nAria)); });
+    raiz.querySelectorAll('[data-idiomas]').forEach(desenharBandeiras);
+  }
+
+  function desenharBandeiras(caixa) {
+    if (!caixa.childElementCount) {
+      for (const l of IDIOMAS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bandeira';
+        b.dataset.idioma = l;
+        b.title = NOMES[l];
+        b.setAttribute('aria-label', NOMES[l]);
+        b.innerHTML = BANDEIRAS[l];
+        b.addEventListener('click', () => definir(l));
+        caixa.append(b);
+      }
+    }
+    caixa.querySelectorAll('.bandeira').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.idioma === idioma)));
+  }
+
+  function definir(l) {
+    if (!IDIOMAS.includes(l) || l === idioma) return;
+    idioma = l;
+    try { localStorage.setItem(CHAVE, l); } catch { /* */ }
+    aplicar();
+    document.dispatchEvent(new CustomEvent('idioma', { detail: l }));
+  }
+
+  // Traduções do menu (vêm em api/menu, campo "traducoes")
+  const traduzirMenu = (m) => { if (m && m.traducoes) traducoesMenu = m.traducoes; };
+  const daMenu = (grupo, chave, campo) => {
+    if (idioma === 'pt' || !traducoesMenu) return null;
+    const x = traducoesMenu[grupo] && traducoesMenu[grupo][chave];
+    if (!x) return null;
+    const y = x[idioma];
+    return (campo ? y && y[campo] : y) || null;
+  };
+  const prato = (p) => ({ nome: daMenu('pratos', p.id, 'nome') || p.nome, descricao: daMenu('pratos', p.id, 'descricao') || p.descricao || '' });
+  const categoria = (c) => daMenu('categorias', c.id) || c.nome;
+  const opcao = (v) => (v ? daMenu('opcoes', v) || v : v);
+  const erro = (msg) => (ERROS[msg] ? t(ERROS[msg]) : msg);
+  const euro = () => new Intl.NumberFormat(LOCALE[idioma], { style: 'currency', currency: 'EUR' });
+
+  window.I18N = { t, aplicar, definir, idioma: () => idioma, locale: () => LOCALE[idioma], traduzirMenu, prato, categoria, opcao, erro, euro };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => aplicar());
+  else aplicar();
+})();
+
+</script>
+  <script>
+'use strict';
+// Mostra a política de privacidade no idioma escolhido nas bandeiras
+(() => {
+  const mostrar = () => {
+    const l = I18N.idioma();
+    document.querySelectorAll('[data-lingua]').forEach((a) => { a.hidden = a.dataset.lingua !== l; });
+    const atual = document.querySelector(`[data-lingua="${l}"] h2`);
+    if (atual) document.title = `Prime Sushi · ${atual.textContent}`;
+  };
+  document.addEventListener('idioma', mostrar);
+  mostrar();
+})();
+
+</script>
+</body>
+</html>

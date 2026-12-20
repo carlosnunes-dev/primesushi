@@ -13,6 +13,7 @@
   "intervaloMinutos": 15,
   "encomendasPorIntervalo": 4,
   "taxaEmbalagemPorEncomenda": 0,
+  "diasGuardarDadosPessoais": 365,
   "horario": {
     "_nota": "0 = domingo ... 6 = sábado. Levantamentos 12:30-14:30 e 19:00-22:30 (Carlos, 2026-12-11); fechado à quarta.",
     "0": [

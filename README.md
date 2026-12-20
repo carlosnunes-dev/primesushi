@@ -4,14 +4,14 @@ Site para os clientes do Prime Sushi (Albufeira) pedirem take away, com um backo
 
 ## Como funciona
 
-1. **O cliente faz o pedido** no site: escolhe os pratos, o dia e a hora de levantamento, e deixa o nome e o telemóvel. Fica logo com o link para acompanhar o pedido, sem criar conta, e escolhe por onde quer receber as mensagens (WhatsApp, SMS ou email).
+1. **O cliente faz o pedido** no site: escolhe os pratos, o dia e a hora de levantamento, e deixa o nome e o telemóvel. Fica logo com o link para acompanhar o pedido, sem criar conta, e escolhe por onde quer receber as mensagens (WhatsApp ou email).
 2. **O restaurante aceita ou recusa** no backoffice (`/admin.html`). Ao aceitar, confirma a hora pedida ou propõe outra, e pode juntar uma nota.
-3. **O restaurante envia ao cliente a mensagem** com a hora e o link (pelo canal que o cliente escolheu). Na página do pedido escolhe: **paga** (MB WAY ou transferência) e **envia o comprovativo**, ou **recusa** e cancela o pedido.
+3. **O restaurante envia ao cliente a mensagem** com a hora e o link (pelo canal que o cliente escolheu). Na página do pedido escolhe: **paga** por MB WAY e **envia o comprovativo**, ou **recusa** e cancela o pedido.
 4. **O restaurante verifica o comprovativo**, confirma o pagamento e a hora de entrega (pode ainda ajustá-la). O restaurante envia a mensagem de confirmação.
 5. No separador **Definições** do backoffice, o restaurante liga as notificações, indica o n.º de MB WAY, edita os textos das mensagens (em português, inglês, espanhol e francês), altera o horário de funcionamento, marca períodos de férias (que desaparecem sozinhos depois de passarem) e bloqueia blocos de 15 minutos (um a um, por período ou o dia todo). Os clientes só veem as horas livres. A lotação por bloco define-se em `encomendasPorIntervalo`.
 6. No backoffice, a encomenda passa por *em preparação*, *pronta* (com mensagem ao cliente) e *levantada*.
 
-**As mensagens são enviadas à mão** (não há envio automático). Sempre que há uma mensagem para o cliente, o backoffice mostra-a com o botão do canal que o cliente escolheu (abre o WhatsApp, a app de SMS ou o email com o texto pronto) e marca-a como enviada; os pedidos com mensagem por enviar ficam assinalados. Cada mensagem leva o link do pedido.
+**As mensagens são enviadas à mão** (não há envio automático). Sempre que há uma mensagem para o cliente, o backoffice mostra-a com o botão do canal que o cliente escolheu (abre o WhatsApp ou o email com o texto pronto) e marca-a como enviada; os pedidos com mensagem por enviar ficam assinalados. Cada mensagem leva o link do pedido.
 
 ## Como pôr a correr
 
@@ -37,10 +37,8 @@ Variáveis de ambiente:
 
 ## O que se configura
 
-- **`config/menu.json`**: categorias, pratos, preços, descrições, etiquetas (`vegan`, `vegetariano`, `picante`) e opções obrigatórias (por exemplo gyoza a vapor ou frita, acompanhamento do bentō, sabor do mochi). O menu foi transcrito das fotos do menu publicado em 18/07/2025.
-- **`config/restaurante.json`**: dados de pagamento (MB WAY, IBAN, titular, prazo), morada, telefone, email, Instagram, horário de take away por dia da semana, dias fechados (`"diasFechados": ["2026-12-25"]`), tempo mínimo de preparação, intervalo entre horas de levantamento, número máximo de encomendas por intervalo e taxa de embalagem por encomenda.
-
-> ⚠️ Morada, telefone, email e horário estão com **marcadores a confirmar**. Têm de ser substituídos pelos dados reais antes de o site ir para o ar.
+- **`config/menu.json`**: categorias, pratos, preços, descrições, etiquetas (`vegan`, `vegetariano`, `picante`), alergénios (`alergenios`: lista com `gluten`, `crustaceos`, `ovos`, `peixe`, `amendoim`, `soja`, `leite`, `frutos_casca_rija`, `aipo`, `mostarda`, `sesamo`, `sulfitos`, `tremoco`, `moluscos`) e opções obrigatórias (por exemplo gyoza a vapor ou frita, acompanhamento do bentō, sabor do mochi). O menu foi transcrito das fotos do menu publicado em 18/07/2025.
+- **`config/restaurante.json`**: prazo de pagamento (o n.º de MB WAY define-se no backoffice), morada, telefone, email, Instagram, horário de take away por dia da semana, dias fechados (`"diasFechados": ["2026-12-25"]`), tempo mínimo de preparação, intervalo entre horas de levantamento, número máximo de encomendas por intervalo, taxa de embalagem por encomenda e `diasGuardarDadosPessoais` (ver Proteção de dados).
 
 Depois de alterar um ficheiro de configuração, reinicie o servidor.
 
@@ -52,10 +50,17 @@ O site do cliente está em português, inglês, espanhol e francês (bandeiras n
 
 No backoffice, o botão "Ativar notificações" regista o dispositivo para notificações push (Web Push): pedido novo, comprovativo recebido e pedido cancelado pelo cliente. Chegam mesmo com o backoffice fechado (Chrome/Edge/Firefox no computador e Android; no iPhone/iPad é preciso adicionar o backoffice ao ecrã principal, iOS 16.4 ou mais recente). As chaves VAPID são criadas sozinhas em `data/vapid.json` (ou definidas em `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`); os dispositivos ficam em `data/notificacoes.json`. Precisa de HTTPS.
 
+## Proteção de dados
+
+- Política de privacidade em `public/privacidade.html` (PT/EN/ES/FR), com ligação no rodapé, junto ao botão de enviar e na página do pedido.
+- Uma vez por dia o servidor apaga os dados pessoais (nome, contactos, observações, textos das mensagens e comprovativo) dos pedidos fechados com levantamento há mais de `diasGuardarDadosPessoais` dias (365 por omissão; 0 desliga). Ficam os pratos, valores e datas, para o histórico.
+
 ## Notas
 
 - As encomendas ficam num ficheiro JSON. Chega para o volume de um restaurante; se for preciso mais, pode passar-se para uma base de dados.
-- O pagamento é feito por MB WAY ou transferência, fora do site, e validado à mão pelo comprovativo.
+- O pagamento é feito por MB WAY, fora do site, e validado à mão pelo comprovativo. Se o cliente não pagar dentro do prazo (contado a partir da mensagem enviada), o pedido aparece em "Pedidos a tratar" com o aviso de prazo ultrapassado.
+- Contra pedidos falsos: no máximo 6 pedidos por hora por IP, 3 pedidos por aceitar por contacto e um campo invisível que só os robôs preenchem.
+- Testes às regras dos pedidos: `npm test`.
 - As regras dos pedidos estão em `lib/encomendas.js`, usadas tanto pelo servidor como pela demonstração.
 
 ## Demonstração sem servidor

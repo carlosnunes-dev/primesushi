@@ -50,6 +50,9 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 .nota-fotos { margin: 0; }
 .prato h4 { margin: 0; font-size: 1rem; }
 .descricao { margin: 4px 0 0; color: var(--suave); font-size: .88rem; }
+.alergenios { margin: 4px 0 0; color: var(--suave); font-size: .78rem; font-style: italic; }
+.nota-alergenios { font-size: .88rem; background: #fff8e6; border-left: 3px solid var(--dourado); padding: 6px 10px; border-radius: 4px; }
+.campo-isco { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .preco { margin: 6px 0 0; font-weight: 700; }
 .acoes { display: flex; gap: 8px; align-items: center; }
 .opcao { flex: 1; padding: 7px; border-radius: 6px; border: 1px solid #ccc; font: inherit; font-size: .9rem; }

@@ -115,6 +115,7 @@
 .caixa-notificacoes button { padding: 6px 12px; font-size: .85rem; }
 
 /* Envio manual das mensagens */
+.selo-prazo { margin: 4px 0; padding: 4px 10px; border-radius: 8px; background: #fbe9e7; color: #7a1f17; font-size: .8rem; font-weight: 700; }
 .selo-por-enviar { display: inline-block; margin: 4px 0; padding: 3px 10px; border-radius: 999px; background: #fff3cd; color: #7a4f00; font-size: .8rem; font-weight: 700; }
 .resumo .resumo-por-enviar { background: #fff3cd; border-color: #e8c983; color: #7a4f00; font-weight: 600; }
 .bloco.a-enviar { border-left: 4px solid #e0a800; }

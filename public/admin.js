@@ -99,7 +99,7 @@
       carregar();
     });
   }
-  const aTratar = (e) => e.estado === 'pendente' || e.estado === 'pagamento_enviado' || porEnviar(e);
+  const aTratar = (e) => e.estado === 'pendente' || e.estado === 'pagamento_enviado' || porEnviar(e) || e.prazoUltrapassado;
 
   let aDesenhar = false;
   async function carregar() {
@@ -165,6 +165,7 @@
         el('span', { class: 'hora' }, e.horaLevantamento, el('small', { class: 'dia' }, ` ${dia}`)),
         el('span', { class: `etapa ${e.estado}` }, e.recusadaPeloCliente ? 'Cliente recusou' : NOMES[e.estado])),
       porEnviar(e) ? el('div', { class: 'selo-por-enviar' }, '✉ Mensagem por enviar ao cliente') : null,
+      e.prazoUltrapassado ? el('div', { class: 'selo-prazo' }, `⏰ O prazo de pagamento terminou às ${new Date(e.prazoPagamentoAte).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}: ligue ao cliente ou cancele para libertar a hora`) : null,
       e.horaPedida && e.horaPedida !== e.horaLevantamento ? el('div', { class: 'hora-pedida' }, `Pediu as ${e.horaPedida}`) : null,
       el('div', {}, el('strong', {}, `N.º ${e.numero}`), ` · ${e.nome} · `,
         e.telefone ? el('a', { href: `tel:${e.telefone.replace(/\s/g, '')}` }, e.telefone) : el('a', { href: `mailto:${e.email}` }, e.email),
