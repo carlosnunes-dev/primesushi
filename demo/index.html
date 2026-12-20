@@ -396,7 +396,7 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
       <h2 id="titulo-menu" class="visualmente-oculto">Menu</h2>
       <nav class="categorias" id="categorias" data-i18n-aria="categoriasMenu" aria-label="Categorias do menu"></nav>
       <p class="nota nota-fotos" data-i18n="notaFotos">As fotografias são meramente ilustrativas.</p>
-      <p class="nota-alergenios" id="nota-alergenios"></p>
+      <p class="nota-alergenios" id="nota-alergenios" hidden></p>
       <div id="menu"><p class="a-carregar" data-i18n="aCarregarMenu">A carregar o menu…</p></div>
     </section>
 
@@ -1501,7 +1501,6 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       notaPrivacidade: 'Usamos os seus dados só para tratar este pedido.',
       alergenios: 'Alergénios',
       notaAlergenios: 'Os alergénios de cada prato estão indicados no menu. Se tem alguma alergia, indique-a nas observações ou ligue-nos antes de encomendar.',
-      notaAlergeniosSem: 'Tem alguma alergia? Ligue-nos antes de encomendar e dizemos-lhe que alergénios tem cada prato.',
       erroPendentes: 'Já tem pedidos à espera de confirmação. Aguarde a resposta do restaurante ou contacte-o por telefone.',
       erroMuitosPedidos: 'Fez demasiados pedidos seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.',
       erroMuitosFicheiros: 'Enviou demasiados ficheiros seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.',
@@ -1573,7 +1572,6 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       notaPrivacidade: 'We only use your details to handle this order.',
       alergenios: 'Allergens',
       notaAlergenios: 'The allergens in each dish are shown on the menu. If you have an allergy, mention it in the notes or call us before ordering.',
-      notaAlergeniosSem: 'Do you have an allergy? Call us before ordering and we will tell you which allergens each dish contains.',
       erroPendentes: 'You already have orders waiting for confirmation. Please wait for the restaurant to reply or call them.',
       erroMuitosPedidos: 'Too many orders in a row. Please try again later or call the restaurant.',
       erroMuitosFicheiros: 'Too many files in a row. Please try again later or call the restaurant.',
@@ -1645,7 +1643,6 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       notaPrivacidade: 'Solo usamos sus datos para gestionar este pedido.',
       alergenios: 'Alérgenos',
       notaAlergenios: 'Los alérgenos de cada plato se indican en el menú. Si tiene alguna alergia, indíquela en las observaciones o llámenos antes de pedir.',
-      notaAlergeniosSem: '¿Tiene alguna alergia? Llámenos antes de pedir y le diremos qué alérgenos tiene cada plato.',
       erroPendentes: 'Ya tiene pedidos pendientes de confirmación. Espere la respuesta del restaurante o llame por teléfono.',
       erroMuitosPedidos: 'Ha hecho demasiados pedidos seguidos. Inténtelo más tarde o llame al restaurante.',
       erroMuitosFicheiros: 'Ha enviado demasiados archivos seguidos. Inténtelo más tarde o llame al restaurante.',
@@ -1717,7 +1714,6 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
       notaPrivacidade: 'Nous utilisons vos données uniquement pour traiter cette commande.',
       alergenios: 'Allergènes',
       notaAlergenios: 'Les allergènes de chaque plat sont indiqués sur le menu. Si vous avez une allergie, indiquez-la dans les remarques ou appelez-nous avant de commander.',
-      notaAlergeniosSem: 'Vous avez une allergie ? Appelez-nous avant de commander et nous vous dirons quels allergènes contient chaque plat.',
       erroPendentes: 'Vous avez déjà des commandes en attente de confirmation. Attendez la réponse du restaurant ou appelez-le.',
       erroMuitosPedidos: 'Trop de commandes à la suite. Réessayez plus tard ou appelez le restaurant.',
       erroMuitosFicheiros: 'Trop de fichiers à la suite. Réessayez plus tard ou appelez le restaurant.',
@@ -1981,9 +1977,11 @@ function desenharMenu(menu) {
     }
     contentor.append(el('section', { class: 'categoria', id: `cat-${cat.id}` }, el('h3', {}, I18N.categoria(cat)), lista));
   }
-  // Aviso sobre alergénios: enquanto o menu não os indicar, pede ao cliente que ligue
+  // Aviso sobre alergénios: só aparece quando o menu já os indica (as alergias vão nas observações)
   const comAlergenios = menu.categorias.some((c) => c.pratos.some((p) => Array.isArray(p.alergenios)));
-  document.getElementById('nota-alergenios').textContent = t(comAlergenios ? 'notaAlergenios' : 'notaAlergeniosSem');
+  const notaAlergenios = document.getElementById('nota-alergenios');
+  notaAlergenios.textContent = comAlergenios ? t('notaAlergenios') : '';
+  notaAlergenios.hidden = !comAlergenios;
   seguirCategoria();
   // Remove do carrinho pratos que já não existam no menu
   for (const chave of Object.keys(estado.carrinho)) if (!estado.pratos.has(chave.split(SEP)[0])) delete estado.carrinho[chave];
