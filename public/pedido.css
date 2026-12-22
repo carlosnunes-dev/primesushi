@@ -15,8 +15,6 @@
 .cartao-estado .riscado { text-decoration: line-through; opacity: .7; margin-right: 8px; }
 .cartao-estado.mau { background: #5c1d18; }
 .cartao-estado.bom { background: #284a1c; }
-.meios { padding-left: 18px; }
-.meios li { margin: 4px 0; }
 .itens { padding-left: 18px; }
 .ligacao-cancelar { background: none; border: 0; color: var(--vermelho); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; margin-top: 12px; padding: 0; }
 .texto-legal h3 { margin: 20px 0 6px; }

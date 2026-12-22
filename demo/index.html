@@ -343,8 +343,6 @@ label.escolha-contacto input { margin-top: 3px; flex: none; }
 .cartao-estado .riscado { text-decoration: line-through; opacity: .7; margin-right: 8px; }
 .cartao-estado.mau { background: #5c1d18; }
 .cartao-estado.bom { background: #284a1c; }
-.meios { padding-left: 18px; }
-.meios li { margin: 4px 0; }
 .itens { padding-left: 18px; }
 .ligacao-cancelar { background: none; border: 0; color: var(--vermelho); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; margin-top: 12px; padding: 0; }
 .texto-legal h3 { margin: 20px 0 6px; }
@@ -1235,7 +1233,7 @@ window.abrirPedidoCliente = (token) => { location.hash = 'pedido-' + token; };
         if (!m) throw new ErroPedido(409, 'Não há mensagem para enviar neste pedido.');
         m.estado = enviada ? 'enviada' : 'por_enviar';
         m.enviadaEm = enviada ? agoraIso() : undefined;
-        if (enviada) registar(e, `Mensagem enviada ao cliente por ${{ whatsapp: 'WhatsApp', sms: 'WhatsApp', email: 'email' }[m.canal] || m.canal}.`);
+        if (enviada) registar(e, `Mensagem enviada ao cliente por ${m.canal === 'email' ? 'email' : 'WhatsApp'}.`);
       }, false);
     }
 
@@ -2217,7 +2215,7 @@ if (I18N.idioma() !== 'pt') document.title = t('titulo');
     recusada: 'Recusada', cancelada: 'Cancelada',
   };
   const SEGUINTE = { confirmada: ['em_preparacao', 'Começar a preparar'], em_preparacao: ['pronta', 'Marcar como pronta'], pronta: ['levantada', 'Marcar como levantada'] };
-  const CANAL = { whatsapp: 'WhatsApp', sms: 'WhatsApp', email: 'email' };
+  const CANAL = { whatsapp: 'WhatsApp', email: 'email' };
   const IDIOMA_NOME = { pt: 'português', en: 'inglês', es: 'espanhol', fr: 'francês' };
   const COM_MENSAGEM = ['aguarda_pagamento', 'recusada', 'confirmada', 'pronta'];
   const FECHADOS = ['levantada', 'recusada', 'cancelada'];
@@ -2415,7 +2413,7 @@ if (I18N.idioma() !== 'pt') document.title = t('titulo');
     }
     if (botoes.length) corpo.push(el('div', { class: 'botoes' }, ...botoes));
     if (e.mensagens && e.mensagens.length) {
-      const ESTADO_MSG = { por_enviar: 'por enviar', enviada: 'enviada', simulado: 'por enviar', a_enviar: 'por enviar', enviado: 'enviada', erro: 'por enviar' };
+      const ESTADO_MSG = { por_enviar: 'por enviar', enviada: 'enviada' };
       corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens ao cliente (${e.mensagens.length})`),
         el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_MSG[m.estado] || m.estado}] ${m.texto}`)))));
     }

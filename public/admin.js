@@ -7,7 +7,7 @@
     recusada: 'Recusada', cancelada: 'Cancelada',
   };
   const SEGUINTE = { confirmada: ['em_preparacao', 'Começar a preparar'], em_preparacao: ['pronta', 'Marcar como pronta'], pronta: ['levantada', 'Marcar como levantada'] };
-  const CANAL = { whatsapp: 'WhatsApp', sms: 'WhatsApp', email: 'email' };
+  const CANAL = { whatsapp: 'WhatsApp', email: 'email' };
   const IDIOMA_NOME = { pt: 'português', en: 'inglês', es: 'espanhol', fr: 'francês' };
   const COM_MENSAGEM = ['aguarda_pagamento', 'recusada', 'confirmada', 'pronta'];
   const FECHADOS = ['levantada', 'recusada', 'cancelada'];
@@ -205,7 +205,7 @@
     }
     if (botoes.length) corpo.push(el('div', { class: 'botoes' }, ...botoes));
     if (e.mensagens && e.mensagens.length) {
-      const ESTADO_MSG = { por_enviar: 'por enviar', enviada: 'enviada', simulado: 'por enviar', a_enviar: 'por enviar', enviado: 'enviada', erro: 'por enviar' };
+      const ESTADO_MSG = { por_enviar: 'por enviar', enviada: 'enviada' };
       corpo.push(el('details', { class: 'historico' }, el('summary', {}, `Mensagens ao cliente (${e.mensagens.length})`),
         el('ul', {}, ...e.mensagens.map((m) => el('li', {}, `${new Date(m.em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} [${CANAL[m.canal] || m.canal} · ${ESTADO_MSG[m.estado] || m.estado}] ${m.texto}`)))));
     }

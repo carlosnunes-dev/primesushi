@@ -79,6 +79,17 @@ As fotos dos pratos ficam em `public/fotos/` em JPG. Depois de juntar ou trocar 
 
 As fotografias dos pratos estão em `public/fotos/` (fotografias do restaurante, até 1200 px). No `config/menu.json`, cada prato com foto tem `imagem`; os pratos com opções podem ter `imagensOpcoes` (foto por opção). Pratos sem `imagem` aparecem sem fotografia.
 
+## Servidor
+
+O site está em https://primesushi.pt, num VPS com Apache à frente (modelo em `deploy/apache.conf`) e o serviço systemd `primesushi` (`deploy/primesushi.service`) em `/opt/primesushi`, com o `.env` na mesma pasta (modelo em `deploy/env.exemplo`). Para atualizar:
+
+```bash
+cd /opt/primesushi
+git pull                      # ou git fetch + git merge --ff-only do ramo com as alterações
+npm ci --omit=dev             # só se mudaram as dependências
+systemctl restart primesushi
+```
+
 ## Cópia de segurança diária
 
 `scripts/copia-diaria.js` corre todos os dias às 23:50 (hora de Lisboa), com o timer `deploy/primesushi-copia.timer`. Se nesse dia houve pedidos (feitos, alterados ou para levantar), cria `data/copias/primesushi-AAAA-MM-DD.tar.gz` com os pedidos, comprovativos, definições e bloqueios. Os utilizadores e as chaves ficam de fora. As cópias ficam guardadas 60 dias. O script envia por email para `COPIA_EMAIL` um resumo, o CSV dos pedidos do dia e o arquivo. Usa SMTP se `SMTP_HOST` estiver definido; senão, usa o sendmail do servidor. Para testar sem pedidos: `node scripts/copia-diaria.js --forcar`.

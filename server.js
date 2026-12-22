@@ -205,8 +205,6 @@ app.post('/api/pedido/:token/cancelar', responder((req) => {
   return p;
 }));
 
-// ---------- Backoffice (protegido por palavra-passe) ----------
-
 // ---------- Backoffice: utilizadores com sessão (token no cabeçalho x-admin-token) ----------
 
 // Limite de tentativas de entrada falhadas por IP: 8 em 15 minutos
