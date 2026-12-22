@@ -56,6 +56,10 @@ No backoffice, o botão "Ativar notificações" regista o dispositivo para notif
 - Imagem de pré-visualização para WhatsApp/Facebook em `public/marca/partilha.jpg` (1200×630) e etiquetas Open Graph em `index.html`.
 - `public/robots.txt` (esconde backoffice, páginas de pedido e API) e `public/sitemap.xml`.
 
+## Fotos
+
+As fotos dos pratos ficam em `public/fotos/` em JPG. Depois de juntar ou trocar fotos, corra `python3 scripts/fotos-webp.py`: cria a versão WebP (cerca de 1/3 mais leve), que o servidor envia aos navegadores que a aceitam. O `npm test` falha se faltar alguma WebP.
+
 ## Proteção de dados
 
 - Política de privacidade em `public/privacidade.html` (PT/EN/ES/FR), com ligação no rodapé, junto ao botão de enviar e na página do pedido.

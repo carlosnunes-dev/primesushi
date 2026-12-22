@@ -143,3 +143,12 @@ test('dados pessoais de pedidos fechados antigos são apagados', () => {
   assert.equal(a.nome, 'Ana'); // ainda não fechado: fica
   erro(() => enc.comprovativo(velho.id), /apagado/);
 });
+
+test('todas as fotos JPG têm versão WebP (correr scripts/fotos-webp.py)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const pasta = path.join(__dirname, '..', 'public', 'fotos');
+  const nomes = new Set(fs.readdirSync(pasta));
+  const emFalta = [...nomes].filter((n) => /\.jpe?g$/i.test(n) && !nomes.has(n.replace(/\.jpe?g$/i, '.webp')));
+  assert.deepEqual(emFalta, []);
+});

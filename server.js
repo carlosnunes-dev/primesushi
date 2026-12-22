@@ -165,6 +165,17 @@ app.get(['/', '/index.html'], (req, res) => {
   try { html = html.replace('<!--dados-google-->', dadosGoogle()); } catch (e) { console.error('Dados para o Google:', e); }
   res.type('html').set('Cache-Control', 'no-cache').send(html);
 });
+// Fotos dos pratos: envia a versão WebP (mais leve) aos navegadores que a aceitam, se existir
+// (criada com scripts/fotos-webp.py); os restantes recebem a JPG
+const PASTA_FOTOS = path.join(__dirname, 'public', 'fotos');
+app.get('/fotos/:ficheiro', (req, res, next) => {
+  const nome = path.basename(req.params.ficheiro);
+  if (!/\.jpe?g$/i.test(nome)) return next();
+  res.vary('Accept');
+  if (!req.accepts('image/webp')) return next();
+  const webp = path.join(PASTA_FOTOS, nome.replace(/\.jpe?g$/i, '.webp'));
+  fs.access(webp, fs.constants.R_OK, (err) => (err ? next() : res.type('image/webp').sendFile(webp)));
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- Cliente ----------
