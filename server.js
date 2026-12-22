@@ -132,6 +132,39 @@ const limiteEncomendas = limitePorIp(6, 60, 'Fez demasiados pedidos seguidos. Te
 const limiteComprovativos = limitePorIp(10, 60, 'Enviou demasiados ficheiros seguidos. Tente de novo mais tarde ou contacte o restaurante por telefone.');
 
 app.use(express.json({ limit: '8mb' }));
+// Página inicial com os dados do restaurante para o Google (schema.org), gerados a partir
+// das definições atuais: o horário mudado no backoffice aparece logo
+const PAGINA_INICIAL = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const SITE = PUBLIC_URL || 'https://primesushi.pt';
+const DIAS_SCHEMA = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function dadosGoogle() {
+  const info = enc.infoPublica();
+  const [, rua, cp, localidade] = String(info.morada || '').match(/^(.*?),\s*(\d{4}-\d{3})\s+(.*)$/) || [];
+  const horas = [];
+  for (let d = 0; d < 7; d++) for (const [abre, fecha] of info.horario[d] || []) horas.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: DIAS_SCHEMA[d], opens: abre, closes: fecha });
+  const dados = {
+    '@context': 'https://schema.org',
+    '@type': 'Restaurant',
+    name: `${info.nome} & Cocktail Bar`,
+    url: SITE + '/',
+    image: SITE + '/marca/partilha.jpg',
+    logo: SITE + '/marca/icone-512.png',
+    telephone: info.telefone,
+    servesCuisine: ['Japonesa', 'Sushi'],
+    address: rua ? { '@type': 'PostalAddress', streetAddress: rua, postalCode: cp, addressLocality: localidade, addressCountry: 'PT' } : info.morada,
+    openingHoursSpecification: horas,
+    hasMenu: SITE + '/',
+    acceptsReservations: false,
+    potentialAction: { '@type': 'OrderAction', target: SITE + '/', deliveryMethod: 'http://purl.org/goodrelations/v1#DeliveryModePickUp' },
+    sameAs: [info.facebook, info.instagram ? `https://www.instagram.com/${info.instagram}/` : ''].filter(Boolean),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(dados).replace(/</g, '\\u003c')}</script>`;
+}
+app.get(['/', '/index.html'], (req, res) => {
+  let html = PAGINA_INICIAL;
+  try { html = html.replace('<!--dados-google-->', dadosGoogle()); } catch (e) { console.error('Dados para o Google:', e); }
+  res.type('html').set('Cache-Control', 'no-cache').send(html);
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- Cliente ----------

@@ -50,6 +50,12 @@ O site do cliente está em português, inglês, espanhol e francês (bandeiras n
 
 No backoffice, o botão "Ativar notificações" regista o dispositivo para notificações push (Web Push): pedido novo, comprovativo recebido e pedido cancelado pelo cliente. Chegam mesmo com o backoffice fechado (Chrome/Edge/Firefox no computador e Android; no iPhone/iPad é preciso adicionar o backoffice ao ecrã principal, iOS 16.4 ou mais recente). As chaves VAPID são criadas sozinhas em `data/vapid.json` (ou definidas em `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`); os dispositivos ficam em `data/notificacoes.json`. Precisa de HTTPS.
 
+## Google e partilhas
+
+- A página inicial leva os dados do restaurante para o Google (schema.org `Restaurant`: nome, morada, telefone, horário de take away, redes sociais), gerados pelo servidor a partir das definições atuais.
+- Imagem de pré-visualização para WhatsApp/Facebook em `public/marca/partilha.jpg` (1200×630) e etiquetas Open Graph em `index.html`.
+- `public/robots.txt` (esconde backoffice, páginas de pedido e API) e `public/sitemap.xml`.
+
 ## Proteção de dados
 
 - Política de privacidade em `public/privacidade.html` (PT/EN/ES/FR), com ligação no rodapé, junto ao botão de enviar e na página do pedido.

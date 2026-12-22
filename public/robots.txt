@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /pedido.html
+Disallow: /api/
+
+Sitemap: https://primesushi.pt/sitemap.xml
